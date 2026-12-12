@@ -1480,7 +1480,7 @@ function pickWaterPt(c,flee){let best=null,bs=-1e9;for(let k=0;k<14;k++){const a
 /* ================= PEDS ================= */
 const CROSS=[[[0,-1,3],[-1,0,1]],[[0,-1,2],[1,0,0]],[[0,1,1],[1,0,3]],[[0,1,0],[-1,0,2]]];
 function pedNext(p){if(!p.L){pedRoute(p);return}if(Math.random()<.25){const o=pick(CROSS[p.k]),L2=lotAt(p.L.C,p.L.i+o[0],p.L.j+o[1]);if(L2){p.L=L2;p.k=o[2];[p.tx,p.ty]=cornerPt(L2,p.k);return}}p.k=(p.k+p.dir+4)%4;[p.tx,p.ty]=cornerPt(p.L,p.k)}
-function pedRoute(p){const C=cityAt(p.x,p.y,1500);if(!C){p.st='flee';p.t=99;p.fx=p.x+R(-50,50);p.fy=p.y+R(-50,50);return}let L=null,bd=1e9;for(const l of C.lots){const d=hyp(l.x+LOT/2-p.x,l.y+LOT/2-p.y);if(d<bd){bd=d;L=l}}let bk=0;bd=1e9;for(let k=0;k<4;k++){const[x,y]=cornerPt(L,k),d=hyp(x-p.x,y-p.y);if(d<bd){bd=d;bk=k}}p.L=L;p.k=bk;[p.tx,p.ty]=cornerPt(L,bk)}
+function pedRoute(p){const C=cityAt(p.x,p.y,1500);if(!C&&p.mis&&(p.gang||p.guard)&&!p.rm){p.st='gchase';p.scare=0;return}if(!C){p.st='flee';p.t=99;p.fx=p.x+R(-50,50);p.fy=p.y+R(-50,50);return}let L=null,bd=1e9;for(const l of C.lots){const d=hyp(l.x+LOT/2-p.x,l.y+LOT/2-p.y);if(d<bd){bd=d;L=l}}let bk=0;bd=1e9;for(let k=0;k<4;k++){const[x,y]=cornerPt(L,k),d=hyp(x-p.x,y-p.y);if(d<bd){bd=d;bk=k}}p.L=L;p.k=bk;[p.tx,p.ty]=cornerPt(L,bk)}
 function hitPed(p,dmg,vx,vy,byP){if(p.npc||p.st==='down')return;if(p.hp!==undefined&&p.hp>dmg){p.hp-=dmg;p.flash=.12;if(p.gang||p.guard)p.st='gchase';else if(!p.cop){p.st='flee';p.t=R(3,5);p.fx=p.x-vx;p.fy=p.y-vy}return}knock(p,vx,vy,byP)}
 function knock(p,vx,vy,byP){if(p.st==='down'||p.npc)return;p.st='down';p.t=7;p.fade=1;const s=hyp(vx,vy)||1,k=Math.min(s,320)/s;p.vx=vx*k*.6;p.vy=vy*k*.6;p.a=Math.atan2(vy,vx)+PI;
  if(!p.cop&&Math.random()<(p.gang?.6:.3))pickups.push({t:'cash',x:p.x+R(-6,6),y:p.y+R(-6,6),on:true,amt:p.gang?RI(20,60):RI(5,40),life:25});
@@ -1511,7 +1511,7 @@ function pedReact(p,dt){p.rcd=(p.rcd||0)-dt;if(p.rcd>0)return false;p.rcd=R(.06,
  return false}
 function toFlee(p){p.dodge=0;p.lie=0;p.dive=0;
  if(p.cop){p.scare=0;if(stars()>0)p.st='chase';else{p.st='walk';pedRoute(p)}return}
- if(p.gang){p.scare=0;say(p,'gang','#7cfc9a');if(p.mis||Math.random()<.25)p.st='gchase';else{p.st='walk';pedRoute(p)}return}
+ if(p.gang||(p.guard&&p.mis)){p.scare=0;say(p,'gang','#7cfc9a');if(p.mis||Math.random()<.25)p.st='gchase';else{p.st='walk';pedRoute(p)}return}
  p.st='flee';p.t=R(2.4,4.2);p.fx=p.thx;p.fy=p.thy;p.scare=1;if(Math.random()<.4)p.mad=1}
 function dodgeUpd(p,dt){p.t-=dt;
  if(p.react>0){p.react-=dt;p.vx=p.vy=0;if(p.react<=0){if(p.imm)p.dive=.36;sfx('yelp',vol(p.x,p.y)*.5)}return}
@@ -1637,7 +1637,7 @@ function playerUpd(dt){if(P.car){P.vx=P.car.vx||0;P.vy=P.car.vy||0}
  }
  if(stars()>0){let near=false;for(const p of peds)if(p.cop&&p.st==='chase'){const r=P.car?P.car.l/2+14:17;if(hyp(p.x-P.x,p.y-P.y)<r&&(!P.car||Math.abs(P.car.spd)<35))near=true}
   if(near){P.arrT+=dt;if(P.arrT>(P.car?1.3:.8)){die('busted');return}}else P.arrT=Math.max(0,P.arrT-dt);
-  if(P.car&&!TY[P.car.t].boat&&Math.abs(P.car.spd)<18&&cars.some(c=>c.chase&&!c.dead&&hyp(c.x-P.car.x,c.y-P.car.y)<(P.car.l+c.l)/2+6)){P.boxT+=dt;if(P.boxT>3){die('busted');return}}else P.boxT=Math.max(0,P.boxT-dt*2)}
+  if(P.car&&!TY[P.car.t].boat&&Math.abs(P.car.spd)<18&&cars.some(c=>c.chase&&!c.dead&&hyp(c.x-P.car.x,c.y-P.car.y)<(P.car.l+c.l)/2+6)){P.boxT+=dt;if(P.boxT>(M.act&&M.act.boxT||3)){die('busted');return}}else P.boxT=Math.max(0,P.boxT-dt*2)}
  else{P.arrT=0;P.boxT=0}}
 function attack(){if(P.fireCd>0)return;const w=WP[P.w];
  if(P.w===0){P.fireCd=w.rate;P.punch=.15;let hit=false;for(const p of peds){if(p.st==='down'||p.npc)continue;const dx=p.x-P.x,dy=p.y-P.y;if(hyp(dx,dy)<22&&Math.abs(ad(P.a,Math.atan2(dy,dx)))<1){hitPed(p,16,dx*12,dy*12,true);if(!p.gang&&!p.guard)crime(p.cop?1.2:.5,{cop:p.cop});hit=true}}sfx(hit?'punch':'door',.6);return}
@@ -1961,15 +1961,15 @@ const MIS=[
    {k:'lose',txt:'Lose the cops'},
    {k:'talk',lines:[['Tony',"I've read the file. Pratt's men put Monty on one of Silas's boats. Destination: Wrenhold.",'worried'],['Tony',"And now Pratt knows your face. Every road out of town is getting a roadblock.",''],['Dez',"Then I'll go through them.",'angry']]}]}},
  /* ---------------- 7 · FRED ---------------- */
- {n:'Get Out of Town',who:'Fred',C:PSO,pay:1500,fred:1,g:NAN,gn:"Nan's shop",refName:"Fred's ute",
+ {n:'Get Out of Town',who:'Fred',C:PSO,pay:1500,fred:1,boxT:5,g:NAN,gn:"Nan's shop",refName:"Fred's ute",
   brief:"Pratt has sealed Port Solano. Fred's ute, Rusty in the back, and Pratt's whole force behind you. Smash through the roadblocks on Silver Road and get out past Kingsmere.",
   start(){fredGone()},
-  steps:()=>{const n=NAN(),out=silverRoadPt();return[
+  steps:()=>{const n=NAN(),out=silverRoadPt(),tw=cMid(PSO),ux=out.x-tw.x,uy=out.y-tw.y,ul=Math.hypot(ux,uy)||1,clear=roadNear({x:out.x+ux/ul*2000,y:out.y+uy/ul*2000},900);return[
    {k:'talk',npc:1,nx:n.x+30,ny:n.y+18,look:{name:'Nan',shirt:'#2a8f9a',hair:'#d9d5cf',hs:'bun',skin:'#efc4a0'},lines:[['Nan',"Every copper in Port Solano is out. Pratt put your face on the telly.",'worried'],['Fred',"Ute's out front. I fly the plane, you drive the ute.",'smirk'],
     ['Dez',"Silver Road. Out past Kingsmere, then the Outback."],['Nan',"Bring Monty home, love. And bring the dog back clean.",'sad'],['Rusty',"Woof!"]],done(){fredJoin()}},
-   {k:'car',ref:1,enter(){M.ref=spawnCarRef('ute',roadNear(n,600),0,'#c9b38a');M.ref.hp*=2.4;M.ref.armor=.4;M.ref.max=M.ref.hp},txt:"Get in Fred's ute",done(){heat=3.05;lastSeen=GT;bigMsg('PRATT WANTS YOU','Every copper in town is coming','#5ab0ff',2.4)}},
-   {k:'go',...out,r:200,ref:1,car:1,enter(){M.refs=roadblocks({x:P.x,y:P.y},out,[.4,.75])},tick(){if(heat>3.05)heat=3.05},txt:"Smash through Pratt's roadblocks on Silver Road",done(){heat=Math.min(heat,2.05);if(M.refs)for(const c of M.refs){c.keep=false;c.mis=false}M.refs=null}},
-   {k:'lose',txt:'Lose the cops'},
+   {k:'car',ref:1,enter(){M.ref=spawnCarRef('ute',roadNear(n,600),0,'#c9b38a');M.ref.hp*=2.4;M.ref.armor=.22;M.ref.max=M.ref.hp},txt:"Get in Fred's ute",done(){heat=2.05;lastSeen=GT;bigMsg('PRATT WANTS YOU','Every copper in town is coming','#5ab0ff',2.4)}},
+   {k:'go',...out,r:200,ref:1,car:1,enter(){M.refs=roadblocks({x:P.x,y:P.y},out,[.4,.75])},tick(){if(heat>2.05)heat=2.05},txt:"Smash through Pratt's roadblocks on Silver Road",done(){heat=Math.min(heat,1.05);lastSeen=GT;for(const c of cars)if(c.driver==='cop'&&!c.dead){c.chase=false;c.home=null;c.path=null;c.back=GT+40}toast('Past Kingsmere. Most of Pratt\'s cars turn back','#7cfc9a');if(M.refs)for(const c of M.refs){c.keep=false;c.mis=false}M.refs=null}},
+   {k:'go',...clear,r:220,ref:1,car:1,txt:"Get clear of Pratt's patch",tick(){if(heat>1.05)heat=1.05},done(){heat=0;for(const c of cars)if(c.driver==='cop'&&!c.dead){c.chase=false;c.home=null;c.path=null;c.back=GT+60}toast('Pratt\'s last car gives up','#7cfc9a')}},
    {k:'talk',lines:[['Fred',"We're out! Port Solano's behind us!",'shock'],['Dez',"Next stop, the Outback. Then Wrenhold.",'smirk'],['Rusty',"Woof!"]]}]}}];
 /* ================= GANGHEAT: ASHLANDS · ACT 2 (The Red Spine) =================
    The outback. Jarrah's road train, Cutter's Dust Riders, Hollis's mine, and the black truck full of Silas's money. */
@@ -2104,7 +2104,7 @@ MIS.push(
    a2talk(w,'Jarrah',[['Jarrah',"Your mate Turbo is in town. Silas sent him.",'worried'],['Dez',"He's not my mate any more."],['Jarrah',"His crew's heading for Sentinel Rock tonight. Lights off, or they'll see you coming a mile off.",''],['Jarrah',"Take my camera. Get a picture of whoever they're meeting.",'smirk']]),
    {k:'car',txt:'Get a car or a bike',enter(){M.noLights=1}},
    {k:'tail',from,to,van:1,lose:20,far:'Get near Turbo\'s van on the west side of Redwell',txt:"Follow Turbo's van with your lights off. Don't get too close"},
-   {k:'fn',enter(s){M.noLights=1;const at=M.tailEnd||to;s.at=at;s.p=0;s.grace=GT+4;s.need=4;s.men=[];const q=nearestLand(at.x+70,at.y+20,200);s.men.push(xTrack(mkPed(q.x,q.y,{npc:true,keep:true,st:'idle',...LOOKS.Turbo})));
+   {k:'fn',enter(s){M.noLights=1;const at=M.tailEnd||to;s.at=at;s.p=0;s.grace=GT+8;s.need=4;s.men=[];const q=nearestLand(at.x+70,at.y+20,200);s.men.push(xTrack(mkPed(q.x,q.y,{npc:true,keep:true,st:'idle',...LOOKS.Turbo})));
      for(let k=0;k<3;k++){const a=k*2.1,r=60;const p2=nearestLand(at.x+Math.cos(a)*r,at.y+Math.sin(a)*r,160);s.men.push(xTrack(mkPed(p2.x,p2.y,{npc:true,keep:true,st:'idle',shirt:'#111',hair:'#111',suit:1})))}
      const c=spawnCarRef('armored',nearestLand(at.x-90,at.y+60,200),0,'#151515');c.keep=true;s.truck=c;toast('Find cover and stay still for the photo','#ffc93c')},
     tgt(){return this.at},
@@ -2531,7 +2531,7 @@ function wanted(dt){
  seenT-=dt;if(seenT<=0){seenT=.3;seenNow=false;if(stars()>0)for(const p of peds)if(p.cop&&p.st==='chase'&&hyp(p.x-P.x,p.y-P.y)<420&&los(p.x,p.y,P.x,P.y)){seenNow=true;break}}
  const s=stars();
  if(s>=1){if(seenNow)lastSeen=GT;const lim=(3+s*1.7)*DIFF.lose;if(GT-lastSeen>lim){heat=Math.max(0,Math.floor(heat)-1);lastSeen=GT;if(stars()===0)toast('You lost the cops','#7cfc9a')}
-  for(const c of cars)if(c.driver==='cop'&&!c.chase&&!c.dead&&hyp(c.x-P.x,c.y-P.y)<800){c.chase=true;c.ai=null}}
+  for(const c of cars)if(c.driver==='cop'&&!c.chase&&!c.dead&&!(c.back>GT)&&hyp(c.x-P.x,c.y-P.y)<800){c.chase=true;c.ai=null}}
  else heat=Math.max(0,heat-.04*dt);
  if(stars()===0)for(const c of cars)if(c.chase){c.chase=false;c.home=null;c.path=null}
  dispT-=dt;if(dispT<=0){dispT=1.3;const want=Math.round([0,1,3,4,6,8][stars()]*DIFF.cops),n=cars.filter(c=>c.chase&&!c.dead).length;if(n<want&&P.alive&&!(P.car&&TY[P.car.t].boat&&stars()<3))spawnPolice(stars()>=4&&Math.random()<.35?'swat':'police')}}
@@ -7234,7 +7234,7 @@ function navCar(goal,r,o){const A=PB.A,N=A.nav,c=P.car,boat=TY[c.t].boat,d=hyp(g
  if(N.mode!==(boat?'boat':'car')||!N.path||hyp(N.gx-goal.x,N.gy-goal.y)>180||GT>N.replan){
   N.mode=boat?'boat':'car';N.gx=goal.x;N.gy=goal.y;N.replan=GT+7;N.path=[];
   if(boat){let g=goal;if(boatBlocked(g.x,g.y))g=nearestWater(g.x,g.y,600);const wp=d>200&&typeof waterPath==='function'?waterPath(c.x,c.y,g.x,g.y):null;if(wp)N.path=wp.map(q=>({x:q[0],y:q[1]}));N.path.push({x:g.x,y:g.y})}
-  else{if(d>320){const ids=roadRoute([{x:c.x,y:c.y},goal]);N.path=ids.map(i=>({x:NODES[i].x,y:NODES[i].y}))}N.path.push({x:goal.x,y:goal.y})}
+  else{let dg=0;if(d>320){const gn=nearestNode(goal.x,goal.y,3000);dg=gn!=null&&gn>=0&&NODES[gn]?hyp(NODES[gn].x-goal.x,NODES[gn].y-goal.y):0}if(d>320&&d>dg+260){const ids=roadRoute([{x:c.x,y:c.y},goal]);N.path=ids.map(i=>({x:NODES[i].x,y:NODES[i].y}))}N.path.push({x:goal.x,y:goal.y})}
   let bi=0,bd=1e9;for(let i=0;i<Math.min(N.path.length,10);i++){const q=N.path[i],dd=hyp(q.x-c.x,q.y-c.y);if(dd<bd){bd=dd;bi=i}}N.pi=bi;if(N.pi<N.path.length-1&&bd<120)N.pi++}
  const sp=Math.abs(c.spd||0);while(N.pi<N.path.length-1&&hyp(N.path[N.pi].x-c.x,N.path[N.pi].y-c.y)<Math.max(55,sp*.3))N.pi++;
  let w=N.path[N.pi];if(hyp(w.x-c.x,w.y-c.y)>600&&N.pi<N.path.length-1)N.replan=Math.min(N.replan,GT+1.5);
@@ -7242,6 +7242,7 @@ function navCar(goal,r,o){const A=PB.A,N=A.nav,c=P.car,boat=TY[c.t].boat,d=hyp(g
  let L=50+sp*.32,px=c.x,py=c.y,k=N.pi,look=w;while(k<N.path.length){const q=N.path[k],sd=hyp(q.x-px,q.y-py);if(sd>=L){look={x:px+(q.x-px)/sd*L,y:py+(q.y-py)/sd*L};break}L-=sd;px=q.x;py=q.y;look=q;k++}
  let vc=1e9;{let acc=hyp(N.path[N.pi].x-c.x,N.path[N.pi].y-c.y);for(let j=N.pi;j<N.path.length-1&&acc<700;j++){const a=N.path[j-1]||{x:c.x,y:c.y},b=N.path[j],e=N.path[j+1];
    const th=Math.abs(ad(Math.atan2(b.y-a.y,b.x-a.x),Math.atan2(e.y-b.y,e.x-b.x)));if(th>.35){const v0=Math.max(95,340*(1-th/2.4));vc=Math.min(vc,Math.sqrt(v0*v0+2*420*Math.max(0,acc-25)))}acc+=hyp(e.x-b.x,e.y-b.y)}}
+ if(N.det){if(GT>N.det.until||hyp(N.det.x-c.x,N.det.y-c.y)<60)N.det=null;else{steerCar(c,N.det,o,400,r);return d}}
  const last=N.pi===N.path.length-1;steerCar(c,look,{...o,vcap:Math.min(o.vcap??1e9,vc)},last?d:d+400,r);return d}
 function steerCar(c,w,o,remain,r){const A=PB.A,N=A.nav,sp=c.spd||0,asp=Math.abs(sp),ta=Math.atan2(w.y-c.y,w.x-c.x),df=ad(c.a,ta),T=TY[c.t];
  /* backing out of a wall */
@@ -7253,7 +7254,7 @@ function steerCar(c,w,o,remain,r){const A=PB.A,N=A.nav,sp=c.spd||0,asp=Math.abs(
  else if(sp>v+8){if(Math.abs(df)>.06)keys[df>0?'KeyD':'KeyA']=true}
  else stick(Math.cos(ta),Math.sin(ta),clamp((v-sp)/90+.3,.25,1));
  /* stuck: hardly moving while trying to go */
- if(asp<18&&v>40){N.slow=(N.slow||0)+A.dt;if(N.slow>1.3){N.slow=0;N.us=1;N.usd=(N.usd||1)*-1;N.stucks=(N.stucks||0)+1}}else N.slow=0}
+ if(asp<18&&v>40){N.slow=(N.slow||0)+A.dt;if(N.slow>1.3){N.slow=0;N.us=1;N.usd=(N.usd||1)*-1;N.stucks=(N.stucks||0)+1;if(N.stucks>=2&&!TY[c.t].boat){/* stuck again: pick a clear spot off to one side and drive round */const ga=Math.atan2(w.y-c.y,w.x-c.x);let best=null;for(const sd of [N.usd,-N.usd])for(const dist of [170,260]){const a2=ga+sd*1.35,q={x:c.x+Math.cos(a2)*dist,y:c.y+Math.sin(a2)*dist};let ok=!hitWorld(q.x,q.y,16)&&!(typeof inWaterAt==='function'&&inWaterAt(q.x,q.y));if(ok)for(let t=.25;t<1;t+=.25)if(hitWorld(c.x+(q.x-c.x)*t,c.y+(q.y-c.y)*t,12)){ok=false;break}if(ok&&!best)best=q}if(best)N.det={x:best.x,y:best.y,until:GT+4.5}}}}else N.slow=0}
 
 /* ---------- on foot ---------- */
 function blockedAt(x,y,o){if(hitWorld(x,y,7))return true;if(!o.swim&&!P.swim&&inWaterAt(x,y))return true;return false}
@@ -7308,7 +7309,7 @@ function basePlan(s){const I={to:null,r:24,veh:'any',fight:'guns',foes:null,enga
   case'car':I.veh=s.ref?'ref':s.boat?'boat':'car';break;
   case'ko':I.foes=(M.gangs||[]).filter(alive);I.engage=600;break;
   case'wreck':I.veh='car';I.cfoes=(M.refs||[]).filter(c=>!c.dead);I.ram=true;break;
-  case'lose':I.veh='car';I.fight='none';break;
+  case'lose':{I.veh='car';I.fight='none';const A=PB.A;if(!I.to||D(I.to,P)>1800){const cp=cars.filter(c=>c.chase&&!c.dead&&D(c,P)<1200);if(!A.flee||D(A.flee,P)<250||GT>A.fleeT){A.flee=fleePt(cp.length?cp:[P]);A.fleeT=GT+25}if(A.flee){I.to=A.flee;I.r=120}}break}
   case'survive':I.to=s.at;I.r=80;I.stop=true;I.engage=420;break;
   case'tail':I.veh='car';I.fight='none';if(M.tail)I.follow={o:M.tail,near:260,far:560};break;
   case'escort':I.veh='car';if(M.ref)I.follow={o:M.ref,near:150,far:480};I.cfoes=cars.filter(c=>c.hostile&&!c.dead);I.fight='car';break;
@@ -7337,7 +7338,8 @@ const STRAT={
   const tn=t.length?nearest(t,bar):null,cl=peds.filter(p=>alive(p)&&!p.npc&&(p.rival||p.gang)&&!p.torch0&&D(p,P)<45&&!t.includes(p));I.foes=tn&&(D(tn,bar)<170||!cl.length)?[tn]:cl.length?[nearest(cl,P)]:r;I.engage=900;I.to=bar;I.r=40},
  'Down the Hole'(s,I){if(s.k!=='fn'||!s.list)return;I.fight='fists';I.veh='foot';I.foes=s.list.filter(alive);I.engage=9e3},
  'Dust Storm'(s,I){if(s.k==='fn'){I.veh='ref';I.cap=58;I.r=120;I.stop=true;I.fight='none'}},
- 'Sentinel Run'(s,I){if(s.k==='fn'&&s.men){I.fight='none';I.veh='any';I.to=standOff(s.at,300);I.r=40;I.stop=true;I.still=true}},
+ 'Get Out of Town'(s,I){if(s.k!=='lose')return;const A=PB.A,town=cMid(PSO),cp=cars.filter(c=>c.chase&&!c.dead&&D(c,P)<1200);if(!A.flee||D(A.flee,P)<300||GT>A.fleeT){A.flee=fleePt([...cp,town,town,town]);A.fleeT=GT+30}if(A.flee){I.to=A.flee;I.r=150}},
+ 'Sentinel Run'(s,I){if(s.k==='fn'&&s.men){I.fight='none';I.veh=D(s.at,P)<700?'foot':'any';I.to=standOff(s.at,300);I.r=40;I.stop=true;I.still=true}},
  'Static'(s,I){if(s.k!=='fn'||!s.list)return;I.veh='foot';I.to={x:s.at.x,y:s.at.y+30};I.r=40;I.foes=s.list.filter(alive).filter(p=>hyp(p.x-s.at.x,p.y-s.at.y)<520&&(hyp(p.x-s.at.x,p.y-s.at.y)<120||los(P.x,P.y,p.x,p.y)));I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,s.at)},
  'House Rules'(s,I){if(s.k!=='fn'||!s.hit)return;I.veh='foot';I.fight='fists';
   if(M.a3mark||(s.hit.go&&hyp(s.hit.x-s.dolly.x,s.hit.y-s.dolly.y)<90)){I.foes=[s.hit];I.engage=9e3}else{I.foes=[];I.to={x:s.dolly.x,y:s.dolly.y+60};I.r=24}},
@@ -7398,7 +7400,7 @@ function act(s,I){const A=PB.A;
  if(need&&need!=='walk'){getIn(need);return}
  if(need==='walk'){if(I.to)go(I.to,I.r,I);else if(I.veh==='boat'&&objTarget())go(objTarget(),40,I);return}
  /* a car that keeps getting stuck near the goal: walk the last bit */
- if(P.car&&I.veh!=='ref'&&!I.wantCar&&I.veh!=='car'&&I.veh!=='boat'&&I.to&&D(I.to,P)<260&&(A.nav.stucks||0)>=2){A.noCar=GT+20;wantFoot();return}
+ if(P.car&&I.veh!=='ref'&&!I.wantCar&&I.veh!=='car'&&I.veh!=='boat'&&I.to&&D(I.to,P)<((A.nav.stucks||0)>=5?800:260)&&(A.nav.stucks||0)>=2){A.noCar=GT+20;wantFoot();return}
  /* fights */
  const foes=(I.foes||hostiles(I.engage)).filter(alive);const inR=foes.filter(p=>D(p,P)<I.engage);const f=I.pick?I.pick(inR):nearest(inR);
  if(f&&I.fight!=='none'&&!P.car){fight(f,I);return}

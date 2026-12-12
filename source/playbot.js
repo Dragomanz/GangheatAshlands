@@ -59,7 +59,7 @@ function navCar(goal,r,o){const A=PB.A,N=A.nav,c=P.car,boat=TY[c.t].boat,d=hyp(g
  if(N.mode!==(boat?'boat':'car')||!N.path||hyp(N.gx-goal.x,N.gy-goal.y)>180||GT>N.replan){
   N.mode=boat?'boat':'car';N.gx=goal.x;N.gy=goal.y;N.replan=GT+7;N.path=[];
   if(boat){let g=goal;if(boatBlocked(g.x,g.y))g=nearestWater(g.x,g.y,600);const wp=d>200&&typeof waterPath==='function'?waterPath(c.x,c.y,g.x,g.y):null;if(wp)N.path=wp.map(q=>({x:q[0],y:q[1]}));N.path.push({x:g.x,y:g.y})}
-  else{if(d>320){const ids=roadRoute([{x:c.x,y:c.y},goal]);N.path=ids.map(i=>({x:NODES[i].x,y:NODES[i].y}))}N.path.push({x:goal.x,y:goal.y})}
+  else{let dg=0;if(d>320){const gn=nearestNode(goal.x,goal.y,3000);dg=gn!=null&&gn>=0&&NODES[gn]?hyp(NODES[gn].x-goal.x,NODES[gn].y-goal.y):0}if(d>320&&d>dg+260){const ids=roadRoute([{x:c.x,y:c.y},goal]);N.path=ids.map(i=>({x:NODES[i].x,y:NODES[i].y}))}N.path.push({x:goal.x,y:goal.y})}
   let bi=0,bd=1e9;for(let i=0;i<Math.min(N.path.length,10);i++){const q=N.path[i],dd=hyp(q.x-c.x,q.y-c.y);if(dd<bd){bd=dd;bi=i}}N.pi=bi;if(N.pi<N.path.length-1&&bd<120)N.pi++}
  const sp=Math.abs(c.spd||0);while(N.pi<N.path.length-1&&hyp(N.path[N.pi].x-c.x,N.path[N.pi].y-c.y)<Math.max(55,sp*.3))N.pi++;
  let w=N.path[N.pi];if(hyp(w.x-c.x,w.y-c.y)>600&&N.pi<N.path.length-1)N.replan=Math.min(N.replan,GT+1.5);
@@ -67,6 +67,7 @@ function navCar(goal,r,o){const A=PB.A,N=A.nav,c=P.car,boat=TY[c.t].boat,d=hyp(g
  let L=50+sp*.32,px=c.x,py=c.y,k=N.pi,look=w;while(k<N.path.length){const q=N.path[k],sd=hyp(q.x-px,q.y-py);if(sd>=L){look={x:px+(q.x-px)/sd*L,y:py+(q.y-py)/sd*L};break}L-=sd;px=q.x;py=q.y;look=q;k++}
  let vc=1e9;{let acc=hyp(N.path[N.pi].x-c.x,N.path[N.pi].y-c.y);for(let j=N.pi;j<N.path.length-1&&acc<700;j++){const a=N.path[j-1]||{x:c.x,y:c.y},b=N.path[j],e=N.path[j+1];
    const th=Math.abs(ad(Math.atan2(b.y-a.y,b.x-a.x),Math.atan2(e.y-b.y,e.x-b.x)));if(th>.35){const v0=Math.max(95,340*(1-th/2.4));vc=Math.min(vc,Math.sqrt(v0*v0+2*420*Math.max(0,acc-25)))}acc+=hyp(e.x-b.x,e.y-b.y)}}
+ if(N.det){if(GT>N.det.until||hyp(N.det.x-c.x,N.det.y-c.y)<60)N.det=null;else{steerCar(c,N.det,o,400,r);return d}}
  const last=N.pi===N.path.length-1;steerCar(c,look,{...o,vcap:Math.min(o.vcap??1e9,vc)},last?d:d+400,r);return d}
 function steerCar(c,w,o,remain,r){const A=PB.A,N=A.nav,sp=c.spd||0,asp=Math.abs(sp),ta=Math.atan2(w.y-c.y,w.x-c.x),df=ad(c.a,ta),T=TY[c.t];
  /* backing out of a wall */
@@ -78,7 +79,7 @@ function steerCar(c,w,o,remain,r){const A=PB.A,N=A.nav,sp=c.spd||0,asp=Math.abs(
  else if(sp>v+8){if(Math.abs(df)>.06)keys[df>0?'KeyD':'KeyA']=true}
  else stick(Math.cos(ta),Math.sin(ta),clamp((v-sp)/90+.3,.25,1));
  /* stuck: hardly moving while trying to go */
- if(asp<18&&v>40){N.slow=(N.slow||0)+A.dt;if(N.slow>1.3){N.slow=0;N.us=1;N.usd=(N.usd||1)*-1;N.stucks=(N.stucks||0)+1}}else N.slow=0}
+ if(asp<18&&v>40){N.slow=(N.slow||0)+A.dt;if(N.slow>1.3){N.slow=0;N.us=1;N.usd=(N.usd||1)*-1;N.stucks=(N.stucks||0)+1;if(N.stucks>=2&&!TY[c.t].boat){/* stuck again: pick a clear spot off to one side and drive round */const ga=Math.atan2(w.y-c.y,w.x-c.x);let best=null;for(const sd of [N.usd,-N.usd])for(const dist of [170,260]){const a2=ga+sd*1.35,q={x:c.x+Math.cos(a2)*dist,y:c.y+Math.sin(a2)*dist};let ok=!hitWorld(q.x,q.y,16)&&!(typeof inWaterAt==='function'&&inWaterAt(q.x,q.y));if(ok)for(let t=.25;t<1;t+=.25)if(hitWorld(c.x+(q.x-c.x)*t,c.y+(q.y-c.y)*t,12)){ok=false;break}if(ok&&!best)best=q}if(best)N.det={x:best.x,y:best.y,until:GT+4.5}}}}else N.slow=0}
 
 /* ---------- on foot ---------- */
 function blockedAt(x,y,o){if(hitWorld(x,y,7))return true;if(!o.swim&&!P.swim&&inWaterAt(x,y))return true;return false}
@@ -133,7 +134,7 @@ function basePlan(s){const I={to:null,r:24,veh:'any',fight:'guns',foes:null,enga
   case'car':I.veh=s.ref?'ref':s.boat?'boat':'car';break;
   case'ko':I.foes=(M.gangs||[]).filter(alive);I.engage=600;break;
   case'wreck':I.veh='car';I.cfoes=(M.refs||[]).filter(c=>!c.dead);I.ram=true;break;
-  case'lose':I.veh='car';I.fight='none';break;
+  case'lose':{I.veh='car';I.fight='none';const A=PB.A;if(!I.to||D(I.to,P)>1800){const cp=cars.filter(c=>c.chase&&!c.dead&&D(c,P)<1200);if(!A.flee||D(A.flee,P)<250||GT>A.fleeT){A.flee=fleePt(cp.length?cp:[P]);A.fleeT=GT+25}if(A.flee){I.to=A.flee;I.r=120}}break}
   case'survive':I.to=s.at;I.r=80;I.stop=true;I.engage=420;break;
   case'tail':I.veh='car';I.fight='none';if(M.tail)I.follow={o:M.tail,near:260,far:560};break;
   case'escort':I.veh='car';if(M.ref)I.follow={o:M.ref,near:150,far:480};I.cfoes=cars.filter(c=>c.hostile&&!c.dead);I.fight='car';break;
@@ -162,7 +163,8 @@ const STRAT={
   const tn=t.length?nearest(t,bar):null,cl=peds.filter(p=>alive(p)&&!p.npc&&(p.rival||p.gang)&&!p.torch0&&D(p,P)<45&&!t.includes(p));I.foes=tn&&(D(tn,bar)<170||!cl.length)?[tn]:cl.length?[nearest(cl,P)]:r;I.engage=900;I.to=bar;I.r=40},
  'Down the Hole'(s,I){if(s.k!=='fn'||!s.list)return;I.fight='fists';I.veh='foot';I.foes=s.list.filter(alive);I.engage=9e3},
  'Dust Storm'(s,I){if(s.k==='fn'){I.veh='ref';I.cap=58;I.r=120;I.stop=true;I.fight='none'}},
- 'Sentinel Run'(s,I){if(s.k==='fn'&&s.men){I.fight='none';I.veh='any';I.to=standOff(s.at,300);I.r=40;I.stop=true;I.still=true}},
+ 'Get Out of Town'(s,I){if(s.k!=='lose')return;const A=PB.A,town=cMid(PSO),cp=cars.filter(c=>c.chase&&!c.dead&&D(c,P)<1200);if(!A.flee||D(A.flee,P)<300||GT>A.fleeT){A.flee=fleePt([...cp,town,town,town]);A.fleeT=GT+30}if(A.flee){I.to=A.flee;I.r=150}},
+ 'Sentinel Run'(s,I){if(s.k==='fn'&&s.men){I.fight='none';I.veh=D(s.at,P)<700?'foot':'any';I.to=standOff(s.at,300);I.r=40;I.stop=true;I.still=true}},
  'Static'(s,I){if(s.k!=='fn'||!s.list)return;I.veh='foot';I.to={x:s.at.x,y:s.at.y+30};I.r=40;I.foes=s.list.filter(alive).filter(p=>hyp(p.x-s.at.x,p.y-s.at.y)<520&&(hyp(p.x-s.at.x,p.y-s.at.y)<120||los(P.x,P.y,p.x,p.y)));I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,s.at)},
  'House Rules'(s,I){if(s.k!=='fn'||!s.hit)return;I.veh='foot';I.fight='fists';
   if(M.a3mark||(s.hit.go&&hyp(s.hit.x-s.dolly.x,s.hit.y-s.dolly.y)<90)){I.foes=[s.hit];I.engage=9e3}else{I.foes=[];I.to={x:s.dolly.x,y:s.dolly.y+60};I.r=24}},
@@ -223,7 +225,7 @@ function act(s,I){const A=PB.A;
  if(need&&need!=='walk'){getIn(need);return}
  if(need==='walk'){if(I.to)go(I.to,I.r,I);else if(I.veh==='boat'&&objTarget())go(objTarget(),40,I);return}
  /* a car that keeps getting stuck near the goal: walk the last bit */
- if(P.car&&I.veh!=='ref'&&!I.wantCar&&I.veh!=='car'&&I.veh!=='boat'&&I.to&&D(I.to,P)<260&&(A.nav.stucks||0)>=2){A.noCar=GT+20;wantFoot();return}
+ if(P.car&&I.veh!=='ref'&&!I.wantCar&&I.veh!=='car'&&I.veh!=='boat'&&I.to&&D(I.to,P)<((A.nav.stucks||0)>=5?800:260)&&(A.nav.stucks||0)>=2){A.noCar=GT+20;wantFoot();return}
  /* fights */
  const foes=(I.foes||hostiles(I.engage)).filter(alive);const inR=foes.filter(p=>D(p,P)<I.engage);const f=I.pick?I.pick(inR):nearest(inR);
  if(f&&I.fight!=='none'&&!P.car){fight(f,I);return}

@@ -131,7 +131,7 @@ MIS.push(
    a2talk(w,'Jarrah',[['Jarrah',"Your mate Turbo is in town. Silas sent him.",'worried'],['Dez',"He's not my mate any more."],['Jarrah',"His crew's heading for Sentinel Rock tonight. Lights off, or they'll see you coming a mile off.",''],['Jarrah',"Take my camera. Get a picture of whoever they're meeting.",'smirk']]),
    {k:'car',txt:'Get a car or a bike',enter(){M.noLights=1}},
    {k:'tail',from,to,van:1,lose:20,far:'Get near Turbo\'s van on the west side of Redwell',txt:"Follow Turbo's van with your lights off. Don't get too close"},
-   {k:'fn',enter(s){M.noLights=1;const at=M.tailEnd||to;s.at=at;s.p=0;s.grace=GT+4;s.need=4;s.men=[];const q=nearestLand(at.x+70,at.y+20,200);s.men.push(xTrack(mkPed(q.x,q.y,{npc:true,keep:true,st:'idle',...LOOKS.Turbo})));
+   {k:'fn',enter(s){M.noLights=1;const at=M.tailEnd||to;s.at=at;s.p=0;s.grace=GT+8;s.need=4;s.men=[];const q=nearestLand(at.x+70,at.y+20,200);s.men.push(xTrack(mkPed(q.x,q.y,{npc:true,keep:true,st:'idle',...LOOKS.Turbo})));
      for(let k=0;k<3;k++){const a=k*2.1,r=60;const p2=nearestLand(at.x+Math.cos(a)*r,at.y+Math.sin(a)*r,160);s.men.push(xTrack(mkPed(p2.x,p2.y,{npc:true,keep:true,st:'idle',shirt:'#111',hair:'#111',suit:1})))}
      const c=spawnCarRef('armored',nearestLand(at.x-90,at.y+60,200),0,'#151515');c.keep=true;s.truck=c;toast('Find cover and stay still for the photo','#ffc93c')},
     tgt(){return this.at},

@@ -126,13 +126,13 @@ const MIS=[
    {k:'lose',txt:'Lose the cops'},
    {k:'talk',lines:[['Tony',"I've read the file. Pratt's men put Monty on one of Silas's boats. Destination: Wrenhold.",'worried'],['Tony',"And now Pratt knows your face. Every road out of town is getting a roadblock.",''],['Dez',"Then I'll go through them.",'angry']]}]}},
  /* ---------------- 7 · FRED ---------------- */
- {n:'Get Out of Town',who:'Fred',C:PSO,pay:1500,fred:1,g:NAN,gn:"Nan's shop",refName:"Fred's ute",
+ {n:'Get Out of Town',who:'Fred',C:PSO,pay:1500,fred:1,boxT:5,g:NAN,gn:"Nan's shop",refName:"Fred's ute",
   brief:"Pratt has sealed Port Solano. Fred's ute, Rusty in the back, and Pratt's whole force behind you. Smash through the roadblocks on Silver Road and get out past Kingsmere.",
   start(){fredGone()},
-  steps:()=>{const n=NAN(),out=silverRoadPt();return[
+  steps:()=>{const n=NAN(),out=silverRoadPt(),tw=cMid(PSO),ux=out.x-tw.x,uy=out.y-tw.y,ul=Math.hypot(ux,uy)||1,clear=roadNear({x:out.x+ux/ul*2000,y:out.y+uy/ul*2000},900);return[
    {k:'talk',npc:1,nx:n.x+30,ny:n.y+18,look:{name:'Nan',shirt:'#2a8f9a',hair:'#d9d5cf',hs:'bun',skin:'#efc4a0'},lines:[['Nan',"Every copper in Port Solano is out. Pratt put your face on the telly.",'worried'],['Fred',"Ute's out front. I fly the plane, you drive the ute.",'smirk'],
     ['Dez',"Silver Road. Out past Kingsmere, then the Outback."],['Nan',"Bring Monty home, love. And bring the dog back clean.",'sad'],['Rusty',"Woof!"]],done(){fredJoin()}},
-   {k:'car',ref:1,enter(){M.ref=spawnCarRef('ute',roadNear(n,600),0,'#c9b38a');M.ref.hp*=2.4;M.ref.armor=.4;M.ref.max=M.ref.hp},txt:"Get in Fred's ute",done(){heat=3.05;lastSeen=GT;bigMsg('PRATT WANTS YOU','Every copper in town is coming','#5ab0ff',2.4)}},
-   {k:'go',...out,r:200,ref:1,car:1,enter(){M.refs=roadblocks({x:P.x,y:P.y},out,[.4,.75])},tick(){if(heat>3.05)heat=3.05},txt:"Smash through Pratt's roadblocks on Silver Road",done(){heat=Math.min(heat,2.05);if(M.refs)for(const c of M.refs){c.keep=false;c.mis=false}M.refs=null}},
-   {k:'lose',txt:'Lose the cops'},
+   {k:'car',ref:1,enter(){M.ref=spawnCarRef('ute',roadNear(n,600),0,'#c9b38a');M.ref.hp*=2.4;M.ref.armor=.22;M.ref.max=M.ref.hp},txt:"Get in Fred's ute",done(){heat=2.05;lastSeen=GT;bigMsg('PRATT WANTS YOU','Every copper in town is coming','#5ab0ff',2.4)}},
+   {k:'go',...out,r:200,ref:1,car:1,enter(){M.refs=roadblocks({x:P.x,y:P.y},out,[.4,.75])},tick(){if(heat>2.05)heat=2.05},txt:"Smash through Pratt's roadblocks on Silver Road",done(){heat=Math.min(heat,1.05);lastSeen=GT;for(const c of cars)if(c.driver==='cop'&&!c.dead){c.chase=false;c.home=null;c.path=null;c.back=GT+40}toast('Past Kingsmere. Most of Pratt\'s cars turn back','#7cfc9a');if(M.refs)for(const c of M.refs){c.keep=false;c.mis=false}M.refs=null}},
+   {k:'go',...clear,r:220,ref:1,car:1,txt:"Get clear of Pratt's patch",tick(){if(heat>1.05)heat=1.05},done(){heat=0;for(const c of cars)if(c.driver==='cop'&&!c.dead){c.chase=false;c.home=null;c.path=null;c.back=GT+60}toast('Pratt\'s last car gives up','#7cfc9a')}},
    {k:'talk',lines:[['Fred',"We're out! Port Solano's behind us!",'shock'],['Dez',"Next stop, the Outback. Then Wrenhold.",'smirk'],['Rusty',"Woof!"]]}]}}];

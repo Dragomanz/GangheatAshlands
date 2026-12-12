@@ -1573,7 +1573,7 @@ function pickWaterPt(c,flee){let best=null,bs=-1e9;for(let k=0;k<14;k++){const a
 /* ================= PEDS ================= */
 const CROSS=[[[0,-1,3],[-1,0,1]],[[0,-1,2],[1,0,0]],[[0,1,1],[1,0,3]],[[0,1,0],[-1,0,2]]];
 function pedNext(p){if(!p.L){pedRoute(p);return}if(Math.random()<.25){const o=pick(CROSS[p.k]),L2=lotAt(p.L.C,p.L.i+o[0],p.L.j+o[1]);if(L2){p.L=L2;p.k=o[2];[p.tx,p.ty]=cornerPt(L2,p.k);return}}p.k=(p.k+p.dir+4)%4;[p.tx,p.ty]=cornerPt(p.L,p.k)}
-function pedRoute(p){const C=cityAt(p.x,p.y,1500);if(!C){p.st='flee';p.t=99;p.fx=p.x+R(-50,50);p.fy=p.y+R(-50,50);return}let L=null,bd=1e9;for(const l of C.lots){const d=hyp(l.x+LOT/2-p.x,l.y+LOT/2-p.y);if(d<bd){bd=d;L=l}}let bk=0;bd=1e9;for(let k=0;k<4;k++){const[x,y]=cornerPt(L,k),d=hyp(x-p.x,y-p.y);if(d<bd){bd=d;bk=k}}p.L=L;p.k=bk;[p.tx,p.ty]=cornerPt(L,bk)}
+function pedRoute(p){const C=cityAt(p.x,p.y,1500);if(!C&&p.mis&&(p.gang||p.guard)&&!p.rm){p.st='gchase';p.scare=0;return}if(!C){p.st='flee';p.t=99;p.fx=p.x+R(-50,50);p.fy=p.y+R(-50,50);return}let L=null,bd=1e9;for(const l of C.lots){const d=hyp(l.x+LOT/2-p.x,l.y+LOT/2-p.y);if(d<bd){bd=d;L=l}}let bk=0;bd=1e9;for(let k=0;k<4;k++){const[x,y]=cornerPt(L,k),d=hyp(x-p.x,y-p.y);if(d<bd){bd=d;bk=k}}p.L=L;p.k=bk;[p.tx,p.ty]=cornerPt(L,bk)}
 function hitPed(p,dmg,vx,vy,byP){if(p.npc||p.st==='down')return;if(p.hp!==undefined&&p.hp>dmg){p.hp-=dmg;p.flash=.12;if(p.gang||p.guard)p.st='gchase';else if(!p.cop){p.st='flee';p.t=R(3,5);p.fx=p.x-vx;p.fy=p.y-vy}return}knock(p,vx,vy,byP)}
 function knock(p,vx,vy,byP){if(p.st==='down'||p.npc)return;p.st='down';p.t=7;p.fade=1;const s=hyp(vx,vy)||1,k=Math.min(s,320)/s;p.vx=vx*k*.6;p.vy=vy*k*.6;p.a=Math.atan2(vy,vx)+PI;
  if(!p.cop&&Math.random()<(p.gang?.6:.3))pickups.push({t:'cash',x:p.x+R(-6,6),y:p.y+R(-6,6),on:true,amt:p.gang?RI(20,60):RI(5,40),life:25});
@@ -1604,7 +1604,7 @@ function pedReact(p,dt){p.rcd=(p.rcd||0)-dt;if(p.rcd>0)return false;p.rcd=R(.06,
  return false}
 function toFlee(p){p.dodge=0;p.lie=0;p.dive=0;
  if(p.cop){p.scare=0;if(stars()>0)p.st='chase';else{p.st='walk';pedRoute(p)}return}
- if(p.gang){p.scare=0;say(p,'gang','#7cfc9a');if(p.mis||Math.random()<.25)p.st='gchase';else{p.st='walk';pedRoute(p)}return}
+ if(p.gang||(p.guard&&p.mis)){p.scare=0;say(p,'gang','#7cfc9a');if(p.mis||Math.random()<.25)p.st='gchase';else{p.st='walk';pedRoute(p)}return}
  p.st='flee';p.t=R(2.4,4.2);p.fx=p.thx;p.fy=p.thy;p.scare=1;if(Math.random()<.4)p.mad=1}
 function dodgeUpd(p,dt){p.t-=dt;
  if(p.react>0){p.react-=dt;p.vx=p.vy=0;if(p.react<=0){if(p.imm)p.dive=.36;sfx('yelp',vol(p.x,p.y)*.5)}return}
@@ -1729,7 +1729,7 @@ function playerUpd(dt){if(P.car){P.vx=P.car.vx||0;P.vy=P.car.vy||0}
  }
  if(stars()>0){let near=false;for(const p of peds)if(p.cop&&p.st==='chase'){const r=P.car?P.car.l/2+14:17;if(hyp(p.x-P.x,p.y-P.y)<r&&(!P.car||Math.abs(P.car.spd)<35))near=true}
   if(near){P.arrT+=dt;if(P.arrT>(P.car?1.3:.8)){die('busted');return}}else P.arrT=Math.max(0,P.arrT-dt);
-  if(P.car&&!TY[P.car.t].boat&&Math.abs(P.car.spd)<18&&cars.some(c=>c.chase&&!c.dead&&hyp(c.x-P.car.x,c.y-P.car.y)<(P.car.l+c.l)/2+6)){P.boxT+=dt;if(P.boxT>3){die('busted');return}}else P.boxT=Math.max(0,P.boxT-dt*2)}
+  if(P.car&&!TY[P.car.t].boat&&Math.abs(P.car.spd)<18&&cars.some(c=>c.chase&&!c.dead&&hyp(c.x-P.car.x,c.y-P.car.y)<(P.car.l+c.l)/2+6)){P.boxT+=dt;if(P.boxT>(M.act&&M.act.boxT||3)){die('busted');return}}else P.boxT=Math.max(0,P.boxT-dt*2)}
  else{P.arrT=0;P.boxT=0}}
 function attack(){if(P.fireCd>0)return;const w=WP[P.w];
  if(P.w===0){P.fireCd=w.rate;P.punch=.15;let hit=false;for(const p of peds){if(p.st==='down'||p.npc)continue;const dx=p.x-P.x,dy=p.y-P.y;if(hyp(dx,dy)<22&&Math.abs(ad(P.a,Math.atan2(dy,dx)))<1){hitPed(p,16,dx*12,dy*12,true);if(!p.gang&&!p.guard)crime(p.cop?1.2:.5,{cop:p.cop});hit=true}}sfx(hit?'punch':'door',.6);return}
@@ -2179,7 +2179,7 @@ function wanted(dt){
  seenT-=dt;if(seenT<=0){seenT=.3;seenNow=false;if(stars()>0)for(const p of peds)if(p.cop&&p.st==='chase'&&hyp(p.x-P.x,p.y-P.y)<420&&los(p.x,p.y,P.x,P.y)){seenNow=true;break}}
  const s=stars();
  if(s>=1){if(seenNow)lastSeen=GT;const lim=(3+s*1.7)*DIFF.lose;if(GT-lastSeen>lim){heat=Math.max(0,Math.floor(heat)-1);lastSeen=GT;if(stars()===0)toast('You lost the cops','#7cfc9a')}
-  for(const c of cars)if(c.driver==='cop'&&!c.chase&&!c.dead&&hyp(c.x-P.x,c.y-P.y)<800){c.chase=true;c.ai=null}}
+  for(const c of cars)if(c.driver==='cop'&&!c.chase&&!c.dead&&!(c.back>GT)&&hyp(c.x-P.x,c.y-P.y)<800){c.chase=true;c.ai=null}}
  else heat=Math.max(0,heat-.04*dt);
  if(stars()===0)for(const c of cars)if(c.chase){c.chase=false;c.home=null;c.path=null}
  dispT-=dt;if(dispT<=0){dispT=1.3;const want=Math.round([0,1,3,4,6,8][stars()]*DIFF.cops),n=cars.filter(c=>c.chase&&!c.dead).length;if(n<want&&P.alive&&!(P.car&&TY[P.car.t].boat&&stars()<3))spawnPolice(stars()>=4&&Math.random()<.35?'swat':'police')}}
