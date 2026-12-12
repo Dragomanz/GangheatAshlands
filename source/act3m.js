@@ -72,7 +72,7 @@ MIS.push(
   steps:()=>{const t=tillyPt();return[
    a2talk(t,'Tilly',[['Fred',"(on the radio) Tilly's above the noodle bar. Be nice. She bites.",'smirk'],['Tilly',"You're Fred's soldier. Good. I need four minutes and nobody through that door.",'worried'],
     ['Dez',"Who's coming?"],['Tilly',"River Kings. Up the stairs and over the roofs. They don't like me reading their money.",'angry'],['Tilly',"I'm tracing the crown stamp now. Keep them off my door.",''],['Rusty',"Woof!"]]),
-   {k:'fn',hold:1,time:240,enter(s){s.at=t;s.sp=1.5;s.side=0;s.list=[];s.tilly=xTrack(mkPed(t.x+18,t.y-26,{npc:true,keep:true,shopkeep:1,st:'idle',...LOOKS.Tilly}));bigMsg('HOLD THE STAIRS','Nobody reaches Tilly\'s door','#ffc93c',2.4)},
+   {k:'fn',hold:1,time:240,tick(){if(heat>.9)heat=.9},enter(s){s.at=t;s.sp=1.5;s.side=0;s.list=[];s.tilly=xTrack(mkPed(t.x+18,t.y-26,{npc:true,keep:true,shopkeep:1,st:'idle',...LOOKS.Tilly}));bigMsg('HOLD THE STAIRS','Nobody reaches Tilly\'s door','#ffc93c',2.4)},
     tgt(){let b=null,bd=1e9;for(const p of this.list||[]){if(p.st==='down'||p.rm)continue;const d=hyp(p.x-this.at.x,p.y-this.at.y);if(d<bd){bd=d;b={x:p.x,y:p.y}}}return b||this.at},
     upd(s,dt){a3calm(900);M.timer-=dt;if(M.timer<=0)return true;s.sp-=dt;
      const live=s.list.filter(p=>p.st!=='down'&&!p.rm);if(s.sp<=0&&live.length<Math.round(5*DIFF.eN)){s.sp=R(3.6,5)/DIFF.eN;s.side^=1;
@@ -163,7 +163,7 @@ MIS.push(
   brief:"Tilly wants ears inside the Crown Casino. Plant four bugs on the floor. The cameras sweep every eight seconds and the guards keep changing their routes. Don't get caught with a bug in your hand.",
   steps:()=>{const t=tillyPt();return[
    a2talk(t,'Tilly',[['Tilly',"Dolly keeps a cash cage behind the floor. Every Friday it fills up with Silas's cut, then it goes south by boat.",'worried'],['Dez',"Silas. Of course it's Silas."],
-    ['Tilly',"I want ears in there before we touch it. Four bugs. The cameras sweep every eight seconds. Stay out of the light cones.",''],['Tilly',"And the guards change routes. Get seen twice and you're done.",'worried']]),
+    ['Tilly',"I want ears in there before we touch it. Four bugs. The cameras sweep every eight seconds. Stay out of the light cones.",''],['Tilly',"And the guards change routes. Get seen three times and you're done.",'worried']]),
    {k:'go',get x(){return floorPt().x},get y(){return floorPt().y+165},r:90,txt:'Get to the Crown Casino',enter(){M.a3F=floorPt();M.a3sign='THE CROWN CASINO'}},
    {k:'fn',enter(s){const F=floorPt();M.a3F=F;s.F=F;s.p=0;s.spots=0;
      M.a3bugs=[[-96,-96],[96,-96],[-60,108],[60,108]].map(([dx,dy])=>({x:F.x+dx,y:F.y+dy,on:false}));
@@ -176,11 +176,11 @@ MIS.push(
     upd(s,dt){a3calm(700);const F=s.F;
      for(const c of M.a3cams){c.a=c.a0+Math.sin((GT+c.ph)*TAU/8)*.95;if(P.car)continue;const d=hyp(P.x-c.x,P.y-c.y);if(d>24&&d<c.r&&Math.abs(ad(c.a,Math.atan2(P.y-c.y,P.x-c.x)))<c.half&&los(c.x,c.y,P.x,P.y))return'A camera saw you'}
      s.route-=dt;if(s.route<=0){s.route=R(16,22);for(const g of s.guards){g.wp=[s.pick(F),s.pick(F)];g.wi=0}toast('The guards are changing routes','#ffc93c')}
-     for(const g of s.guards){if(g.rm)continue;const d=hyp(P.x-g.x,P.y-g.y);if(d>150)continue;if(d>30&&Math.abs(ad(g.a,Math.atan2(P.y-g.y,P.x-g.x)))>.4)continue;if(!los(g.x,g.y,P.x,P.y))continue;
-      if(GT-(s.spotT||-99)<3)continue;s.spotT=GT;s.spots++;g.alert=2.6;say(g,"Hey! You there!",'#ffe08a');sfx('star');if(s.spots>=2)return'A guard caught you carrying a bug';toast("Spotted! Once more and it's over",'#ff8a7a')}
-     const b=M.a3bugs.find(q=>!q.on&&hyp(q.x-P.x,q.y-P.y)<30);const still=!P.car&&hyp(P.vx||0,P.vy||0)<40;if(b&&still){s.p+=dt;if(s.p>=2.2){b.on=true;s.p=0;sfx('pick');toast('Bug planted ('+M.a3bugs.filter(q=>q.on).length+'/4)','#7cfc9a')}}else s.p=Math.max(0,s.p-dt*2);
+     for(const g of s.guards){if(g.rm)continue;const d=hyp(P.x-g.x,P.y-g.y);if(d>115)continue;if(d>30&&Math.abs(ad(g.a,Math.atan2(P.y-g.y,P.x-g.x)))>.32)continue;if(!los(g.x,g.y,P.x,P.y))continue;
+      if(GT-(s.spotT||-99)<3)continue;s.spotT=GT;s.spots++;g.alert=2.6;say(g,"Hey! You there!",'#ffe08a');sfx('star');if(s.spots>=3)return'A guard caught you carrying a bug';toast(s.spots>=2?"Spotted! Once more and it's over":'Spotted! Careful','#ff8a7a')}
+     const b=M.a3bugs.find(q=>!q.on&&hyp(q.x-P.x,q.y-P.y)<30);const still=!P.car&&hyp(P.vx||0,P.vy||0)<40;if(b&&still){s.p+=dt;if(s.p>=1.6){b.on=true;s.p=0;sfx('pick');toast('Bug planted ('+M.a3bugs.filter(q=>q.on).length+'/4)','#7cfc9a')}}else s.p=Math.max(0,s.p-dt*2);
      return M.a3bugs.every(q=>q.on)},
-    txtf(){const n=M.a3bugs?M.a3bugs.filter(q=>q.on).length:0;return(this.p>0?'Planting... '+Math.round(this.p/2.2*100)+'%':'Plant the bugs. Stand still on each spot')+' ('+n+'/4) · stay out of the camera cones'},
+    txtf(){const n=M.a3bugs?M.a3bugs.filter(q=>q.on).length:0;return(this.p>0?'Planting... '+Math.round(this.p/1.6*100)+'%':'Plant the bugs. Stand still on each spot')+' ('+n+'/4) · stay out of the camera cones'},
     done(){M.a3cams=null;M.a3guards=null}},
    {k:'go',...t,r:110,txt:"Get back to Tilly's flat",enter(){M.a3F=null;M.a3bugs=null}},
    a2talk(t,'Tilly',[['Tilly',"I can hear everything. Dolly's counting room. The cage. Even the kitchen radio.",'smile'],['Tilly',"Friday night the cage is full. Ninety seconds of dark is all I can give you.",'worried'],['Dez',"Then we do it Friday."]])]}},

@@ -1350,7 +1350,7 @@ function carPhys(c,dt){
 }
 function skid(c){const fx=Math.cos(c.a),fy=Math.sin(c.a),bx=c.x-fx*(c.l/2-6),by=c.y-fy*(c.l/2-6),o=c.w/2-3,p=[bx-fy*o,by+fx*o,bx+fy*o,by-fx*o];
  if(c.sk){skids.push([c.sk[0],c.sk[1],p[0],p[1]],[c.sk[2],c.sk[3],p[2],p[3]]);if(skids.length>800)skids.splice(0,2)}c.sk=p}
-function impact(c,v,x,y){if(v<90)return;const T=TY[c.t];c.hp-=(v-80)*.1/Math.sqrt(T.m);if(T.bike&&c===P.car&&v>170){hurt((v-150)*.07);if(v>260)toast('Ouch! Easy on the bike','#ff8a7a')}for(let i=0;i<4;i++)part(x,y,R(-120,120),R(-120,120),.3,2,'#ffd27a','spark');
+function impact(c,v,x,y){if(v<90)return;const T=TY[c.t];c.hp-=(v-80)*.1/Math.sqrt(T.m)*(c.armor||1);if(T.bike&&c===P.car&&v>170){hurt((v-150)*.07);if(v>260)toast('Ouch! Easy on the bike','#ff8a7a')}for(let i=0;i<4;i++)part(x,y,R(-120,120),R(-120,120),.3,2,'#ffd27a','spark');
  sfx('crash',vol(x,y)*Math.min(1,v/300));if(c===P.car)shake=Math.max(shake,Math.min(10,v/40));if(c.hp<=0&&!c.dead)ignite(c)}
 function carWorld(c){if(c.air>0||(c===P.car&&CHT.ghost))return;const r=c.w/2+1,fx=Math.cos(c.a),fy=Math.sin(c.a),o=c.l/2-c.w/2;
  for(let s=-1;s<=1;s+=2){const px=c.x+fx*o*s,py=c.y+fy*o*s,h=hitWorld(px,py,r);if(!h)continue;c.x+=h.nx*h.p;c.y+=h.ny*h.p;const vn=c.vx*h.nx+c.vy*h.ny;
@@ -1367,7 +1367,7 @@ function boatWorld(c,ox,oy,oa){if(c===P.car&&CHT.ghost)return;if(!boatHit(c,c.x,
  else if(!boatHit(c,ox,oy,c.a)){c.x=ox;c.y=oy}
  else if(oa!==undefined&&!boatHit(c,ox,oy,oa)){c.x=ox;c.y=oy;c.a=oa;nudge(1.5)}
  else nudge(4);
- if(bounce){c.vx*=-.3;c.vy*=-.3;if(sp>140){c.hp-=(sp-120)*.05;sfx('crash',vol(c.x,c.y)*.4);if(c.hp<=0&&!c.dead)ignite(c)}}}
+ if(bounce){c.vx*=-.3;c.vy*=-.3;if(sp>140){c.hp-=(sp-120)*.05*(c.armor||1);sfx('crash',vol(c.x,c.y)*.4);if(c.hp<=0&&!c.dead)ignite(c)}}}
 function carCar(a,b){if(CHT.ghost&&(a===P.car||b===P.car))return;if(Math.abs(a.x-b.x)>70||Math.abs(a.y-b.y)>70||(a.alt>.2)||(b.alt>.2)||a.sink!==undefined||b.sink!==undefined||a.air>0||b.air>0||!TY[a.t].boat!==!TY[b.t].boat)return;
  const ra=a.w/2,rb=b.w/2,fa=[Math.cos(a.a),Math.sin(a.a)],fb=[Math.cos(b.a),Math.sin(b.a)],oa=a.l/2-ra,ob=b.l/2-rb;
  for(let s=-1;s<=1;s+=2)for(let u=-1;u<=1;u+=2){const px=a.x+fa[0]*oa*s,py=a.y+fa[1]*oa*s,qx=b.x+fb[0]*ob*u,qy=b.y+fb[1]*ob*u,dx=px-qx,dy=py-qy,d2=dx*dx+dy*dy,rs=ra+rb;
@@ -1380,7 +1380,7 @@ function carCar(a,b){if(CHT.ghost&&(a===P.car||b===P.car))return;if(Math.abs(a.x
 function ignite(c){c.dead=true;c.burn=4;if(state==='play'&&(c===P.car||c.mine||(c.lastHitByPlayer&&GT-c.lastHitByPlayer<8)))P.st.wrecked++;M.wreckPos={x:c.x,y:c.y};
  if(c.driver==='ai'||c.driver==='cop'||c.driver==='gang'){eject(c,true);c.driver=null}c.hostile=false;if(c===P.car)bigMsg('GET OUT!',"It's going to blow",'#ff5a36',2)}
 function explode(c){if(arguments[0]&&arguments[0].immortal){arguments[0].hp=arguments[0].max||100;return}c.wreck=true;c.dead=true;c.wt=0;c.vx*=.3;c.vy*=.3;shake=Math.max(shake,14*vol(c.x,c.y)+2);sfx('boom',vol(c.x,c.y));boom(c.x,c.y);
- for(const o of cars){if(o===c||o.wreck)continue;const d=hyp(o.x-c.x,o.y-c.y);if(d<110){o.hp-=70*(1-d/110);const k=(1-d/110)*260;o.vx+=(o.x-c.x)/(d||1)*k;o.vy+=(o.y-c.y)/(d||1)*k;if(o.hp<=0&&!o.dead)ignite(o)}}
+ for(const o of cars){if(o===c||o.wreck)continue;const d=hyp(o.x-c.x,o.y-c.y);if(d<110){o.hp-=70*(1-d/110)*(o.armor||1);const k=(1-d/110)*260;o.vx+=(o.x-c.x)/(d||1)*k;o.vy+=(o.y-c.y)/(d||1)*k;if(o.hp<=0&&!o.dead)ignite(o)}}
  for(const p of peds){const d=hyp(p.x-c.x,p.y-c.y);if(d<100&&p.st!=='down')hitPed(p,120,(p.x-c.x)*3,(p.y-c.y)*3,!!(c.lastHitByPlayer||c===P.car))}
  gawk(c.x,c.y,520);
  if(state==='play'&&P.alive){if(P.car===c){P.hp=0;die('wasted')}else{const d=hyp(P.x-c.x,P.y-c.y);if(d<100)hurt(60*(1-d/100),true)}}
@@ -1573,7 +1573,7 @@ function pedUpd(p,dt){
  else if(p.st==='gchase'){if(!P.alive||state!=='play'){p.st='walk';pedRoute(p)}else{const tg=P.car||P;tx=tg.x;ty=tg.y;const d=hyp(tx-p.x,ty-p.y);sp=d>140?118:86;
    if(!p.mis&&d>600){p.st='walk';pedRoute(p)}p.cd-=dt;
    if(p.armed&&d<240&&p.cd<=0){p.cd=(p.boss?R(.8,1.2):R(1.7,2.6))/DIFF.eAcc;if(los(p.x,p.y,tx,ty)){const a=Math.atan2(ty-p.y,tx-p.x);for(let k=0;k<(p.boss?3:1);k++)fire(p.x+Math.cos(a)*10,p.y+Math.sin(a)*10,a,p.boss?.2:.17,p.boss?4:3,'g');sfx('shot',vol(p.x,p.y)*.7);p.shoot=.15}}
-   else if(!p.armed&&!P.car&&d<20&&p.cd<=0){p.cd=.8;hurt(7);p.punch=.15;sfx('punch',.7)}
+   else if(!p.armed&&!P.car&&d<20&&p.cd<=0){p.cd=.8;hurt(7*(M.act&&M.act.fistDmg||1));p.punch=.15;sfx('punch',.7)}
    if(p.armed&&d<170)sp=45}}
  else if(hyp(tx-p.x,ty-p.y)<6)pedNext(p);
  const ta=Math.atan2(ty-p.y,tx-p.x);p.a+=ad(p.a,ta)*Math.min(1,dt*9);const ox=p.x,oy=p.y;
@@ -1598,7 +1598,7 @@ function bulletUpd(b,dt){b.px=b.x;b.py=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   if(b.owner==='p'){for(const p of peds){if(p.st==='down'||p.npc)continue;const r=p.boss?13:9;if(Math.abs(p.x-x)<r&&Math.abs(p.y-y)<r){b.life=0;hitPed(p,b.dmg,b.vx*.4,b.vy*.4,true);if(!p.gang&&!p.guard)crime(p.cop?1.4:.8,{cop:p.cop});return}}
    for(const s of sheep)if(Math.abs(s.x-x)<9&&Math.abs(s.y-y)<9&&!(s.down>0)){b.life=0;s.down=4;return}}
   else if(!P.car&&P.alive&&Math.abs(P.x-x)<9&&Math.abs(P.y-y)<9){b.life=0;hurt(b.dmg);return}
-  else if(P.car&&P.alive&&inCar(P.car,x,y)){b.life=0;P.car.hp-=b.dmg*.6;part(x,y,R(-80,80),R(-80,80),.2,2,'#ffe08a','spark');if(P.car.hp<=0&&!P.car.dead)ignite(P.car);return}}}
+  else if(P.car&&P.alive&&inCar(P.car,x,y)){b.life=0;P.car.hp-=b.dmg*.6*(P.car.armor||1);part(x,y,R(-80,80),R(-80,80),.2,2,'#ffe08a','spark');if(P.car.hp<=0&&!P.car.dead)ignite(P.car);return}}}
 function hurt(d,big2){if(!P.alive||TALK.on||CUT.on||CHT.god)return;d*=DIFF.dmg;if(P.ar>0){const a=Math.min(P.ar,d*.7);P.ar-=a;d-=a}P.hp-=d;P.hurt=Math.min(.6,P.hurt+(big2?.5:.25));if(P.hp<=0){P.hp=0;die('wasted')}}
 function mobFight(){const st=M.act&&M.steps[M.si];if(st&&(st.k==='survive'||st.k==='turf'||(st.k==='ko'&&st.spawned)||st.k==='wreck'||st.k==='escort'||st.hold||st.fight))return true;return !!(P.zone&&P.zone.war)}
 function crime(base,o={}){if(state!=='play'||!P.alive)return;if(!o.nocall&&!o.cop)witnessCall();base*=DIFF.crime;if(mobFight()&&!o.cop)base*=.15;const w=o.cop||copWitness(),before=stars(),st=M.act&&M.steps[M.si],mult=st&&st.k==='stars'?2:1;heat=Math.min(5.99,heat+(w?base:base*.45)*mult);if(stars()>0&&(w||stars()>before))lastSeen=GT;if(stars()>before){sfx('star');if(before===0)toast('The cops are onto you','#ffc93c')}}
@@ -1869,7 +1869,7 @@ function fistRules(){M.fists=1;if(P.w!==0)P.w=0;heat=0;
 function downsTxt(){return M.downs?' · down '+M.downs+'/3':''}
 function spawnBoxer(name,at,hp,o){const q=nearestLand(at.x+R(-50,50),at.y+R(-50,50),200);return xTrack(mkPed(q.x,q.y,{gang:true,st:'gchase',mis:true,armed:false,keep:true,hp:hp*DIFF.eHp,max:hp*DIFF.eHp,name,...(o||{})}))}
 /* Pratt's roadblocks: two patrol cars across the road and a couple of coppers */
-function roadblocks(from,to){const path=roadRoute([from,to]);const out=[];for(const f of[.3,.55,.8]){const i=Math.floor(path.length*f),N=NODES[path[i]],N2=NODES[path[Math.min(path.length-1,i+1)]];if(!N||!N2)continue;const a=Math.atan2(N2.y-N.y,N2.x-N.x),px=-Math.sin(a),py=Math.cos(a);
+function roadblocks(from,to,fs){const path=roadRoute([from,to]);const out=[];for(const f of fs||[.3,.55,.8]){const i=Math.floor(path.length*f),N=NODES[path[i]],N2=NODES[path[Math.min(path.length-1,i+1)]];if(!N||!N2)continue;const a=Math.atan2(N2.y-N.y,N2.x-N.x),px=-Math.sin(a),py=Math.cos(a);
   for(const s of[-1,1]){const c=mkCar('police',N.x+Math.cos(a)*s*26+px*s*10,N.y+Math.sin(a)*s*26+py*s*10,a+PI/2,null);c.keep=true;c.mis=true;c.block=1;out.push(c)}
   for(const s of[-1,1]){const q=nearestLand(N.x-Math.cos(a)*60+px*s*40,N.y-Math.sin(a)*60+py*s*40,200);xTrack(mkPed(q.x,q.y,{cop:true,st:'chase',keep:true,mis:true}))}}return out}
 
@@ -1967,8 +1967,8 @@ const MIS=[
   steps:()=>{const n=NAN(),out=silverRoadPt();return[
    {k:'talk',npc:1,nx:n.x+30,ny:n.y+18,look:{name:'Nan',shirt:'#2a8f9a',hair:'#d9d5cf',hs:'bun',skin:'#efc4a0'},lines:[['Nan',"Every copper in Port Solano is out. Pratt put your face on the telly.",'worried'],['Fred',"Ute's out front. I fly the plane, you drive the ute.",'smirk'],
     ['Dez',"Silver Road. Out past Kingsmere, then the Outback."],['Nan',"Bring Monty home, love. And bring the dog back clean.",'sad'],['Rusty',"Woof!"]],done(){fredJoin()}},
-   {k:'car',ref:1,enter(){M.ref=spawnCarRef('ute',roadNear(n,600),0,'#c9b38a');M.ref.hp*=1.6;M.ref.max=M.ref.hp},txt:"Get in Fred's ute",done(){heat=5.05;lastSeen=GT;bigMsg('PRATT WANTS YOU','Every copper in town is coming','#5ab0ff',2.4)}},
-   {k:'go',...out,r:200,ref:1,car:1,enter(){M.refs=roadblocks({x:P.x,y:P.y},out)},txt:"Smash through Pratt's roadblocks on Silver Road",done(){heat=Math.min(heat,3.05);if(M.refs)for(const c of M.refs){c.keep=false;c.mis=false}M.refs=null}},
+   {k:'car',ref:1,enter(){M.ref=spawnCarRef('ute',roadNear(n,600),0,'#c9b38a');M.ref.hp*=2.4;M.ref.armor=.4;M.ref.max=M.ref.hp},txt:"Get in Fred's ute",done(){heat=3.05;lastSeen=GT;bigMsg('PRATT WANTS YOU','Every copper in town is coming','#5ab0ff',2.4)}},
+   {k:'go',...out,r:200,ref:1,car:1,enter(){M.refs=roadblocks({x:P.x,y:P.y},out,[.4,.75])},tick(){if(heat>3.05)heat=3.05},txt:"Smash through Pratt's roadblocks on Silver Road",done(){heat=Math.min(heat,2.05);if(M.refs)for(const c of M.refs){c.keep=false;c.mis=false}M.refs=null}},
    {k:'lose',txt:'Lose the cops'},
    {k:'talk',lines:[['Fred',"We're out! Port Solano's behind us!",'shock'],['Dez',"Next stop, the Outback. Then Wrenhold.",'smirk'],['Rusty',"Woof!"]]}]}}];
 /* ================= GANGHEAT: ASHLANDS · ACT 2 (The Red Spine) =================
@@ -2016,8 +2016,8 @@ MIS.push(
    a2talk(j,'Jarrah',[['Fred',"Tank's dry. That's as far as I fly. I'll catch you up in Redwell.",'sad'],['Jarrah',"You the soldier? Fred says you need a lift north.",'smirk'],
     ['Dez',"Me and the dog. We'll ride behind you in the ute."],['Jarrah',"Good. I owe the Dust Riders money, and they know this road. If bikes come up beside the trailers, put them in the ditch.",'worried'],
     ['Jarrah',"Watch for the ute with the gun on the back. That one's Cutter's favourite.",'angry'],['Rusty',"Woof!"]]),
-   {k:'car',enter(s){const q=roadNear(j,500);s.ute=spawnCarRef('ute',{x:q.x+40,y:q.y+40},0,'#c9b38a');s.ute.hp*=1.6;s.ute.max=s.ute.hp},tgt(){return this.ute&&!this.ute.dead?{x:this.ute.x,y:this.ute.y,car:1}:null},done(){if(this.ute)this.ute.keep=false},txt:'Get in the ute Jarrah lent you'},
-   {k:'escort',from:roadNear(j,500),to:end,v:205,vt:'truck',vc:'#b5502a',tough:1.6,hostiles:3,total:Math.max(6,Math.round(9*DIFF.eN)),wave:5,
+   {k:'car',enter(s){const q=roadNear(j,500);s.ute=spawnCarRef('ute',{x:q.x+40,y:q.y+40},0,'#c9b38a');s.ute.hp*=2.2;s.ute.max=s.ute.hp},tgt(){return this.ute&&!this.ute.dead?{x:this.ute.x,y:this.ute.y,car:1}:null},done(){if(this.ute)this.ute.keep=false},txt:'Get in the ute Jarrah lent you'},
+   {k:'escort',from:roadNear(j,500),to:end,v:175,vt:'truck',vc:'#b5502a',tough:2.2,hostiles:2,total:Math.max(5,Math.round(7*DIFF.eN)),wave:7,farD:2600,farT:22,
     ht:()=>M.hostLeft<=1?'ute':'bike',hc:'#3a2a1a',
     enter(){toast('Stay close to the road train. Bikes coming','#ffc93c')},
     txtf(){const left=(M.hostLeft||0)+cars.filter(c=>c.hostile&&!c.dead).length;return"Keep Jarrah's road train safe to Redwell"+(left?' · '+left+' Dust Riders left':'')}},
@@ -2043,18 +2043,18 @@ MIS.push(
    a2talk(cl,'Cutter',[['Cutter',"Every cent. And the runner's still breathing. You're hired, soldier.",'smile'],['Cutter',"Jarrah's got a spare room at the workshop. Sleep there. Riders look after their own.",'smirk'],
     ['Dez',"Where does all this money go, Cutter?"],['Cutter',"Up the chain. Don't ask about the chain.",'angry']])]}},
  /* ---------------- 10 · CUTTER ---------------- */
- {n:'Roadhouse Brawl',who:'Cutter',C:GMN,pay:1500,g:riderClub,gn:'the Dust Riders clubhouse in Redwell',outro:'Hollis in Opal Hollow is asking about you',
+ {n:'Roadhouse Brawl',who:'Cutter',C:GMN,pay:1500,fistDmg:.6,g:riderClub,gn:'the Dust Riders clubhouse in Redwell',outro:'Hollis in Opal Hollow is asking about you',
   brief:"A rival bike gang wants the Riders' roadhouse. Cutter wants it kept. No guns at the roadhouse, only fists and whatever's on the bar.",
   steps:()=>{const cl=riderClub(),rh=roadhousePt();return[
    a2talk(cl,'Cutter',[['Cutter',"The Coffin Cheaters are riding in from the coast to take my roadhouse.",'angry'],['Cutter',"No shooting in my bar. Fists. And don't let them get near the bar with a lighter.",'angry'],['Dez',"Three minutes?"],['Cutter',"Three minutes, then my lads get there.",'smirk']]),
    {k:'go',...rh,r:110,txt:"Get to the Riders' roadhouse"},
-   {k:'fn',hold:1,time:270,enter(s){s.sp=0;s.tsp=8;s.torch=[];M.downs=0;M.bar={x:rh.x,y:rh.y,hp:100};s.cut=a2ally(rh,'Cutter');bigMsg('HOLD THE ROADHOUSE','Fists only. Keep the torchers off the bar','#ffc93c',2.4)},
+   {k:'fn',hold:1,time:180,enter(s){s.sp=0;s.tsp=10;s.torch=[];M.downs=0;M.bar={x:rh.x,y:rh.y,hp:100};s.cut=a2ally(rh,'Cutter');bigMsg('HOLD THE ROADHOUSE','Fists only. Keep the torchers off the bar','#ffc93c',2.4)},
     tgt(){const t=(this.torch||[]).find(p=>p.st==='idle'&&!p.rm);return t?{x:t.x,y:t.y}:M.bar},
     upd(s,dt){const f=fistRules();if(f)return f;M.timer-=dt;if(M.timer<=0)return true;
-     s.sp-=dt;const live=(M.xp||[]).filter(p=>p.rival&&p.mis&&p.st!=='down'&&!p.rm);if(s.sp<=0&&live.length<Math.round(4*DIFF.eN)){s.sp=4;const a=R(0,TAU);rival({x:rh.x+Math.cos(a)*380,y:rh.y+Math.sin(a)*380})}
-     s.tsp-=dt;if(s.tsp<=0){s.tsp=R(11,15);const a=R(0,TAU),q=nearestLand(rh.x+Math.cos(a)*520,rh.y+Math.sin(a)*520,200);s.torch.push(xTrack(mkPed(q.x,q.y,{gang:true,rival:true,st:'idle',keep:true,armed:false,hp:24*DIFF.eHp,shirt:'#8a2f2f',name:'TORCHER'})));toast('A torcher is heading for the bar','#ff8a7a')}
+     s.sp-=dt;const live=(M.xp||[]).filter(p=>p.rival&&p.mis&&p.st!=='down'&&!p.rm);if(s.sp<=0&&live.length<Math.max(1,Math.round(2*DIFF.eN))){s.sp=6;const a=R(0,TAU);rival({x:rh.x+Math.cos(a)*380,y:rh.y+Math.sin(a)*380})}
+     s.tsp-=dt;if(s.tsp<=0){s.tsp=R(16,21);const a=R(0,TAU),q=nearestLand(rh.x+Math.cos(a)*520,rh.y+Math.sin(a)*520,200);s.torch.push(xTrack(mkPed(q.x,q.y,{gang:true,rival:true,st:'idle',keep:true,armed:false,hp:24*DIFF.eHp,shirt:'#8a2f2f',name:'TORCHER'})));toast('A torcher is heading for the bar','#ff8a7a')}
      for(const p of s.torch){if(p.rm||p.st!=='idle')continue;const dx=rh.x-p.x,dy=rh.y-p.y,d=hyp(dx,dy);p.a=Math.atan2(dy,dx);
-      if(d>46){p.x+=dx/d*72*dt;p.y+=dy/d*72*dt;p.vx=dx/d*72;p.vy=dy/d*72}else{p.vx=p.vy=0;M.bar.hp=Math.max(0,M.bar.hp-14*dt);if(Math.random()<dt*10)part(rh.x+R(-30,30),rh.y+R(-14,14),R(-20,20),R(-60,-20),.7,R(5,9),pick(['#ffd23f','#ff8a2b']),'fire')}}
+      if(d>46){p.x+=dx/d*58*dt;p.y+=dy/d*58*dt;p.vx=dx/d*58;p.vy=dy/d*58}else{p.vx=p.vy=0;M.bar.hp=Math.max(0,M.bar.hp-10*dt);if(Math.random()<dt*10)part(rh.x+R(-30,30),rh.y+R(-14,14),R(-20,20),R(-60,-20),.7,R(5,9),pick(['#ffd23f','#ff8a2b']),'fire')}}
      if(M.bar.hp<=0)return'The rivals torched the bar';return false},
     txtf(){return'Hold the roadhouse, fists only · bar '+Math.ceil(M.bar?M.bar.hp:100)+'%'+downsTxt()},
     done(){M.fists=0;M.bar=null;for(const p of M.xp||[])if(p.rival&&p.st!=='down'){p.mis=false;p.st='flee';p.t=6;p.fx=P.x;p.fy=P.y}if(this.cut)this.cut.rm=true}},
@@ -2122,22 +2122,22 @@ MIS.push(
    {k:'ko',at:tw,n:7,guards:1,boss:{name:'SNIPER',hp:70},add:1,timeFail:'The plane took off',txt:"Take out Silas's men at the plane"},
    {k:'talk',lines:[['Tony',"(on the burner) The shipment's safe? Good. Silas will know it was you.",'smirk'],['Tony',"That makes two of us he's angry at. Watch your back, soldier.",'']],done(){M.strip=null}}]}},
  /* ---------------- 15 · JARRAH ---------------- */
- {n:"Riders' Reckoning",who:'Jarrah',C:GMN,pay:5000,g:jWorkshop,gn:"Jarrah's workshop in Redwell",
+ {n:"Riders' Reckoning",who:'Jarrah',C:GMN,pay:5000,fistDmg:.75,g:jWorkshop,gn:"Jarrah's workshop in Redwell",
   brief:"Turbo is collecting the month's money tonight. The black truck leaves from the rail yards. Ambush it, deal with Turbo, and hold on until Fred lands.",
   start(){M.downs=0},
   steps:()=>{const w=jWorkshop(),yd=railYard(),far=cMid(TIUC);return[
    a2talk(w,'Jarrah',[['Jarrah',"The black truck leaves the rail yards tonight with the month's money. Turbo's riding with it.",'worried'],['Jarrah',"Cutter's lads will be there too. They want to see who wins.",'angry'],
     ['Fred',"(on the radio) I'm fuelled up and on my way. Hold them till I land.",'smirk'],['Dez',"Rusty. Let's go."],['Rusty',"Woof!"]]),
    {k:'go',...yd,r:150,txt:'Get to the rail yards'},
-   {k:'wreck',at:yd,escape:2400,escFail:'Turbo got away with the cash',txt:'Stop the black truck',
-    enter(s){const path=roadRoute([yd,far]);const c=routeCar('armored',path,185,'#151515','gang');c.keep=true;c.mis=true;c.hp*=1.25;c.max=c.hp;M.refs=[c];bigMsg('THE BLACK TRUCK','Stop it before it gets away','#ff7a00',2.2)},
+   {k:'wreck',at:yd,escape:3400,escFail:'Turbo got away with the cash',txt:'Stop the black truck',
+    enter(s){const path=roadRoute([yd,far]);const c=routeCar('armored',path,150,'#151515','gang');c.keep=true;c.mis=true;c.hp*=.6;c.max=c.hp;M.refs=[c];bigMsg('THE BLACK TRUCK','Stop it before it gets away','#ff7a00',2.2)},
     done(){const c=M.refs&&M.refs[0];M.wreckPos=c?{x:c.x,y:c.y}:{x:P.x,y:P.y}}},
-   {k:'fn',enter(s){const at=M.wreckPos||yd;s.at=at;M.downs=0;s.ring=a2watch(at,6,240);s.cur=spawnBoxer('TURBO',at,170,{boss:true,rival:true,...LOOKS.Turbo});M.gangs=[s.cur];bigMsg('TURBO','One on one. Fists only','#ff6b6b',2)},
+   {k:'fn',enter(s){const at=M.wreckPos||yd;s.at=at;M.downs=0;s.ring=a2watch(at,6,240);s.cur=spawnBoxer('TURBO',at,115,{boss:true,rival:true,...LOOKS.Turbo});M.gangs=[s.cur];bigMsg('TURBO','One on one. Fists only','#ff6b6b',2)},
     tgt(){return this.cur&&!this.cur.rm?{x:this.cur.x,y:this.cur.y}:this.at},
     upd(s){const f=fistRules();if(f)return f;return!!(s.cur&&(s.cur.st==='down'||s.cur.rm))},
     txtf(){return'Beat Turbo, fists only'+downsTxt()},done(){M.fists=0;M.gangs=null;if(this.cur)this.cur.keep=false}},
    {k:'talk',lines:[['Turbo',"You always were the better soldier.",'sad'],['Dez',"Where's Monty, Turbo?"],['Turbo',"Ask Silas's men. They're coming now. I'd run.",'smirk']]},
-   {k:'survive',at:yd,time:90,txt:'Hold out until Fred lands'},
+   {k:'survive',at:yd,time:70,cap:4,carP:.15,txt:'Hold out until Fred lands',tick(){heat=0},enter(){P.hp=Math.max(P.hp,100);P.ar=Math.max(P.ar||0,60);toast('Jarrah throws you a vest and a first aid kit','#7cfc9a')}},
    {k:'talk',lines:[['Fred',"Touchdown! Get in, get in!",'shock'],['Jarrah',"Look under the cash. There's paper.",'worried'],['Dez',"A supply list. Rice, bandages, padlocks. Addressed to Blackwater, Wrenhold.",'angry'],
     ['Fred',"Blackwater's the old prison on the island.",'worried'],['Dez',"Then that's where Monty is."],['Rusty',"Woof!"]]}]}}
 );
@@ -2215,7 +2215,7 @@ MIS.push(
   steps:()=>{const t=tillyPt();return[
    a2talk(t,'Tilly',[['Fred',"(on the radio) Tilly's above the noodle bar. Be nice. She bites.",'smirk'],['Tilly',"You're Fred's soldier. Good. I need four minutes and nobody through that door.",'worried'],
     ['Dez',"Who's coming?"],['Tilly',"River Kings. Up the stairs and over the roofs. They don't like me reading their money.",'angry'],['Tilly',"I'm tracing the crown stamp now. Keep them off my door.",''],['Rusty',"Woof!"]]),
-   {k:'fn',hold:1,time:240,enter(s){s.at=t;s.sp=1.5;s.side=0;s.list=[];s.tilly=xTrack(mkPed(t.x+18,t.y-26,{npc:true,keep:true,shopkeep:1,st:'idle',...LOOKS.Tilly}));bigMsg('HOLD THE STAIRS','Nobody reaches Tilly\'s door','#ffc93c',2.4)},
+   {k:'fn',hold:1,time:240,tick(){if(heat>.9)heat=.9},enter(s){s.at=t;s.sp=1.5;s.side=0;s.list=[];s.tilly=xTrack(mkPed(t.x+18,t.y-26,{npc:true,keep:true,shopkeep:1,st:'idle',...LOOKS.Tilly}));bigMsg('HOLD THE STAIRS','Nobody reaches Tilly\'s door','#ffc93c',2.4)},
     tgt(){let b=null,bd=1e9;for(const p of this.list||[]){if(p.st==='down'||p.rm)continue;const d=hyp(p.x-this.at.x,p.y-this.at.y);if(d<bd){bd=d;b={x:p.x,y:p.y}}}return b||this.at},
     upd(s,dt){a3calm(900);M.timer-=dt;if(M.timer<=0)return true;s.sp-=dt;
      const live=s.list.filter(p=>p.st!=='down'&&!p.rm);if(s.sp<=0&&live.length<Math.round(5*DIFF.eN)){s.sp=R(3.6,5)/DIFF.eN;s.side^=1;
@@ -2306,7 +2306,7 @@ MIS.push(
   brief:"Tilly wants ears inside the Crown Casino. Plant four bugs on the floor. The cameras sweep every eight seconds and the guards keep changing their routes. Don't get caught with a bug in your hand.",
   steps:()=>{const t=tillyPt();return[
    a2talk(t,'Tilly',[['Tilly',"Dolly keeps a cash cage behind the floor. Every Friday it fills up with Silas's cut, then it goes south by boat.",'worried'],['Dez',"Silas. Of course it's Silas."],
-    ['Tilly',"I want ears in there before we touch it. Four bugs. The cameras sweep every eight seconds. Stay out of the light cones.",''],['Tilly',"And the guards change routes. Get seen twice and you're done.",'worried']]),
+    ['Tilly',"I want ears in there before we touch it. Four bugs. The cameras sweep every eight seconds. Stay out of the light cones.",''],['Tilly',"And the guards change routes. Get seen three times and you're done.",'worried']]),
    {k:'go',get x(){return floorPt().x},get y(){return floorPt().y+165},r:90,txt:'Get to the Crown Casino',enter(){M.a3F=floorPt();M.a3sign='THE CROWN CASINO'}},
    {k:'fn',enter(s){const F=floorPt();M.a3F=F;s.F=F;s.p=0;s.spots=0;
      M.a3bugs=[[-96,-96],[96,-96],[-60,108],[60,108]].map(([dx,dy])=>({x:F.x+dx,y:F.y+dy,on:false}));
@@ -2319,11 +2319,11 @@ MIS.push(
     upd(s,dt){a3calm(700);const F=s.F;
      for(const c of M.a3cams){c.a=c.a0+Math.sin((GT+c.ph)*TAU/8)*.95;if(P.car)continue;const d=hyp(P.x-c.x,P.y-c.y);if(d>24&&d<c.r&&Math.abs(ad(c.a,Math.atan2(P.y-c.y,P.x-c.x)))<c.half&&los(c.x,c.y,P.x,P.y))return'A camera saw you'}
      s.route-=dt;if(s.route<=0){s.route=R(16,22);for(const g of s.guards){g.wp=[s.pick(F),s.pick(F)];g.wi=0}toast('The guards are changing routes','#ffc93c')}
-     for(const g of s.guards){if(g.rm)continue;const d=hyp(P.x-g.x,P.y-g.y);if(d>150)continue;if(d>30&&Math.abs(ad(g.a,Math.atan2(P.y-g.y,P.x-g.x)))>.4)continue;if(!los(g.x,g.y,P.x,P.y))continue;
-      if(GT-(s.spotT||-99)<3)continue;s.spotT=GT;s.spots++;g.alert=2.6;say(g,"Hey! You there!",'#ffe08a');sfx('star');if(s.spots>=2)return'A guard caught you carrying a bug';toast("Spotted! Once more and it's over",'#ff8a7a')}
-     const b=M.a3bugs.find(q=>!q.on&&hyp(q.x-P.x,q.y-P.y)<30);const still=!P.car&&hyp(P.vx||0,P.vy||0)<40;if(b&&still){s.p+=dt;if(s.p>=2.2){b.on=true;s.p=0;sfx('pick');toast('Bug planted ('+M.a3bugs.filter(q=>q.on).length+'/4)','#7cfc9a')}}else s.p=Math.max(0,s.p-dt*2);
+     for(const g of s.guards){if(g.rm)continue;const d=hyp(P.x-g.x,P.y-g.y);if(d>115)continue;if(d>30&&Math.abs(ad(g.a,Math.atan2(P.y-g.y,P.x-g.x)))>.32)continue;if(!los(g.x,g.y,P.x,P.y))continue;
+      if(GT-(s.spotT||-99)<3)continue;s.spotT=GT;s.spots++;g.alert=2.6;say(g,"Hey! You there!",'#ffe08a');sfx('star');if(s.spots>=3)return'A guard caught you carrying a bug';toast(s.spots>=2?"Spotted! Once more and it's over":'Spotted! Careful','#ff8a7a')}
+     const b=M.a3bugs.find(q=>!q.on&&hyp(q.x-P.x,q.y-P.y)<30);const still=!P.car&&hyp(P.vx||0,P.vy||0)<40;if(b&&still){s.p+=dt;if(s.p>=1.6){b.on=true;s.p=0;sfx('pick');toast('Bug planted ('+M.a3bugs.filter(q=>q.on).length+'/4)','#7cfc9a')}}else s.p=Math.max(0,s.p-dt*2);
      return M.a3bugs.every(q=>q.on)},
-    txtf(){const n=M.a3bugs?M.a3bugs.filter(q=>q.on).length:0;return(this.p>0?'Planting... '+Math.round(this.p/2.2*100)+'%':'Plant the bugs. Stand still on each spot')+' ('+n+'/4) · stay out of the camera cones'},
+    txtf(){const n=M.a3bugs?M.a3bugs.filter(q=>q.on).length:0;return(this.p>0?'Planting... '+Math.round(this.p/1.6*100)+'%':'Plant the bugs. Stand still on each spot')+' ('+n+'/4) · stay out of the camera cones'},
     done(){M.a3cams=null;M.a3guards=null}},
    {k:'go',...t,r:110,txt:"Get back to Tilly's flat",enter(){M.a3F=null;M.a3bugs=null}},
    a2talk(t,'Tilly',[['Tilly',"I can hear everything. Dolly's counting room. The cage. Even the kitchen radio.",'smile'],['Tilly',"Friday night the cage is full. Ninety seconds of dark is all I can give you.",'worried'],['Dez',"Then we do it Friday."]])]}},
@@ -2393,7 +2393,7 @@ const TIMER_K=2/3;
 function stepEnter(){const s=M.steps[M.si];const keep=!s.time&&s.add?(M.timer||0):0;let t=s.time||s.add||0;
  if(t&&s.v)t=Math.max(s.min||12,Math.ceil(routeLen(P.x,P.y,s.x,s.y,!!s.boat)/s.v));
  M.timer=t?keep+Math.round(t*DIFF.time*TIMER_K):null;M.hint=false;s.spawned=false;
- if(s.k==='buy')M.bought=false;if(s.k==='jump')M.lastJump=-1;if(s.k==='survive'){M.survT=0;s.spawned=true;M.timer=Math.round(s.time*TIMER_K)}
+ if(s.k==='buy')M.bought=false;if(s.k==='jump')M.lastJump=-1;if(s.k==='survive'){M.survT=0;s.spawned=true;M.timer=Math.round(s.time*TIMER_K);if(s.enter)s.enter(s)}
  if(s.k==='talk'){TALK.on=true;TALK.lines=s.lines;TALK.i=0;TALK.t=0;TALK.cine=s.cine||null;TALK.ct=0;M.talkDone=false;if(P.car){P.car.thr=0;P.car.steer=0}}
  if(s.k==='fly'){M.cutDone=false;startCut({kind:'fly',dur:6.5,from:{x:s.from.x,y:s.from.y},to:{x:s.to.x,y:s.to.y},dest:{x:s.to.door.x,y:s.to.door.y+40}})}
  if(s.k==='lift'){M.cutDone=false;startCut({kind:'lift',dur:3,up:s.up,dest:s.up?{x:ROOM.lift.x,y:ROOM.lift.y-70}:{x:PSO.vtower.door.x,y:PSO.vtower.door.y+FDIR[PSO.sp.landmark.front].y*40+FDIR[PSO.sp.landmark.front].x*0}})}
@@ -2416,7 +2416,7 @@ function spawnGangAt(at,n,boss,o={}){const list=[];n=Math.max(1,Math.round(n*DIF
  if(boss){const q=nearestLand(at.x,at.y);list.push(mkPed(q.x,q.y,{gang:!o.guards,guard:!!o.guards,boss:true,st:'gchase',mis:true,armed:true,hp:boss.hp*DIFF.eHp,max:boss.hp*DIFF.eHp,name:boss.name,keep:true}))}return list}
 function missionUpd(dt){
  if(!M.act){if(M.idx<MIS.length&&P.alive){const m=MIS[M.idx];if(m.auto){startMission();return}const g=giverPt(m),d=hyp(P.x-g.x,P.y-g.y);if(d<(P.car?46:30)&&(!P.car||Math.abs(P.car.spd)<90)){if(!M.cool){M.cool=true;openBrief()}}else if(d>70)M.cool=false}return}
- const s=M.steps[M.si];if(!s)return;
+ const s=M.steps[M.si];if(!s)return;if(s.tick)s.tick(s,dt);
  if(s.escape&&M.refs&&s.spawned){const live=M.refs.filter(c=>!c.dead&&!c.wreck);if(live.length){const d=Math.min(...live.map(c=>hyp(c.x-P.x,c.y-P.y)));if(d>s.escape){failMission(s.escFail||'They got away');return}if(d>s.escape*.75){if(!M.escWarn){M.escWarn=true;toast("They're getting away!",'#ff8a7a')}}else M.escWarn=false}}
  if(M.runTo&&M.refs&&M.refs[0]&&!M.refs[0].dead&&M.refs[0].ai&&M.refs[0].ai.arrived){failMission('The Professor got away');return}
  if(M.timer!==null&&s.k!=='survive'&&!s.hold&&!CUT.on&&!TALK.on){M.timer-=dt;if(M.timer<=0){failMission(s.timeFail||'Out of time');return}}
@@ -2430,7 +2430,7 @@ function missionUpd(dt){
  else if(s.k==='buy')ok=M.bought;else if(s.k==='jump')ok=M.lastJump===s.ramp;else if(s.k==='turf')ok=!s.zone||s.zone.owner==='you';
  else if(s.k==='wreck'){if(!s.spawned){if(toward&&hyp(P.x-toward.x,P.y-toward.y)>800)return;s.spawned=true;if(s.enter)s.enter(s)}ok=M.refs&&M.refs.every(c=>c.dead)}
  else if(s.k==='ko'){if(!s.spawned){const at=s.at==='tailEnd'?(M.tailEnd||tailTo()):s.at==='wreckPos'?M.wreckPos:s.at;s.pt=at;if(hyp(P.x-at.x,P.y-at.y)>480)return;s.spawned=true;M.gangs=spawnGangAt(at,s.n,s.boss,{guards:s.guards});if(s.boss2){const q=nearestLand(at.x+70,at.y+50);M.gangs.push(mkPed(q.x,q.y,{gang:true,boss:true,st:'gchase',mis:true,armed:true,hp:s.boss2.hp*DIFF.eHp,max:s.boss2.hp*DIFF.eHp,name:s.boss2.name,keep:true,shirt:'#1f3d7a',hair:'#c4552b',skin:'#f4cfb5',hs:'side',fergus:true}))}sfx('star')}ok=M.gangs.every(p=>p.st==='down'||p.rm)}
- else if(s.k==='survive'){M.timer-=dt;M.survT-=dt;if(M.survT<=0){M.survT=5;const n=peds.filter(p=>(p.gang||p.guard)&&p.mis&&p.st!=='down').length;if(n<Math.round(7*DIFF.eN)){const a=R(0,TAU);M.gangs=(M.gangs||[]).concat(spawnGangAt({x:s.at.x+Math.cos(a)*330,y:s.at.y+Math.sin(a)*330},2,null,{rival:s.rival}))}if(!s.rival&&Math.random()<.4*DIFF.eN)spawnGangCar({mis:true})}if(M.timer<=0)ok=true}
+ else if(s.k==='survive'){M.timer-=dt;M.survT-=dt;if(M.survT<=0){M.survT=5;const n=peds.filter(p=>(p.gang||p.guard)&&p.mis&&p.st!=='down').length;if(n<Math.round((s.cap||7)*DIFF.eN)){const a=R(0,TAU);M.gangs=(M.gangs||[]).concat(spawnGangAt({x:s.at.x+Math.cos(a)*330,y:s.at.y+Math.sin(a)*330},2,null,{rival:s.rival}))}if(!s.rival&&Math.random()<(s.carP??.4)*DIFF.eN)spawnGangCar({mis:true})}if(M.timer<=0)ok=true}
  else if(s.k==='tail'){if(!s.spawned){if(hyp(P.x-s.from.x,P.y-s.from.y)>600)return;s.spawned=true;const f=nearestNode(s.from.x,s.from.y,800),g=nearestNode(s.to.x,s.to.y,1200),path=astar(f,g)||[f];const n=NODES[f];
    const c=mkCar(s.van?'van':'gangcar',n.x,n.y,0,'gang',s.van?'#2b2b30':null);c.keep=true;c.mis=true;c.target=1;c.ai={f,t:path[1]!==undefined?path[1]:f,n:null,v:170,mode:'route',path,pk:1,wait:0,push:0};M.tail=c;M.tailFar=0;M.tailNear=0;toast('There he goes. Follow him','#ffc93c')}
   const c=M.tail,d=hyp(c.x-P.x,c.y-P.y);if(c.dead){failMission('The target got wrecked');return}
@@ -2438,7 +2438,7 @@ function missionUpd(dt){
   if(c.ai&&(c.ai.arrived||hyp(c.x-s.to.x,c.y-s.to.y)<260)){c.ai.v=0;c.ai.arrived=true;ok=true;M.tailEnd={x:c.x,y:c.y}}}
  else if(s.k==='race'){const cp=s.pts[M.raceCp];if(P.car&&hyp(P.x-cp.x,P.y-cp.y)<75){M.raceCp++;sfx('blip');if(M.raceCp>=s.pts.length)ok=true}
   if(!ok&&M.racers.some(c=>c.ai&&c.ai.arrived)){failMission('A racer beat you to the line');return}if(!ok&&M.racers.every(c=>c.dead)){ok=true}}
- else if(s.k==='escort'){const c=M.ref;if(!c)return;const d=hyp(c.x-P.x,c.y-P.y);if(d>1800){M.escortFar+=dt;if(M.escortFar>14){failMission('You left the convoy behind');return}}else M.escortFar=0;
+ else if(s.k==='escort'){const c=M.ref;if(!c)return;const d=hyp(c.x-P.x,c.y-P.y);if(d>(s.farD||1800)){M.escortFar+=dt;if(M.escortFar>(s.farT||14)){failMission('You left the convoy behind');return}}else M.escortFar=0;
   for(const h of cars)if(h.hostile&&h.target2===c&&!h.dead){h.home=null}if(c.ai&&c.ai.arrived)ok=true;
   /* Akaroa: the moment Tama pulls up near the end of the run, the job's done */
   {const dd=hyp(c.x-s.to.x,c.y-s.to.y),sp=hyp(c.vx||0,c.vy||0);if(dd<320||(dd<900&&sp<25)){M.escStop=(M.escStop||0)+dt;if(M.escStop>.15||dd<320)ok=true}else M.escStop=0;if(dd<1800)M.hostiles=0}}
@@ -7334,7 +7334,7 @@ const STRAT={
   if(run){I.follow={o:run,near:110,far:260};I.cfoes=[run];I.fight='car';I.shootCar=run}else{I.r=45;I.stop=true;I.approach=26;I.fight='none'}},
  'Roadhouse Brawl'(s,I){if(s.k!=='fn'||!s.torch)return;I.fight='fists';I.veh='foot';const bar=M.bar||I.to;
   const t=s.torch.filter(p=>alive(p)&&p.st==='idle');const r=(M.xp||[]).filter(p=>alive(p)&&p.rival&&p.mis&&hyp(p.x-bar.x,p.y-bar.y)<300);
-  I.foes=t.length?[nearest(t,bar)]:r;I.engage=900;I.to=bar;I.r=40},
+  const tn=t.length?nearest(t,bar):null,cl=peds.filter(p=>alive(p)&&!p.npc&&(p.rival||p.gang)&&!p.torch0&&D(p,P)<45&&!t.includes(p));I.foes=tn&&(D(tn,bar)<170||!cl.length)?[tn]:cl.length?[nearest(cl,P)]:r;I.engage=900;I.to=bar;I.r=40},
  'Down the Hole'(s,I){if(s.k!=='fn'||!s.list)return;I.fight='fists';I.veh='foot';I.foes=s.list.filter(alive);I.engage=9e3},
  'Dust Storm'(s,I){if(s.k==='fn'){I.veh='ref';I.cap=58;I.r=120;I.stop=true;I.fight='none'}},
  'Sentinel Run'(s,I){if(s.k==='fn'&&s.men){I.fight='none';I.veh='any';I.to=standOff(s.at,300);I.r=40;I.stop=true;I.still=true}},
@@ -7352,7 +7352,7 @@ const STRAT={
   if(s.k==='fn'&&s.exit){I.veh='ref';I.fight='car';I.cfoes=(s.chase||[]).filter(c=>!c.dead);I.r=200;I.stop=false}}};
 
 /* Wiretap: wait until no camera will sweep the bug for the next few seconds, then plant it */
-function wiretap(s,I){const watch=camWatch().concat(guardWatch(M.a3guards,150,.5,40));const b=(M.a3bugs||[]).filter(q=>!q.on).sort((a,c)=>D(a,P)-D(c,P))[0];if(!b)return;
+function wiretap(s,I){const watch=camWatch().concat(guardWatch(M.a3guards,115,.42,40));const b=(M.a3bugs||[]).filter(q=>!q.on).sort((a,c)=>D(a,P)-D(c,P))[0];if(!b)return;
  const safeFor=(x,y,sec)=>{for(let t=0;t<=sec;t+=.25)if(coneCost(x,y,watch.map(w=>w.fa?w:{...w}),t)>0)return false;return true};
  const d=D(b,P),eta=d/120+.3;
  if(d<14){if(coneCost(P.x,P.y,watch,.2)>0&&s.p<1.6)hide(watch);return}

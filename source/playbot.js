@@ -159,7 +159,7 @@ const STRAT={
   if(run){I.follow={o:run,near:110,far:260};I.cfoes=[run];I.fight='car';I.shootCar=run}else{I.r=45;I.stop=true;I.approach=26;I.fight='none'}},
  'Roadhouse Brawl'(s,I){if(s.k!=='fn'||!s.torch)return;I.fight='fists';I.veh='foot';const bar=M.bar||I.to;
   const t=s.torch.filter(p=>alive(p)&&p.st==='idle');const r=(M.xp||[]).filter(p=>alive(p)&&p.rival&&p.mis&&hyp(p.x-bar.x,p.y-bar.y)<300);
-  I.foes=t.length?[nearest(t,bar)]:r;I.engage=900;I.to=bar;I.r=40},
+  const tn=t.length?nearest(t,bar):null,cl=peds.filter(p=>alive(p)&&!p.npc&&(p.rival||p.gang)&&!p.torch0&&D(p,P)<45&&!t.includes(p));I.foes=tn&&(D(tn,bar)<170||!cl.length)?[tn]:cl.length?[nearest(cl,P)]:r;I.engage=900;I.to=bar;I.r=40},
  'Down the Hole'(s,I){if(s.k!=='fn'||!s.list)return;I.fight='fists';I.veh='foot';I.foes=s.list.filter(alive);I.engage=9e3},
  'Dust Storm'(s,I){if(s.k==='fn'){I.veh='ref';I.cap=58;I.r=120;I.stop=true;I.fight='none'}},
  'Sentinel Run'(s,I){if(s.k==='fn'&&s.men){I.fight='none';I.veh='any';I.to=standOff(s.at,300);I.r=40;I.stop=true;I.still=true}},
@@ -177,7 +177,7 @@ const STRAT={
   if(s.k==='fn'&&s.exit){I.veh='ref';I.fight='car';I.cfoes=(s.chase||[]).filter(c=>!c.dead);I.r=200;I.stop=false}}};
 
 /* Wiretap: wait until no camera will sweep the bug for the next few seconds, then plant it */
-function wiretap(s,I){const watch=camWatch().concat(guardWatch(M.a3guards,150,.5,40));const b=(M.a3bugs||[]).filter(q=>!q.on).sort((a,c)=>D(a,P)-D(c,P))[0];if(!b)return;
+function wiretap(s,I){const watch=camWatch().concat(guardWatch(M.a3guards,115,.42,40));const b=(M.a3bugs||[]).filter(q=>!q.on).sort((a,c)=>D(a,P)-D(c,P))[0];if(!b)return;
  const safeFor=(x,y,sec)=>{for(let t=0;t<=sec;t+=.25)if(coneCost(x,y,watch.map(w=>w.fa?w:{...w}),t)>0)return false;return true};
  const d=D(b,P),eta=d/120+.3;
  if(d<14){if(coneCost(P.x,P.y,watch,.2)>0&&s.p<1.6)hide(watch);return}

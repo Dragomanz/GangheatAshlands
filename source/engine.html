@@ -1443,7 +1443,7 @@ function carPhys(c,dt){
 }
 function skid(c){const fx=Math.cos(c.a),fy=Math.sin(c.a),bx=c.x-fx*(c.l/2-6),by=c.y-fy*(c.l/2-6),o=c.w/2-3,p=[bx-fy*o,by+fx*o,bx+fy*o,by-fx*o];
  if(c.sk){skids.push([c.sk[0],c.sk[1],p[0],p[1]],[c.sk[2],c.sk[3],p[2],p[3]]);if(skids.length>800)skids.splice(0,2)}c.sk=p}
-function impact(c,v,x,y){if(v<90)return;const T=TY[c.t];c.hp-=(v-80)*.1/Math.sqrt(T.m);if(T.bike&&c===P.car&&v>170){hurt((v-150)*.07);if(v>260)toast('Ouch! Easy on the bike','#ff8a7a')}for(let i=0;i<4;i++)part(x,y,R(-120,120),R(-120,120),.3,2,'#ffd27a','spark');
+function impact(c,v,x,y){if(v<90)return;const T=TY[c.t];c.hp-=(v-80)*.1/Math.sqrt(T.m)*(c.armor||1);if(T.bike&&c===P.car&&v>170){hurt((v-150)*.07);if(v>260)toast('Ouch! Easy on the bike','#ff8a7a')}for(let i=0;i<4;i++)part(x,y,R(-120,120),R(-120,120),.3,2,'#ffd27a','spark');
  sfx('crash',vol(x,y)*Math.min(1,v/300));if(c===P.car)shake=Math.max(shake,Math.min(10,v/40));if(c.hp<=0&&!c.dead)ignite(c)}
 function carWorld(c){if(c.air>0||(c===P.car&&CHT.ghost))return;const r=c.w/2+1,fx=Math.cos(c.a),fy=Math.sin(c.a),o=c.l/2-c.w/2;
  for(let s=-1;s<=1;s+=2){const px=c.x+fx*o*s,py=c.y+fy*o*s,h=hitWorld(px,py,r);if(!h)continue;c.x+=h.nx*h.p;c.y+=h.ny*h.p;const vn=c.vx*h.nx+c.vy*h.ny;
@@ -1460,7 +1460,7 @@ function boatWorld(c,ox,oy,oa){if(c===P.car&&CHT.ghost)return;if(!boatHit(c,c.x,
  else if(!boatHit(c,ox,oy,c.a)){c.x=ox;c.y=oy}
  else if(oa!==undefined&&!boatHit(c,ox,oy,oa)){c.x=ox;c.y=oy;c.a=oa;nudge(1.5)}
  else nudge(4);
- if(bounce){c.vx*=-.3;c.vy*=-.3;if(sp>140){c.hp-=(sp-120)*.05;sfx('crash',vol(c.x,c.y)*.4);if(c.hp<=0&&!c.dead)ignite(c)}}}
+ if(bounce){c.vx*=-.3;c.vy*=-.3;if(sp>140){c.hp-=(sp-120)*.05*(c.armor||1);sfx('crash',vol(c.x,c.y)*.4);if(c.hp<=0&&!c.dead)ignite(c)}}}
 function carCar(a,b){if(CHT.ghost&&(a===P.car||b===P.car))return;if(Math.abs(a.x-b.x)>70||Math.abs(a.y-b.y)>70||(a.alt>.2)||(b.alt>.2)||a.sink!==undefined||b.sink!==undefined||a.air>0||b.air>0||!TY[a.t].boat!==!TY[b.t].boat)return;
  const ra=a.w/2,rb=b.w/2,fa=[Math.cos(a.a),Math.sin(a.a)],fb=[Math.cos(b.a),Math.sin(b.a)],oa=a.l/2-ra,ob=b.l/2-rb;
  for(let s=-1;s<=1;s+=2)for(let u=-1;u<=1;u+=2){const px=a.x+fa[0]*oa*s,py=a.y+fa[1]*oa*s,qx=b.x+fb[0]*ob*u,qy=b.y+fb[1]*ob*u,dx=px-qx,dy=py-qy,d2=dx*dx+dy*dy,rs=ra+rb;
@@ -1473,7 +1473,7 @@ function carCar(a,b){if(CHT.ghost&&(a===P.car||b===P.car))return;if(Math.abs(a.x
 function ignite(c){c.dead=true;c.burn=4;if(state==='play'&&(c===P.car||c.mine||(c.lastHitByPlayer&&GT-c.lastHitByPlayer<8)))P.st.wrecked++;M.wreckPos={x:c.x,y:c.y};
  if(c.driver==='ai'||c.driver==='cop'||c.driver==='gang'){eject(c,true);c.driver=null}c.hostile=false;if(c===P.car)bigMsg('GET OUT!',"It's going to blow",'#ff5a36',2)}
 function explode(c){if(arguments[0]&&arguments[0].immortal){arguments[0].hp=arguments[0].max||100;return}c.wreck=true;c.dead=true;c.wt=0;c.vx*=.3;c.vy*=.3;shake=Math.max(shake,14*vol(c.x,c.y)+2);sfx('boom',vol(c.x,c.y));boom(c.x,c.y);
- for(const o of cars){if(o===c||o.wreck)continue;const d=hyp(o.x-c.x,o.y-c.y);if(d<110){o.hp-=70*(1-d/110);const k=(1-d/110)*260;o.vx+=(o.x-c.x)/(d||1)*k;o.vy+=(o.y-c.y)/(d||1)*k;if(o.hp<=0&&!o.dead)ignite(o)}}
+ for(const o of cars){if(o===c||o.wreck)continue;const d=hyp(o.x-c.x,o.y-c.y);if(d<110){o.hp-=70*(1-d/110)*(o.armor||1);const k=(1-d/110)*260;o.vx+=(o.x-c.x)/(d||1)*k;o.vy+=(o.y-c.y)/(d||1)*k;if(o.hp<=0&&!o.dead)ignite(o)}}
  for(const p of peds){const d=hyp(p.x-c.x,p.y-c.y);if(d<100&&p.st!=='down')hitPed(p,120,(p.x-c.x)*3,(p.y-c.y)*3,!!(c.lastHitByPlayer||c===P.car))}
  gawk(c.x,c.y,520);
  if(state==='play'&&P.alive){if(P.car===c){P.hp=0;die('wasted')}else{const d=hyp(P.x-c.x,P.y-c.y);if(d<100)hurt(60*(1-d/100),true)}}
@@ -1665,7 +1665,7 @@ function pedUpd(p,dt){
  else if(p.st==='gchase'){if(!P.alive||state!=='play'){p.st='walk';pedRoute(p)}else{const tg=P.car||P;tx=tg.x;ty=tg.y;const d=hyp(tx-p.x,ty-p.y);sp=d>140?118:86;
    if(!p.mis&&d>600){p.st='walk';pedRoute(p)}p.cd-=dt;
    if(p.armed&&d<240&&p.cd<=0){p.cd=(p.boss?R(.8,1.2):R(1.7,2.6))/DIFF.eAcc;if(los(p.x,p.y,tx,ty)){const a=Math.atan2(ty-p.y,tx-p.x);for(let k=0;k<(p.boss?3:1);k++)fire(p.x+Math.cos(a)*10,p.y+Math.sin(a)*10,a,p.boss?.2:.17,p.boss?4:3,'g');sfx('shot',vol(p.x,p.y)*.7);p.shoot=.15}}
-   else if(!p.armed&&!P.car&&d<20&&p.cd<=0){p.cd=.8;hurt(7);p.punch=.15;sfx('punch',.7)}
+   else if(!p.armed&&!P.car&&d<20&&p.cd<=0){p.cd=.8;hurt(7*(M.act&&M.act.fistDmg||1));p.punch=.15;sfx('punch',.7)}
    if(p.armed&&d<170)sp=45}}
  else if(hyp(tx-p.x,ty-p.y)<6)pedNext(p);
  const ta=Math.atan2(ty-p.y,tx-p.x);p.a+=ad(p.a,ta)*Math.min(1,dt*9);const ox=p.x,oy=p.y;
@@ -1690,7 +1690,7 @@ function bulletUpd(b,dt){b.px=b.x;b.py=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   if(b.owner==='p'){for(const p of peds){if(p.st==='down'||p.npc)continue;const r=p.boss?13:9;if(Math.abs(p.x-x)<r&&Math.abs(p.y-y)<r){b.life=0;hitPed(p,b.dmg,b.vx*.4,b.vy*.4,true);if(!p.gang&&!p.guard)crime(p.cop?1.4:.8,{cop:p.cop});return}}
    for(const s of sheep)if(Math.abs(s.x-x)<9&&Math.abs(s.y-y)<9&&!(s.down>0)){b.life=0;s.down=4;return}}
   else if(!P.car&&P.alive&&Math.abs(P.x-x)<9&&Math.abs(P.y-y)<9){b.life=0;hurt(b.dmg);return}
-  else if(P.car&&P.alive&&inCar(P.car,x,y)){b.life=0;P.car.hp-=b.dmg*.6;part(x,y,R(-80,80),R(-80,80),.2,2,'#ffe08a','spark');if(P.car.hp<=0&&!P.car.dead)ignite(P.car);return}}}
+  else if(P.car&&P.alive&&inCar(P.car,x,y)){b.life=0;P.car.hp-=b.dmg*.6*(P.car.armor||1);part(x,y,R(-80,80),R(-80,80),.2,2,'#ffe08a','spark');if(P.car.hp<=0&&!P.car.dead)ignite(P.car);return}}}
 function hurt(d,big2){if(!P.alive||TALK.on||CUT.on||CHT.god)return;d*=DIFF.dmg;if(P.ar>0){const a=Math.min(P.ar,d*.7);P.ar-=a;d-=a}P.hp-=d;P.hurt=Math.min(.6,P.hurt+(big2?.5:.25));if(P.hp<=0){P.hp=0;die('wasted')}}
 function mobFight(){const st=M.act&&M.steps[M.si];if(st&&(st.k==='survive'||st.k==='turf'||(st.k==='ko'&&st.spawned)||st.k==='wreck'||st.k==='escort'||st.hold||st.fight))return true;return !!(P.zone&&P.zone.war)}
 function crime(base,o={}){if(state!=='play'||!P.alive)return;if(!o.nocall&&!o.cop)witnessCall();base*=DIFF.crime;if(mobFight()&&!o.cop)base*=.15;const w=o.cop||copWitness(),before=stars(),st=M.act&&M.steps[M.si],mult=st&&st.k==='stars'?2:1;heat=Math.min(5.99,heat+(w?base:base*.45)*mult);if(stars()>0&&(w||stars()>before))lastSeen=GT;if(stars()>before){sfx('star');if(before===0)toast('The cops are onto you','#ffc93c')}}
@@ -2042,7 +2042,7 @@ const TIMER_K=2/3;
 function stepEnter(){const s=M.steps[M.si];const keep=!s.time&&s.add?(M.timer||0):0;let t=s.time||s.add||0;
  if(t&&s.v)t=Math.max(s.min||12,Math.ceil(routeLen(P.x,P.y,s.x,s.y,!!s.boat)/s.v));
  M.timer=t?keep+Math.round(t*DIFF.time*TIMER_K):null;M.hint=false;s.spawned=false;
- if(s.k==='buy')M.bought=false;if(s.k==='jump')M.lastJump=-1;if(s.k==='survive'){M.survT=0;s.spawned=true;M.timer=Math.round(s.time*TIMER_K)}
+ if(s.k==='buy')M.bought=false;if(s.k==='jump')M.lastJump=-1;if(s.k==='survive'){M.survT=0;s.spawned=true;M.timer=Math.round(s.time*TIMER_K);if(s.enter)s.enter(s)}
  if(s.k==='talk'){TALK.on=true;TALK.lines=s.lines;TALK.i=0;TALK.t=0;TALK.cine=s.cine||null;TALK.ct=0;M.talkDone=false;if(P.car){P.car.thr=0;P.car.steer=0}}
  if(s.k==='fly'){M.cutDone=false;startCut({kind:'fly',dur:6.5,from:{x:s.from.x,y:s.from.y},to:{x:s.to.x,y:s.to.y},dest:{x:s.to.door.x,y:s.to.door.y+40}})}
  if(s.k==='lift'){M.cutDone=false;startCut({kind:'lift',dur:3,up:s.up,dest:s.up?{x:ROOM.lift.x,y:ROOM.lift.y-70}:{x:PSO.vtower.door.x,y:PSO.vtower.door.y+FDIR[PSO.sp.landmark.front].y*40+FDIR[PSO.sp.landmark.front].x*0}})}
@@ -2065,7 +2065,7 @@ function spawnGangAt(at,n,boss,o={}){const list=[];n=Math.max(1,Math.round(n*DIF
  if(boss){const q=nearestLand(at.x,at.y);list.push(mkPed(q.x,q.y,{gang:!o.guards,guard:!!o.guards,boss:true,st:'gchase',mis:true,armed:true,hp:boss.hp*DIFF.eHp,max:boss.hp*DIFF.eHp,name:boss.name,keep:true}))}return list}
 function missionUpd(dt){
  if(!M.act){if(M.idx<MIS.length&&P.alive){const m=MIS[M.idx];if(m.auto){startMission();return}const g=door(m.C,'ally'),d=hyp(P.x-g.x,P.y-g.y);if(d<(P.car?46:30)&&(!P.car||Math.abs(P.car.spd)<90)){if(!M.cool){M.cool=true;openBrief()}}else if(d>70)M.cool=false}return}
- const s=M.steps[M.si];if(!s)return;
+ const s=M.steps[M.si];if(!s)return;if(s.tick)s.tick(s,dt);
  if(s.escape&&M.refs&&s.spawned){const live=M.refs.filter(c=>!c.dead&&!c.wreck);if(live.length){const d=Math.min(...live.map(c=>hyp(c.x-P.x,c.y-P.y)));if(d>s.escape){failMission('They got away');return}if(d>s.escape*.75){if(!M.escWarn){M.escWarn=true;toast("They're getting away!",'#ff8a7a')}}else M.escWarn=false}}
  if(M.runTo&&M.refs&&M.refs[0]&&!M.refs[0].dead&&M.refs[0].ai&&M.refs[0].ai.arrived){failMission('The Professor got away');return}
  if(M.timer!==null&&s.k!=='survive'&&!CUT.on&&!TALK.on){M.timer-=dt;if(M.timer<=0){failMission('Out of time');return}}
@@ -2079,7 +2079,7 @@ function missionUpd(dt){
  else if(s.k==='buy')ok=M.bought;else if(s.k==='jump')ok=M.lastJump===s.ramp;else if(s.k==='turf')ok=!s.zone||s.zone.owner==='you';
  else if(s.k==='wreck'){if(!s.spawned){if(toward&&hyp(P.x-toward.x,P.y-toward.y)>800)return;s.spawned=true;if(s.enter)s.enter(s)}ok=M.refs&&M.refs.every(c=>c.dead)}
  else if(s.k==='ko'){if(!s.spawned){const at=s.at==='tailEnd'?(M.tailEnd||tailTo()):s.at==='wreckPos'?M.wreckPos:s.at;s.pt=at;if(hyp(P.x-at.x,P.y-at.y)>480)return;s.spawned=true;M.gangs=spawnGangAt(at,s.n,s.boss,{guards:s.guards});if(s.boss2){const q=nearestLand(at.x+70,at.y+50);M.gangs.push(mkPed(q.x,q.y,{gang:true,boss:true,st:'gchase',mis:true,armed:true,hp:s.boss2.hp*DIFF.eHp,max:s.boss2.hp*DIFF.eHp,name:s.boss2.name,keep:true,shirt:'#1f3d7a',hair:'#c4552b',skin:'#f4cfb5',hs:'side',fergus:true}))}sfx('star')}ok=M.gangs.every(p=>p.st==='down'||p.rm)}
- else if(s.k==='survive'){M.timer-=dt;M.survT-=dt;if(M.survT<=0){M.survT=5;const n=peds.filter(p=>(p.gang||p.guard)&&p.mis&&p.st!=='down').length;if(n<Math.round(7*DIFF.eN)){const a=R(0,TAU);M.gangs=(M.gangs||[]).concat(spawnGangAt({x:s.at.x+Math.cos(a)*330,y:s.at.y+Math.sin(a)*330},2,null,{rival:s.rival}))}if(!s.rival&&Math.random()<.4*DIFF.eN)spawnGangCar({mis:true})}if(M.timer<=0)ok=true}
+ else if(s.k==='survive'){M.timer-=dt;M.survT-=dt;if(M.survT<=0){M.survT=5;const n=peds.filter(p=>(p.gang||p.guard)&&p.mis&&p.st!=='down').length;if(n<Math.round((s.cap||7)*DIFF.eN)){const a=R(0,TAU);M.gangs=(M.gangs||[]).concat(spawnGangAt({x:s.at.x+Math.cos(a)*330,y:s.at.y+Math.sin(a)*330},2,null,{rival:s.rival}))}if(!s.rival&&Math.random()<(s.carP??.4)*DIFF.eN)spawnGangCar({mis:true})}if(M.timer<=0)ok=true}
  else if(s.k==='tail'){if(!s.spawned){if(hyp(P.x-s.from.x,P.y-s.from.y)>600)return;s.spawned=true;const f=nearestNode(s.from.x,s.from.y,800),g=nearestNode(s.to.x,s.to.y,1200),path=astar(f,g)||[f];const n=NODES[f];
    const c=mkCar(s.van?'van':'gangcar',n.x,n.y,0,'gang',s.van?'#2b2b30':null);c.keep=true;c.mis=true;c.target=1;c.ai={f,t:path[1]!==undefined?path[1]:f,n:null,v:170,mode:'route',path,pk:1,wait:0,push:0};M.tail=c;M.tailFar=0;M.tailNear=0;toast('There he goes. Follow him','#ffc93c')}
   const c=M.tail,d=hyp(c.x-P.x,c.y-P.y);if(c.dead){failMission('The target got wrecked');return}
@@ -2087,7 +2087,7 @@ function missionUpd(dt){
   if(c.ai&&c.ai.arrived){ok=true;M.tailEnd={x:c.x,y:c.y}}}
  else if(s.k==='race'){const cp=s.pts[M.raceCp];if(P.car&&hyp(P.x-cp.x,P.y-cp.y)<75){M.raceCp++;sfx('blip');if(M.raceCp>=s.pts.length)ok=true}
   if(!ok&&M.racers.some(c=>c.ai&&c.ai.arrived)){failMission('A racer beat you to the line');return}if(!ok&&M.racers.every(c=>c.dead)){ok=true}}
- else if(s.k==='escort'){const c=M.ref;if(!c)return;const d=hyp(c.x-P.x,c.y-P.y);if(d>1800){M.escortFar+=dt;if(M.escortFar>14){failMission('You left the convoy behind');return}}else M.escortFar=0;
+ else if(s.k==='escort'){const c=M.ref;if(!c)return;const d=hyp(c.x-P.x,c.y-P.y);if(d>(s.farD||1800)){M.escortFar+=dt;if(M.escortFar>(s.farT||14)){failMission('You left the convoy behind');return}}else M.escortFar=0;
   for(const h of cars)if(h.hostile&&h.target2===c&&!h.dead){h.home=null}if(c.ai&&c.ai.arrived)ok=true;
   /* Akaroa: the moment Tama pulls up near the end of the run, the job's done */
   {const dd=hyp(c.x-s.to.x,c.y-s.to.y),sp=hyp(c.vx||0,c.vy||0);if(dd<320||(dd<900&&sp<25)){M.escStop=(M.escStop||0)+dt;if(M.escStop>.15||dd<320)ok=true}else M.escStop=0;if(dd<1800)M.hostiles=0}}

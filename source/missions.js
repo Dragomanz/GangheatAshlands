@@ -34,7 +34,7 @@ function fistRules(){M.fists=1;if(P.w!==0)P.w=0;heat=0;
 function downsTxt(){return M.downs?' · down '+M.downs+'/3':''}
 function spawnBoxer(name,at,hp,o){const q=nearestLand(at.x+R(-50,50),at.y+R(-50,50),200);return xTrack(mkPed(q.x,q.y,{gang:true,st:'gchase',mis:true,armed:false,keep:true,hp:hp*DIFF.eHp,max:hp*DIFF.eHp,name,...(o||{})}))}
 /* Pratt's roadblocks: two patrol cars across the road and a couple of coppers */
-function roadblocks(from,to){const path=roadRoute([from,to]);const out=[];for(const f of[.3,.55,.8]){const i=Math.floor(path.length*f),N=NODES[path[i]],N2=NODES[path[Math.min(path.length-1,i+1)]];if(!N||!N2)continue;const a=Math.atan2(N2.y-N.y,N2.x-N.x),px=-Math.sin(a),py=Math.cos(a);
+function roadblocks(from,to,fs){const path=roadRoute([from,to]);const out=[];for(const f of fs||[.3,.55,.8]){const i=Math.floor(path.length*f),N=NODES[path[i]],N2=NODES[path[Math.min(path.length-1,i+1)]];if(!N||!N2)continue;const a=Math.atan2(N2.y-N.y,N2.x-N.x),px=-Math.sin(a),py=Math.cos(a);
   for(const s of[-1,1]){const c=mkCar('police',N.x+Math.cos(a)*s*26+px*s*10,N.y+Math.sin(a)*s*26+py*s*10,a+PI/2,null);c.keep=true;c.mis=true;c.block=1;out.push(c)}
   for(const s of[-1,1]){const q=nearestLand(N.x-Math.cos(a)*60+px*s*40,N.y-Math.sin(a)*60+py*s*40,200);xTrack(mkPed(q.x,q.y,{cop:true,st:'chase',keep:true,mis:true}))}}return out}
 
@@ -132,7 +132,7 @@ const MIS=[
   steps:()=>{const n=NAN(),out=silverRoadPt();return[
    {k:'talk',npc:1,nx:n.x+30,ny:n.y+18,look:{name:'Nan',shirt:'#2a8f9a',hair:'#d9d5cf',hs:'bun',skin:'#efc4a0'},lines:[['Nan',"Every copper in Port Solano is out. Pratt put your face on the telly.",'worried'],['Fred',"Ute's out front. I fly the plane, you drive the ute.",'smirk'],
     ['Dez',"Silver Road. Out past Kingsmere, then the Outback."],['Nan',"Bring Monty home, love. And bring the dog back clean.",'sad'],['Rusty',"Woof!"]],done(){fredJoin()}},
-   {k:'car',ref:1,enter(){M.ref=spawnCarRef('ute',roadNear(n,600),0,'#c9b38a');M.ref.hp*=1.6;M.ref.max=M.ref.hp},txt:"Get in Fred's ute",done(){heat=5.05;lastSeen=GT;bigMsg('PRATT WANTS YOU','Every copper in town is coming','#5ab0ff',2.4)}},
-   {k:'go',...out,r:200,ref:1,car:1,enter(){M.refs=roadblocks({x:P.x,y:P.y},out)},txt:"Smash through Pratt's roadblocks on Silver Road",done(){heat=Math.min(heat,3.05);if(M.refs)for(const c of M.refs){c.keep=false;c.mis=false}M.refs=null}},
+   {k:'car',ref:1,enter(){M.ref=spawnCarRef('ute',roadNear(n,600),0,'#c9b38a');M.ref.hp*=2.4;M.ref.armor=.4;M.ref.max=M.ref.hp},txt:"Get in Fred's ute",done(){heat=3.05;lastSeen=GT;bigMsg('PRATT WANTS YOU','Every copper in town is coming','#5ab0ff',2.4)}},
+   {k:'go',...out,r:200,ref:1,car:1,enter(){M.refs=roadblocks({x:P.x,y:P.y},out,[.4,.75])},tick(){if(heat>3.05)heat=3.05},txt:"Smash through Pratt's roadblocks on Silver Road",done(){heat=Math.min(heat,2.05);if(M.refs)for(const c of M.refs){c.keep=false;c.mis=false}M.refs=null}},
    {k:'lose',txt:'Lose the cops'},
    {k:'talk',lines:[['Fred',"We're out! Port Solano's behind us!",'shock'],['Dez',"Next stop, the Outback. Then Wrenhold.",'smirk'],['Rusty',"Woof!"]]}]}}];

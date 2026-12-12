@@ -43,8 +43,8 @@ MIS.push(
    a2talk(j,'Jarrah',[['Fred',"Tank's dry. That's as far as I fly. I'll catch you up in Redwell.",'sad'],['Jarrah',"You the soldier? Fred says you need a lift north.",'smirk'],
     ['Dez',"Me and the dog. We'll ride behind you in the ute."],['Jarrah',"Good. I owe the Dust Riders money, and they know this road. If bikes come up beside the trailers, put them in the ditch.",'worried'],
     ['Jarrah',"Watch for the ute with the gun on the back. That one's Cutter's favourite.",'angry'],['Rusty',"Woof!"]]),
-   {k:'car',enter(s){const q=roadNear(j,500);s.ute=spawnCarRef('ute',{x:q.x+40,y:q.y+40},0,'#c9b38a');s.ute.hp*=1.6;s.ute.max=s.ute.hp},tgt(){return this.ute&&!this.ute.dead?{x:this.ute.x,y:this.ute.y,car:1}:null},done(){if(this.ute)this.ute.keep=false},txt:'Get in the ute Jarrah lent you'},
-   {k:'escort',from:roadNear(j,500),to:end,v:205,vt:'truck',vc:'#b5502a',tough:1.6,hostiles:3,total:Math.max(6,Math.round(9*DIFF.eN)),wave:5,
+   {k:'car',enter(s){const q=roadNear(j,500);s.ute=spawnCarRef('ute',{x:q.x+40,y:q.y+40},0,'#c9b38a');s.ute.hp*=2.2;s.ute.max=s.ute.hp},tgt(){return this.ute&&!this.ute.dead?{x:this.ute.x,y:this.ute.y,car:1}:null},done(){if(this.ute)this.ute.keep=false},txt:'Get in the ute Jarrah lent you'},
+   {k:'escort',from:roadNear(j,500),to:end,v:175,vt:'truck',vc:'#b5502a',tough:2.2,hostiles:2,total:Math.max(5,Math.round(7*DIFF.eN)),wave:7,farD:2600,farT:22,
     ht:()=>M.hostLeft<=1?'ute':'bike',hc:'#3a2a1a',
     enter(){toast('Stay close to the road train. Bikes coming','#ffc93c')},
     txtf(){const left=(M.hostLeft||0)+cars.filter(c=>c.hostile&&!c.dead).length;return"Keep Jarrah's road train safe to Redwell"+(left?' · '+left+' Dust Riders left':'')}},
@@ -70,18 +70,18 @@ MIS.push(
    a2talk(cl,'Cutter',[['Cutter',"Every cent. And the runner's still breathing. You're hired, soldier.",'smile'],['Cutter',"Jarrah's got a spare room at the workshop. Sleep there. Riders look after their own.",'smirk'],
     ['Dez',"Where does all this money go, Cutter?"],['Cutter',"Up the chain. Don't ask about the chain.",'angry']])]}},
  /* ---------------- 10 · CUTTER ---------------- */
- {n:'Roadhouse Brawl',who:'Cutter',C:GMN,pay:1500,g:riderClub,gn:'the Dust Riders clubhouse in Redwell',outro:'Hollis in Opal Hollow is asking about you',
+ {n:'Roadhouse Brawl',who:'Cutter',C:GMN,pay:1500,fistDmg:.6,g:riderClub,gn:'the Dust Riders clubhouse in Redwell',outro:'Hollis in Opal Hollow is asking about you',
   brief:"A rival bike gang wants the Riders' roadhouse. Cutter wants it kept. No guns at the roadhouse, only fists and whatever's on the bar.",
   steps:()=>{const cl=riderClub(),rh=roadhousePt();return[
    a2talk(cl,'Cutter',[['Cutter',"The Coffin Cheaters are riding in from the coast to take my roadhouse.",'angry'],['Cutter',"No shooting in my bar. Fists. And don't let them get near the bar with a lighter.",'angry'],['Dez',"Three minutes?"],['Cutter',"Three minutes, then my lads get there.",'smirk']]),
    {k:'go',...rh,r:110,txt:"Get to the Riders' roadhouse"},
-   {k:'fn',hold:1,time:270,enter(s){s.sp=0;s.tsp=8;s.torch=[];M.downs=0;M.bar={x:rh.x,y:rh.y,hp:100};s.cut=a2ally(rh,'Cutter');bigMsg('HOLD THE ROADHOUSE','Fists only. Keep the torchers off the bar','#ffc93c',2.4)},
+   {k:'fn',hold:1,time:180,enter(s){s.sp=0;s.tsp=10;s.torch=[];M.downs=0;M.bar={x:rh.x,y:rh.y,hp:100};s.cut=a2ally(rh,'Cutter');bigMsg('HOLD THE ROADHOUSE','Fists only. Keep the torchers off the bar','#ffc93c',2.4)},
     tgt(){const t=(this.torch||[]).find(p=>p.st==='idle'&&!p.rm);return t?{x:t.x,y:t.y}:M.bar},
     upd(s,dt){const f=fistRules();if(f)return f;M.timer-=dt;if(M.timer<=0)return true;
-     s.sp-=dt;const live=(M.xp||[]).filter(p=>p.rival&&p.mis&&p.st!=='down'&&!p.rm);if(s.sp<=0&&live.length<Math.round(4*DIFF.eN)){s.sp=4;const a=R(0,TAU);rival({x:rh.x+Math.cos(a)*380,y:rh.y+Math.sin(a)*380})}
-     s.tsp-=dt;if(s.tsp<=0){s.tsp=R(11,15);const a=R(0,TAU),q=nearestLand(rh.x+Math.cos(a)*520,rh.y+Math.sin(a)*520,200);s.torch.push(xTrack(mkPed(q.x,q.y,{gang:true,rival:true,st:'idle',keep:true,armed:false,hp:24*DIFF.eHp,shirt:'#8a2f2f',name:'TORCHER'})));toast('A torcher is heading for the bar','#ff8a7a')}
+     s.sp-=dt;const live=(M.xp||[]).filter(p=>p.rival&&p.mis&&p.st!=='down'&&!p.rm);if(s.sp<=0&&live.length<Math.max(1,Math.round(2*DIFF.eN))){s.sp=6;const a=R(0,TAU);rival({x:rh.x+Math.cos(a)*380,y:rh.y+Math.sin(a)*380})}
+     s.tsp-=dt;if(s.tsp<=0){s.tsp=R(16,21);const a=R(0,TAU),q=nearestLand(rh.x+Math.cos(a)*520,rh.y+Math.sin(a)*520,200);s.torch.push(xTrack(mkPed(q.x,q.y,{gang:true,rival:true,st:'idle',keep:true,armed:false,hp:24*DIFF.eHp,shirt:'#8a2f2f',name:'TORCHER'})));toast('A torcher is heading for the bar','#ff8a7a')}
      for(const p of s.torch){if(p.rm||p.st!=='idle')continue;const dx=rh.x-p.x,dy=rh.y-p.y,d=hyp(dx,dy);p.a=Math.atan2(dy,dx);
-      if(d>46){p.x+=dx/d*72*dt;p.y+=dy/d*72*dt;p.vx=dx/d*72;p.vy=dy/d*72}else{p.vx=p.vy=0;M.bar.hp=Math.max(0,M.bar.hp-14*dt);if(Math.random()<dt*10)part(rh.x+R(-30,30),rh.y+R(-14,14),R(-20,20),R(-60,-20),.7,R(5,9),pick(['#ffd23f','#ff8a2b']),'fire')}}
+      if(d>46){p.x+=dx/d*58*dt;p.y+=dy/d*58*dt;p.vx=dx/d*58;p.vy=dy/d*58}else{p.vx=p.vy=0;M.bar.hp=Math.max(0,M.bar.hp-10*dt);if(Math.random()<dt*10)part(rh.x+R(-30,30),rh.y+R(-14,14),R(-20,20),R(-60,-20),.7,R(5,9),pick(['#ffd23f','#ff8a2b']),'fire')}}
      if(M.bar.hp<=0)return'The rivals torched the bar';return false},
     txtf(){return'Hold the roadhouse, fists only · bar '+Math.ceil(M.bar?M.bar.hp:100)+'%'+downsTxt()},
     done(){M.fists=0;M.bar=null;for(const p of M.xp||[])if(p.rival&&p.st!=='down'){p.mis=false;p.st='flee';p.t=6;p.fx=P.x;p.fy=P.y}if(this.cut)this.cut.rm=true}},
@@ -149,22 +149,22 @@ MIS.push(
    {k:'ko',at:tw,n:7,guards:1,boss:{name:'SNIPER',hp:70},add:1,timeFail:'The plane took off',txt:"Take out Silas's men at the plane"},
    {k:'talk',lines:[['Tony',"(on the burner) The shipment's safe? Good. Silas will know it was you.",'smirk'],['Tony',"That makes two of us he's angry at. Watch your back, soldier.",'']],done(){M.strip=null}}]}},
  /* ---------------- 15 · JARRAH ---------------- */
- {n:"Riders' Reckoning",who:'Jarrah',C:GMN,pay:5000,g:jWorkshop,gn:"Jarrah's workshop in Redwell",
+ {n:"Riders' Reckoning",who:'Jarrah',C:GMN,pay:5000,fistDmg:.75,g:jWorkshop,gn:"Jarrah's workshop in Redwell",
   brief:"Turbo is collecting the month's money tonight. The black truck leaves from the rail yards. Ambush it, deal with Turbo, and hold on until Fred lands.",
   start(){M.downs=0},
   steps:()=>{const w=jWorkshop(),yd=railYard(),far=cMid(TIUC);return[
    a2talk(w,'Jarrah',[['Jarrah',"The black truck leaves the rail yards tonight with the month's money. Turbo's riding with it.",'worried'],['Jarrah',"Cutter's lads will be there too. They want to see who wins.",'angry'],
     ['Fred',"(on the radio) I'm fuelled up and on my way. Hold them till I land.",'smirk'],['Dez',"Rusty. Let's go."],['Rusty',"Woof!"]]),
    {k:'go',...yd,r:150,txt:'Get to the rail yards'},
-   {k:'wreck',at:yd,escape:2400,escFail:'Turbo got away with the cash',txt:'Stop the black truck',
-    enter(s){const path=roadRoute([yd,far]);const c=routeCar('armored',path,185,'#151515','gang');c.keep=true;c.mis=true;c.hp*=1.25;c.max=c.hp;M.refs=[c];bigMsg('THE BLACK TRUCK','Stop it before it gets away','#ff7a00',2.2)},
+   {k:'wreck',at:yd,escape:3400,escFail:'Turbo got away with the cash',txt:'Stop the black truck',
+    enter(s){const path=roadRoute([yd,far]);const c=routeCar('armored',path,150,'#151515','gang');c.keep=true;c.mis=true;c.hp*=.6;c.max=c.hp;M.refs=[c];bigMsg('THE BLACK TRUCK','Stop it before it gets away','#ff7a00',2.2)},
     done(){const c=M.refs&&M.refs[0];M.wreckPos=c?{x:c.x,y:c.y}:{x:P.x,y:P.y}}},
-   {k:'fn',enter(s){const at=M.wreckPos||yd;s.at=at;M.downs=0;s.ring=a2watch(at,6,240);s.cur=spawnBoxer('TURBO',at,170,{boss:true,rival:true,...LOOKS.Turbo});M.gangs=[s.cur];bigMsg('TURBO','One on one. Fists only','#ff6b6b',2)},
+   {k:'fn',enter(s){const at=M.wreckPos||yd;s.at=at;M.downs=0;s.ring=a2watch(at,6,240);s.cur=spawnBoxer('TURBO',at,115,{boss:true,rival:true,...LOOKS.Turbo});M.gangs=[s.cur];bigMsg('TURBO','One on one. Fists only','#ff6b6b',2)},
     tgt(){return this.cur&&!this.cur.rm?{x:this.cur.x,y:this.cur.y}:this.at},
     upd(s){const f=fistRules();if(f)return f;return!!(s.cur&&(s.cur.st==='down'||s.cur.rm))},
     txtf(){return'Beat Turbo, fists only'+downsTxt()},done(){M.fists=0;M.gangs=null;if(this.cur)this.cur.keep=false}},
    {k:'talk',lines:[['Turbo',"You always were the better soldier.",'sad'],['Dez',"Where's Monty, Turbo?"],['Turbo',"Ask Silas's men. They're coming now. I'd run.",'smirk']]},
-   {k:'survive',at:yd,time:90,txt:'Hold out until Fred lands'},
+   {k:'survive',at:yd,time:70,cap:4,carP:.15,txt:'Hold out until Fred lands',tick(){heat=0},enter(){P.hp=Math.max(P.hp,100);P.ar=Math.max(P.ar||0,60);toast('Jarrah throws you a vest and a first aid kit','#7cfc9a')}},
    {k:'talk',lines:[['Fred',"Touchdown! Get in, get in!",'shock'],['Jarrah',"Look under the cash. There's paper.",'worried'],['Dez',"A supply list. Rice, bandages, padlocks. Addressed to Blackwater, Wrenhold.",'angry'],
     ['Fred',"Blackwater's the old prison on the island.",'worried'],['Dez',"Then that's where Monty is."],['Rusty',"Woof!"]]}]}}
 );
