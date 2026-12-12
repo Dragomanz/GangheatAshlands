@@ -11,5 +11,14 @@ These are the files it is built from. `build.py` starts from `engine.html` (the 
 - `speed8.js`, `prof.js`: speed fixes and the frame profiler
 - `intro.js`, `cutscenes.js`: intro and cutscenes
 - `devtools.js`: the dev menu
+- `playbot.js`: the playtest bot (dev menu, Playtest bot)
 
 `build.py` reads and writes fixed paths under `/home/user/eng`, so change those at the top of the file to build somewhere else.
+
+## Playtest bot
+
+`playbot.js` adds a bot that plays the missions by itself. Open the dev menu, tick **Playtest bot**, pick the missions, speed, skill (casual, average or expert) and how many tries, then press Start. Escape or F8 stops it.
+
+For each mission it reports whether it beat it, a difficulty score out of 10 (failed tries, health lost, deaths, how tight the timer was), and any bugs it saw: script errors, objects with no position, things off the map, too many people or cars, slow frames, the player stuck in a wall, markers inside buildings, steps that finish at once, rooms with no way out, and arrests in steps that are not police chases. Copy or save the report as JSON from the report window.
+
+`harness/botrun.js` runs the same bot without a browser, under Node, for long runs (`PBM` missions, `PBT` tries, `PBS` skill, `PBOUT` report file).

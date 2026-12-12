@@ -55,7 +55,7 @@ MIS.push(
   steps:()=>{const cl=riderClub();return[
    a2talk(cl,'Cutter',[['Cutter',"Army. I can always tell. It's the way you stand.",'smirk'],['Dez',"Jarrah said you're hiring."],
     ['Cutter',"Three trucks on the Red Spine today. Every truck pays the Riders. You collect, you bring it back.",''],['Cutter',"One of them always runs. Shoot his tyres, not him. Dead drivers don't pay next month.",'angry']]),
-   {k:'fn',time:360,timeFail:'Time ran out',enter(s){s.list=[];s.paid=0;s.runI=1;
+   {k:'fn',fight:1,time:360,timeFail:'Time ran out',enter(s){s.list=[];s.paid=0;s.runI=1;
      const pts=spinePts(ASHC,[.3,.58]).concat(spinePts(WKAC,[.45]));pts.forEach((p,i)=>{const c=mkCar('truck',p.x,p.y,p.a,null,pick(TY.truck.c));c.keep=true;c.mis=true;c.toll=i;s.list.push(c)});M.refs=s.list.slice()},
     tgt(){let b=null,bd=1e9;for(const c of this.list||[]){if(c.paidOff)continue;const d=hyp(c.x-P.x,c.y-P.y);if(d<bd){bd=d;b={x:c.x,y:c.y}}}return b},
     upd(s,dt){for(let i=0;i<s.list.length;i++){let c=s.list[i];if(c.paidOff)continue;
@@ -94,7 +94,7 @@ MIS.push(
    a2talk(h,'Hollis',[['Hollis',"A soldier and a kelpie. Now there's a pair.",'smirk'],['Dez',"Cutter says you sell secrets."],['Hollis',"For opals. And my mine's full of claim-jumpers.",'angry'],
     ['Hollis',"Take a torch. The battery's half dead, so be quick. And don't you fire a shot near my dynamite.",'worried'],['Rusty',"Woof!"]]),
    {k:'go',...mp,r:120,txt:'Get to the old mine'},
-   {k:'fn',time:180,timeFail:'The torch died',enter(s){M.dark=1;s.list=[];s.crates=[];const n=Math.max(4,Math.round(6*DIFF.eN));
+   {k:'fn',fight:1,time:180,timeFail:'The torch died',enter(s){M.dark=1;s.list=[];s.crates=[];const n=Math.max(4,Math.round(6*DIFF.eN));
      for(let k=0;k<n;k++){const a=k/n*TAU+R(-.3,.3),r=R(220,520),q=nearestLand(mp.x+Math.cos(a)*r,mp.y+Math.sin(a)*r,200);s.list.push(xTrack(mkPed(q.x,q.y,{gang:true,st:'idle',keep:true,armed:false,hp:30*DIFF.eHp,shirt:'#4a3b2a',jumper:1})))}
      for(let k=0;k<9;k++){const a=k/9*TAU+.2,r=k%2?300:160,q=nearestLand(mp.x+Math.cos(a)*r,mp.y+Math.sin(a)*r,160);s.crates.push({x:q.x,y:q.y})}M.crates=s.crates;s.bark=0},
     tgt(){let b=null,bd=1e9;for(const p of this.list||[]){if(p.st==='down'||p.rm)continue;const d=hyp(p.x-P.x,p.y-P.y);if(d<bd){bd=d;b={x:p.x,y:p.y}}}return b},
@@ -131,11 +131,11 @@ MIS.push(
    a2talk(w,'Jarrah',[['Jarrah',"Your mate Turbo is in town. Silas sent him.",'worried'],['Dez',"He's not my mate any more."],['Jarrah',"His crew's heading for Sentinel Rock tonight. Lights off, or they'll see you coming a mile off.",''],['Jarrah',"Take my camera. Get a picture of whoever they're meeting.",'smirk']]),
    {k:'car',txt:'Get a car or a bike',enter(){M.noLights=1}},
    {k:'tail',from,to,van:1,lose:20,far:'Get near Turbo\'s van on the west side of Redwell',txt:"Follow Turbo's van with your lights off. Don't get too close"},
-   {k:'fn',enter(s){M.noLights=1;const at=M.tailEnd||to;s.at=at;s.p=0;s.need=4;s.men=[];const q=nearestLand(at.x+70,at.y+20,200);s.men.push(xTrack(mkPed(q.x,q.y,{npc:true,keep:true,st:'idle',...LOOKS.Turbo})));
+   {k:'fn',enter(s){M.noLights=1;const at=M.tailEnd||to;s.at=at;s.p=0;s.grace=GT+4;s.need=4;s.men=[];const q=nearestLand(at.x+70,at.y+20,200);s.men.push(xTrack(mkPed(q.x,q.y,{npc:true,keep:true,st:'idle',...LOOKS.Turbo})));
      for(let k=0;k<3;k++){const a=k*2.1,r=60;const p2=nearestLand(at.x+Math.cos(a)*r,at.y+Math.sin(a)*r,160);s.men.push(xTrack(mkPed(p2.x,p2.y,{npc:true,keep:true,st:'idle',shirt:'#111',hair:'#111',suit:1})))}
      const c=spawnCarRef('armored',nearestLand(at.x-90,at.y+60,200),0,'#151515');c.keep=true;s.truck=c;toast('Find cover and stay still for the photo','#ffc93c')},
     tgt(){return this.at},
-    upd(s,dt){M.noLights=1;const d=Math.min(...s.men.map(m=>hyp(m.x-P.x,m.y-P.y)));if(d<(P.car?200:150))return'Turbo spotted you';
+    upd(s,dt){M.noLights=1;const d=Math.min(...s.men.map(m=>hyp(m.x-P.x,m.y-P.y)));if(d<(P.car?200:150)){if(GT<s.grace){if(!s.warn){s.warn=1;toast('Too close. Back off before they see you','#ff8a7a')}}else return'Turbo spotted you'}
      const still=!P.car||Math.abs(P.car.spd)<8;if(d<430&&still)s.p+=dt;else s.p=Math.max(0,s.p-dt*.5);if(s.p>=s.need){bigMsg('CLICK!','Turbo and Silas\'s men, caught on camera','#ffffff',2);sfx('pick');return true}return false},
     txtf(){const d=this.men?Math.min(...this.men.map(m=>hyp(m.x-P.x,m.y-P.y))):1e9;return d>=430?'Get within camera range of the handover':'Stay still for the photo · '+Math.round((this.p||0)/this.need*100)+'%'},
     done(){if(this.truck)this.truck.keep=false}},

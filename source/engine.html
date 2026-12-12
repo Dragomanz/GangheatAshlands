@@ -1657,7 +1657,7 @@ function pedUpd(p,dt){
  if(p.st==='dodge'){dodgeUpd(p,dt);return}
  if(p.st==='look'||p.st==='angry'||p.st==='phone'||p.st==='cower'){reactUpd(p,dt);return}
  let sp=36,tx=p.tx,ty=p.ty;
- if(p.gang&&p.st!=='gchase'&&state==='play'&&P.alive){const z=p.zone,d=hyp(P.x-p.x,P.y-p.y);if(p.mis||(z&&z.owner==='mob'&&((P.zone===z&&d<110&&P.w>0&&!P.car)||(z.war&&d<380))))p.st='gchase'}
+ if(p.gang&&p.st!=='gchase'&&state==='play'&&P.alive){const z=p.zone,d=hyp(P.x-p.x,P.y-p.y);if(p.mis||(z&&z.owner==='mob'&&!(p.calm>GT)&&((P.zone===z&&d<110&&P.w>0&&!P.car)||(z.war&&d<380))))p.st='gchase'}
  if(p.st==='flee'){p.t-=dt;sp=p.scare?150:100;const dx=p.x-p.fx,dy=p.y-p.fy,d=hyp(dx,dy)||1;tx=p.x+dx/d*50;ty=p.y+dy/d*50;if(p.t<=0){if(p.mad&&state==='play'&&P.alive&&hyp(P.x-p.x,P.y-p.y)<520){p.mad=0;p.st='angry';p.t=1.7;say(p,'angry','#ffb4a8')}else{p.st='walk';p.scare=0;p.mad=0;pedRoute(p)}}}
  else if(p.st==='chase'){if(stars()===0||!P.alive||state!=='play'){p.st='walk';pedRoute(p)}else{const tg=P.car||P;tx=tg.x;ty=tg.y;const d=hyp(tx-p.x,ty-p.y);sp=d>150?122:96;
    p.cd-=dt;if(stars()>=2&&d<270&&p.cd<=0){p.cd=R(.8,1.4);if(los(p.x,p.y,tx,ty)){const a=Math.atan2(ty-p.y,tx-p.x);fire(p.x+Math.cos(a)*9,p.y+Math.sin(a)*9,a,.09,6,'c');sfx('shot',vol(p.x,p.y)*.7);p.shoot=.15}}
@@ -1692,7 +1692,7 @@ function bulletUpd(b,dt){b.px=b.x;b.py=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   else if(!P.car&&P.alive&&Math.abs(P.x-x)<9&&Math.abs(P.y-y)<9){b.life=0;hurt(b.dmg);return}
   else if(P.car&&P.alive&&inCar(P.car,x,y)){b.life=0;P.car.hp-=b.dmg*.6;part(x,y,R(-80,80),R(-80,80),.2,2,'#ffe08a','spark');if(P.car.hp<=0&&!P.car.dead)ignite(P.car);return}}}
 function hurt(d,big2){if(!P.alive||TALK.on||CUT.on||CHT.god)return;d*=DIFF.dmg;if(P.ar>0){const a=Math.min(P.ar,d*.7);P.ar-=a;d-=a}P.hp-=d;P.hurt=Math.min(.6,P.hurt+(big2?.5:.25));if(P.hp<=0){P.hp=0;die('wasted')}}
-function mobFight(){const st=M.act&&M.steps[M.si];if(st&&(st.k==='survive'||st.k==='turf'||(st.k==='ko'&&st.spawned)))return true;return !!(P.zone&&P.zone.war)}
+function mobFight(){const st=M.act&&M.steps[M.si];if(st&&(st.k==='survive'||st.k==='turf'||(st.k==='ko'&&st.spawned)||st.k==='wreck'||st.k==='escort'||st.hold||st.fight))return true;return !!(P.zone&&P.zone.war)}
 function crime(base,o={}){if(state!=='play'||!P.alive)return;if(!o.nocall&&!o.cop)witnessCall();base*=DIFF.crime;if(mobFight()&&!o.cop)base*=.15;const w=o.cop||copWitness(),before=stars(),st=M.act&&M.steps[M.si],mult=st&&st.k==='stars'?2:1;heat=Math.min(5.99,heat+(w?base:base*.45)*mult);if(stars()>0&&(w||stars()>before))lastSeen=GT;if(stars()>before){sfx('star');if(before===0)toast('The cops are onto you','#ffc93c')}}
 function copWitness(){for(const c of cars)if(c.driver==='cop'&&!c.dead&&hyp(c.x-P.x,c.y-P.y)<450&&los(c.x,c.y,P.x,P.y))return true;for(const p of peds)if(p.cop&&p.st!=='down'&&hyp(p.x-P.x,p.y-P.y)<420&&los(p.x,p.y,P.x,P.y))return true;return false}
 function heliUpd(dt){const s=stars();
@@ -1908,7 +1908,7 @@ function cutUpd(dt){if(!CUT.on)return;CUT.t+=dt;if(CUT.kind==='ferry'){const f=c
 function inside(){return !!P.room}
 /* walking into a shop: a quick fade, the bell over the door, and the shopkeeper looks up */
 let ROOMFADE=0;
-function enterShop(z){if(P.room||!P.alive)return;if(mapOpen)toggleMap();if(stars()>0){toast('The shopkeeper bolts the door. Lose the cops first','#ff8a7a');return}const r=SHOP_ROOMS[z.shop];if(!r)return;
+function enterShop(z){if(P.room||!P.alive)return;if(state==='play'&&M.act&&(M.fists||mobFight())){if(GT>(P.shutT||0)){P.shutT=GT+3;toast('Not now. The fight is out here','#ff8a7a')}return}if(mapOpen)toggleMap();if(stars()>0){toast('The shopkeeper bolts the door. Lose the cops first','#ff8a7a');return}const r=SHOP_ROOMS[z.shop];if(!r)return;
  const d=z.door||{x:z.x+z.w/2,y:z.y+z.h/2},cx=z.x+z.w/2,cy=z.y+z.h/2,out=Math.atan2(cy-d.y,cx-d.x);
  P.room={k:z.shop,from:z,ret:{x:d.x,y:d.y},a:P.a};ROOMFADE=1;P.x=r.entry.x;P.y=r.entry.y;P.a=-PI/2;P.inZone=null;cam.x=P.x;cam.y=P.y-40;
  const S2=r.style;P.room.keep=mkPed(r.keep.x,r.keep.y,{st:'idle',npc:true,keep:true,shirt:S2.keep,a:PI/2,shopkeep:1});P.room.keep.shopkeep=1;

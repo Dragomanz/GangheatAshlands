@@ -8,7 +8,14 @@ function a3memo(k,f){return A3[k]||(A3[k]=f())}
 function a3ready(p,r){lazyRun(p.x,p.y,r,1e9)}
 function tillyPt(){return a3memo('tilly',()=>roadPt(BW,.25,.55))}
 function casinoPt(){return a3memo('cas',()=>roadPt(BW,.42,.14))}
+/* a landing spot by the water whose nearest road is on the same bank, so a car can drive away from it */
+function a3dryLanding(at){const dry=(x0,y0,x1,y1)=>{for(let i=1;i<=24;i++){const x=lerp(x0,x1,i/24),y=lerp(y0,y1,i/24);if(inWaterAt(x,y)||hitWorld(x,y,8))return false}return true};
+ for(let r=40;r<1600;r+=30)for(let k=0;k<20;k++){const a=k/20*TAU,x=at.x+Math.cos(a)*r,y=at.y+Math.sin(a)*r;if(!onGround(x,y)||inWaterAt(x,y)||hitWorld(x,y,16))continue;
+  const N=NODES[nearestNode(x,y)];if(!N||hyp(N.x-x,N.y-y)>260||!dry(x,y,N.x,N.y))continue;if(!dry(x+40,y+50,N.x,N.y)&&!dry(x,y,x+40,y+50))continue;return{x,y}}
+ return nearestLand(at.x,at.y,900)}
 function wharfEndPt(){return a3memo('we',()=>roadPt(BW,.9,.35))}
+/* Upriver starts on the river bank, so Dolly's gunboat is in the water and can move */
+function wharfDockPt(){return a3memo('wd',()=>roadPt(BW,.5,1))}
 /* the Crown Casino's floor: a patch of clear ground near the Casino Strip, drawn as carpet */
 function floorPt(){return a3memo('floor',()=>{const c=casinoPt();a3ready(c,1700);const f=clearPt(c.x,c.y-250,150,140);return{x:f.x,y:f.y,w:280,h:300}})}
 const inFloor=(F,x,y,pad)=>Math.abs(x-F.x)<F.w/2+(pad||0)&&Math.abs(y-F.y)<F.h/2+(pad||0);
@@ -47,7 +54,7 @@ function a3walk(p,t,v,dt,stop){const dx=t.x-p.x,dy=t.y-p.y,d=hyp(dx,dy);if(d<(st
  const h=hitWorld(p.x,p.y,6);if(h){p.x+=h.nx*h.p;p.y+=h.ny*h.p}return false}
 /* a player bullet passing close to someone */
 /* keep the local gangs out of a mission fight unless they're part of it */
-function a3calm(r){for(const p of peds){if(!p.gang||p.mis||p.st==='down')continue;const d=hyp(p.x-P.x,p.y-P.y);if(d>r)continue;p.zone=null;if(p.st==='gchase'||d<90){p.st='flee';p.t=5;p.fx=P.x;p.fy=P.y}}}
+function a3calm(r){for(const p of peds){if(!p.gang||p.mis||p.st==='down')continue;const d=hyp(p.x-P.x,p.y-P.y);if(d>r)continue;p.calm=GT+1;if(p.st==='gchase'||d<90){p.st='flee';p.t=5;p.fx=P.x;p.fy=P.y}}}
 function a3shot(p,r){for(const b of bullets){if(b.owner!=='p')continue;if(distSeg(p.x,p.y,b.px,b.py,b.x,b.y)<(r||14))return true}return false}
 const GUEST_SH=['#7a1530','#1d3557','#2a9d8f','#e9c46a','#264653','#8a2f5a','#f4f1ea','#3a2a1a','#b5651d','#5a189a','#0b6e4f','#c1121f'];
 function a3guest(F,o){const x=F.x+R(-F.w/2+16,F.w/2-16),y=F.y+R(-F.h/2+40,F.h/2-16);return xTrack(mkPed(x,y,{npc:true,keep:true,shopkeep:1,st:'walk',F,tx:x,ty:y,pause:R(0,4),v:R(22,34),xu:a3wander,shirt:pick(GUEST_SH),...(o||{})}))}
@@ -102,14 +109,14 @@ MIS.push(
    a2talk(c,'Dolly',[['Dolly',"Quietly, too. My guests didn't spill a drink.",'smile'],['Dolly',"You're hired, soldier. Bodyguard pays well and asks few questions.",'smirk'],
     ['Dez',"What's in the back room?"],['Dolly',"That's a question. I said few.",'angry'],['Dolly',"Come to Wharf End after dark. There's work on the water.",'smirk']],{done(){M.a3F=null}})]}},
  /* ---------------- 18 · DOLLY ---------------- */
- {n:'Upriver',who:'Dolly',C:BW,pay:3000,g:wharfEndPt,gn:'Wharf End in Brightwater',refName:'the gunboat',outro:'Dolly has another job for you',
+ {n:'Upriver',who:'Dolly',C:BW,pay:3000,g:wharfDockPt,gn:'Wharf End in Brightwater',refName:'the gunboat',outro:'Dolly has another job for you',
   brief:"A rival crew is running boats down the Brightwater River tonight, right under Dolly's nose. Take her gunboat and sink all five before they reach open water. They've put gunmen on the bridges.",
   start(){nightFall(.97)},
-  steps:()=>{const we=wharfEndPt();return[
+  steps:()=>{const we=wharfDockPt();return[
    a2talk(we,'Dolly',[['Dolly',"Somebody's running boats down my river without paying me. Five tonight.",'angry'],['Dolly',"Take my gunboat. Sink them before they reach the sea.",''],
     ['Dolly',"They've got men on the bridges. Keep your head down under the spans.",'worried'],['Dez',"And if two get away?"],['Dolly',"Then I find a new bodyguard.",'smirk']]),
    {k:'car',ref:1,boat:1,enter(){M.ref=spawnCarRef('mobboat',we,0,'#16161a');M.ref.hp*=1.6;M.ref.max=M.ref.hp},txt:"Get in Dolly's gunboat"},
-   {k:'fn',enter(s){s.start=nearestWater(50250,24620,800)||nearestWater(51100,24850,1500);s.exit={x:55200,y:24400};s.path=a3water(s.start,s.exit,40);s.boats=[];s.made=0;s.sunk=0;s.esc=0;s.sp=4;
+   {k:'fn',fight:1,enter(s){s.start=nearestWater(50250,24620,800)||nearestWater(51100,24850,1500);s.exit={x:55200,y:24400};s.path=a3water(s.start,s.exit,40);s.boats=[];s.made=0;s.sunk=0;s.esc=0;s.sp=4;
      const br=a3bridges().filter(b=>b.x>49900);s.guns=a3gunmen(br,Math.max(1,Math.round(2*DIFF.eN)));bigMsg('SINK THE BOATS','Five boats. Two get away and it\'s over','#ffc93c',2.4)},
     tgt(){let b=null,bd=1e9;for(const c of this.boats||[]){if(c.dead||c.gone)continue;const d=hyp(c.x-P.x,c.y-P.y);if(d<bd){bd=d;b={x:c.x,y:c.y}}}return b||this.start},
     upd(s,dt){s.sp-=dt;if(s.made<5&&s.sp<=0&&s.boats.filter(c=>!c.dead&&!c.gone).length<2){s.sp=R(12,16)/Math.max(.75,DIFF.eN);s.made++;const c=a3boat('boat',s.start,0,'#2b2b33',{slowMul:.5,hp:70*DIFF.eHp,max:70*DIFF.eHp});s.boats.push(c);toast('Boat '+s.made+' of 5 is on the river','#ff8a7a')}
@@ -126,7 +133,7 @@ MIS.push(
    a2talk(c,'Dolly',[['Dolly',"One of my couriers just walked out with a key that isn't his.",'angry'],['Dolly',"He's heading for the river. I want him alive, soldier. Dead men don't tell me who paid them.",''],['Dez',"Alive. Got it."],['Tilly',"(on the phone) I've got him on camera by the bridges. Go!",'smirk']]),
    {k:'fn',enter(s){const mar=BW.marina,ang=Math.atan2(mar.ey-P.y,mar.ex-P.x);a3ready({x:(P.x+mar.ex)/2,y:(P.y+mar.ey)/2},1600);const S0=roadNear({x:P.x+Math.cos(ang)*170,y:P.y+Math.sin(ang)*170},500),MR=roadNear({x:mar.ex,y:mar.ey},500);
      s.foot=roadRoute([S0,MR]).map(id=>({x:NODES[id].x,y:NODES[id].y}));s.foot.push({x:mar.ex,y:mar.ey});
-     s.skiA=nearestWater(mar.x,mar.y,500);s.skiB=nearestWater(51150,24850,1200);s.land=null;for(let r=60;r<900&&!s.land;r+=30)for(let k=0;k<16;k++){const a=k/16*TAU,x=s.skiB.x+Math.cos(a)*r,y=s.skiB.y+Math.sin(a)*r;if(onGround(x,y)&&!boatBlocked(x,y)&&nearRoad(x,y,40)&&!hitWorld(x,y,14)){s.land={x,y};break}}
+     s.skiA=nearestWater(mar.x,mar.y,500);s.skiB=nearestWater(51150,24850,1200);s.land=a3dryLanding(s.skiB);{const w2=nearestWater(s.land.x,s.land.y,700);if(w2&&!boatBlocked(w2.x,w2.y))s.skiB=w2}
      if(!s.land)s.land=nearestLand(s.skiB.x,s.skiB.y,900);s.ski=a3water(s.skiA,s.skiB,30);s.far=wharfEndPt();
      const q=s.foot[0];s.cur=xTrack(mkPed(q.x,q.y,{keep:true,st:'walk',hp:40*DIFF.eHp,shirt:'#ffd23f',hair:'#3a2a1a',courier:1,pi:0}));s.leg='foot';s.legT=0;
      s.cur.xu=(p,dt)=>{if(p.st==='down')return;if(s.leg!=='foot'&&s.leg!=='run')return;const d=hyp(P.x-p.x,P.y-p.y);
@@ -184,7 +191,7 @@ MIS.push(
    {k:'talk',lines:[['Tony',"Dez. Silas called. He wants me on Wrenhold to talk about family.",'worried'],['Dez',"That's not a talk, Tony."],['Tony',"No. My family's at the Port Solano docks. Six of them, two are kids. Get them on my boat before his men lock the gates.",'angry'],
     ['Tony',"Whatever you're doing in Brightwater, do it faster.",'angry'],['Rusty',"Woof!"]]},
    {k:'go',...g,r:130,txt:"Get to Tony's family at the Port Solano docks"},
-   {k:'fn',time:270,timeFail:"Silas's men locked the gates",enter(s){const w=wharfPt();s.boat=spawnCarRef('boat',w,0,'#c77dff');(M.a3cars=M.a3cars||[]).push(s.boat);s.dock=nearestLand(s.boat.x,s.boat.y,300);s.fam=[];
+   {k:'fn',fight:1,time:270,timeFail:"Silas's men locked the gates",enter(s){const w=wharfPt();s.boat=spawnCarRef('boat',w,0,'#c77dff');(M.a3cars=M.a3cars||[]).push(s.boat);s.dock=nearestLand(s.boat.x,s.boat.y,300);s.fam=[];
      const looks=[{shirt:'#5e2a86',hair:'#1c1c1c',hs:'bun'},{shirt:'#2a9d8f',hair:'#3a2a1a',hs:'long'},{shirt:'#e9c46a',hair:'#1c1c1c',kid:1},{shirt:'#ff8fab',hair:'#3a2a1a',kid:1,hs:'bun'},{shirt:'#264653',hair:'#b0b0b0'},{shirt:'#8a2f5a',hair:'#d9d5cf',hs:'bun'}];
      looks.forEach((L2,i)=>{const a=i/6*TAU,q=nearestLand(g.x+Math.cos(a)*40,g.y+Math.sin(a)*40,160);const f=xTrack(mkPed(q.x,q.y,{npc:true,keep:true,shopkeep:1,st:'walk',fam:1,k:i,skin:'#d39a66',...L2}));
       f.xu=(p,dt)=>{if(p.safe){p.vx=p.vy=0;return}const ahead=p.k===0?null:s.fam[p.k-1],home=hyp(P.x-s.dock.x,P.y-s.dock.y)<150||(ahead&&ahead.safe),lead=home?s.dock:p.k===0?P:ahead,gap=home?0:p.k===0?46:30;if(P.car&&p.k===0){p.vx=p.vy=0;return}const d=hyp(lead.x-p.x,lead.y-p.y);if(d>gap)a3walk(p,lead,Math.min(150,60+d*1.4)*(p.kid?.92:1),dt,gap);else{p.vx=p.vy=0}
@@ -207,7 +214,7 @@ MIS.push(
    a2talk(t,'Tilly',[['Tilly',"Friday. The cage is full. Ninety seconds of dark, starting when you're at the kitchen door.",'worried'],['Fred',"(on the radio) I'm on the casino roof in this rain. Lovely night for it.",'smirk'],
     ['Tilly',"Crack the cage, grab the four bags, and get out before the lights come back. They're heavy, so you'll be slow.",''],['Tilly',"There's a car at the kitchen door and a speedboat at the marina. Down the river, out to sea.",'smirk'],['Dez',"Rusty. Quiet now."],['Rusty',"...woof."]]),
    {k:'go',get x(){return floorPt().x},get y(){return floorPt().y+170},r:60,txt:'Get to the casino kitchen door',enter(){F=floorPt();M.a3F=F;M.a3sign='THE CROWN CASINO'}},
-   {k:'fn',time:135,timeFail:'The lights came back on',enter(s){F=floorPt();M.a3F=F;M.dark=1;s.cage={x:F.x-96,y:F.y-108};s.door={x:F.x,y:F.y+F.h/2+20};s.p=0;s.open=false;M.a3bags=0;M.a3cage=s.cage;
+   {k:'fn',fight:1,time:135,timeFail:'The lights came back on',enter(s){F=floorPt();M.a3F=F;M.dark=1;s.cage={x:F.x-96,y:F.y-108};s.door={x:F.x,y:F.y+F.h/2+20};s.p=0;s.open=false;M.a3bags=0;M.a3cage=s.cage;
      const cq=nearestLand(s.door.x+70,s.door.y+50,260);s.car=mkCar('sedan',cq.x,cq.y,0,null,'#1d1d22');s.car.keep=true;(M.a3cars=M.a3cars||[]).push(s.car);
      bigMsg('LIGHTS OUT','Ninety seconds. Crack the cage','#c9a0ff',2.4)},
     tgt(){const s=this;if(!s.open)return s.cage;const b=(M.a3bagList||[]).find(q=>!q.got);return b||s.door},
@@ -222,7 +229,7 @@ MIS.push(
     done(){M.dark=0;M.a3cage=null}},
    {k:'go',get x(){return BW.marina.ex},get y(){return BW.marina.ey},r:110,txt:'Get the bags to the speedboat at Brightwater Marina',enter(){M.a3F=null;toast("Car's at the kitchen door. Bags go in the back",'#c9a0ff')}},
    {k:'car',ref:1,boat:1,enter(){M.ref=spawnCarRef('jetboat',BW.marina,PI,'#d7263d');M.ref.hp*=2.4;M.ref.max=M.ref.hp;M.a3bags=0},txt:'Get in the speedboat'},
-   {k:'fn',enter(s){const st=nearestWater(BW.marina.x,BW.marina.y,500)||BW.marina;s.exit={x:53900,y:25000};s.path=a3water(st,s.exit,30);M.a3route=s.path;
+   {k:'fn',fight:1,enter(s){const st=nearestWater(BW.marina.x,BW.marina.y,500)||BW.marina;s.exit={x:53900,y:25000};s.path=a3water(st,s.exit,30);M.a3route=s.path;
      s.guns=a3gunmen(a3bridges(),Math.max(1,Math.round(DIFF.eN)));s.chase=[];s.sp=8;bigMsg('DOWN THE RIVER','Out to sea. The Kings are on the bridges','#ffc93c',2.4)},
     tgt(){const s=this;for(const w of s.path||[])if(w.x>P.x+150)return w;return s.exit},
     upd(s,dt){s.sp-=dt;if(s.sp<=0&&s.chase.filter(c=>!c.dead).length<Math.round(2*DIFF.eN)&&P.car===M.ref){s.sp=R(14,20);const q=nearestWater(P.x-Math.cos(P.car.a)*500,P.y-Math.sin(P.car.a)*500,600);if(q){const c=a3boat('mobboat',q,P.car.a,'#0f3b57',{hp:90*DIFF.eHp,max:90*DIFF.eHp,leash:260});s.chase.push(c);toast('River Kings boat behind you','#ff8a7a')}}

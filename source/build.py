@@ -512,6 +512,7 @@ if os.path.exists('/home/user/eng/intro.js'):
     rep("</body>", "<script>\n" + open('/home/user/eng/intro.js', encoding='utf-8').read() + "\n</script>\n</body>")
 rep("</body>", "<script>\n" + open('/home/user/eng/cutscenes.js', encoding='utf-8').read() + "\n</script>\n</body>")
 rep("</body>", "<script>\n" + open('/home/user/eng/devtools.js', encoding='utf-8').read() + "\n</script>\n</body>")
+rep("</body>", "<script>\n" + open('/home/user/eng/playbot.js', encoding='utf-8').read() + "\n</script>\n</body>")
 
 html = html.replace('Bungee', 'Anton').replace('Rubik', 'Barlow')
 open(OUT, 'w', encoding='utf-8').write(html)
