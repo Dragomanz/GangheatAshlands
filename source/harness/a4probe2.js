@@ -1,0 +1,5 @@
+(()=>{const h=HWYS.filter(h=>/Snowy/.test(h.n));for(const r of h)console.log(r.n,JSON.stringify(r.from),JSON.stringify(r.to),JSON.stringify(r.p.map(q=>Array.isArray(q)?q.map(v=>v|0):[q.x|0,q.y|0])));
+const p=h[0].p.map(q=>Array.isArray(q)?{x:q[0],y:q[1]}:q);
+for(const q of p){const n=nearestNode(q.x,q.y,600);console.log('pt',q.x|0,q.y|0,'node',n,n>=0?[NODES[n].x|0,NODES[n].y|0]:null,'snowNear',(()=>{let c=0;for(let a=0;a<16;a++)for(const r of[50,150,300])if(tAt(q.x+Math.cos(a)*r,q.y+Math.sin(a)*r)&512)c++;return c})())}
+const a=nearestNode(p[0].x,p[0].y,900),b=nearestNode(p[p.length-1].x,p[p.length-1].y,900);const pa=astar(a,b);console.log('astar',pa&&pa.length);let len=0,sn=0;if(pa){for(let i=1;i<pa.length;i++){const A=NODES[pa[i-1]],B=NODES[pa[i]];len+=hyp(A.x-B.x,A.y-B.y);for(let k=0;k<10;k++)if(tAt(lerp(A.x,B.x,k/10),lerp(A.y,B.y,k/10))&512)sn++}console.log('len',len|0,'snow samples',sn,'of',(pa.length-1)*10);console.log(JSON.stringify(pa.filter((_,i)=>i%4==0).map(i=>[NODES[i].x|0,NODES[i].y|0])))}
+})();

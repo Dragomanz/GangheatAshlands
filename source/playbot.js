@@ -176,7 +176,23 @@ const STRAT={
  'Wiretap'(s,I){if(s.k!=='fn'||!M.a3bugs)return;I.veh='foot';I.fight='none';I.custom=wiretap},
  'Family Business'(s,I){if(s.k!=='fn'||!s.fam)return;I.veh='foot';I.foes=[...(s.grab||[]),...(s.guns||[])].filter(alive).filter(p=>D(p,P)<420);I.engage=420},
  'Cash Cage'(s,I){if(s.k==='fn'&&s.cage){I.veh='foot';I.foes=(s.guards||[]).filter(alive).filter(p=>D(p,P)<220);I.r=s.open?14:26}
-  if(s.k==='fn'&&s.exit){I.veh='ref';I.fight='car';I.cfoes=(s.chase||[]).filter(c=>!c.dead);I.r=200;I.stop=false}}};
+  if(s.k==='fn'&&s.exit){I.veh='ref';I.fight='car';I.cfoes=(s.chase||[]).filter(c=>!c.dead);I.r=200;I.stop=false}},
+ 'Laneway Rules'(s,I){if(s.k!=='fn'||!s.min)return;I.veh='foot';I.fight='none';I.r=16;I.stop=true;I.still=true;const m=s.min,T=s.trail||[];let to=null;
+  const lim=s.meet&&!los(P.x,P.y,m.x,m.y)?175:245;for(let i=T.length-1;i>=0;i--)if(hyp(T[i].x-m.x,T[i].y-m.y)>=lim&&(lim>200||los(T[i].x,T[i].y,m.x,m.y))){to=T[i];break}
+  if(!to){I.to=hyp(P.x-m.x,P.y-m.y)<245?{x:P.x,y:P.y}:{x:m.x,y:m.y};I.r=260;return}I.to={x:to.x,y:to.y}},
+ 'Tram Lines'(s,I){if(s.k!=='fn'||!s.b)return;I.veh='foot';I.fight='none';I.to={x:s.b.x+(s.b.vx||0)*.25,y:s.b.y+(s.b.vy||0)*.25};I.r=4;I.stop=false},
+ 'Club Night'(s,I){if(s.k!=='fn'||!s.list)return;I.veh='foot';I.fight='fists';I.foes=s.list.filter(alive);I.engage=9e3},
+ 'Seabreak'(s,I){if(s.k!=='fn'||!s.list)return;I.veh='foot';I.to={x:s.at.x,y:s.at.y+30};I.r=40;I.foes=s.list.filter(alive).filter(p=>hyp(p.x-s.at.x,p.y-s.at.y)<620);I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,s.at)},
+ 'Snowy Gap'(s,I){if(s.k==='car'&&!P.gear){I.veh='foot';I.to=campPt();I.r=20;I.stop=false;I.fight='none';return}
+  if(s.k==='go'&&M.a4snow){I.fight='none';if(inSnowy(P.x,P.y))I.vcap=165}},
+ 'A Very Good Year'(s,I){if(s.k==='escort')I.careful=true},
+ 'Harvest'(s,I){if(s.k!=='fn'||!s.kids)return;I.veh='foot';I.fight='guns';I.foes=(s.men||[]).filter(alive).filter(p=>D(p,P)<230);I.engage=230;I.r=12;I.stop=false;
+  I.watch=(s.fires||[]).map(f=>({x:f.x,y:f.y,a:0,r:f.r+6,half:PI,pad:8,near:0,m:0}));const k=s.kids.find(q=>!q.fol);I.to=k?{x:k.x,y:k.y}:{x:s.car.x,y:s.car.y};if(!k)I.r=30},
+ 'The Cellar'(s,I){if(s.k!=='fn'||!s.ledger)return;I.veh='foot';I.fight='none';I.custom=cellarBot}};
+/* the cellars: keep out of the torches and well away from the dogs, copy, then take the stairs */
+function cellarBot(s,I){const watch=guardWatch(M.a4guards,115,.42,40).concat((M.a4dogs||[]).filter(d=>!d.rm).map(d=>({x:d.x+(d.vx||0)*.6,y:d.y+(d.vy||0)*.6,a:0,r:82,half:PI,pad:14,near:0,m:0})));
+ const t=s.copied?s.stairs:s.ledger,d=D(t,P);if(!s.copied&&d<14){if(coneCost(P.x,P.y,watch,.2)>0)hide(watch);return}
+ if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,s.copied?6:5,{watch,walk:d<40})}
 
 /* Wiretap: wait until no camera will sweep the bug for the next few seconds, then plant it */
 function wiretap(s,I){const watch=camWatch().concat(guardWatch(M.a3guards,115,.42,40));const b=(M.a3bugs||[]).filter(q=>!q.on).sort((a,c)=>D(a,P)-D(c,P))[0];if(!b)return;

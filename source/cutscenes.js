@@ -84,6 +84,14 @@ Object.assign(SETS,{
   for(let i=0;i<4;i++){const x=w*(.47+i*.02);rglow(g,x,h*.505,w*.03,i%2?'rgba(60,110,255,1)':'rgba(255,40,50,1)',.7)}
   g.fillStyle='rgba(255,230,180,.06)';g.beginPath();g.moveTo(w*.44,h*.5);g.lineTo(w*.56,h*.5);g.lineTo(w*.9,h);g.lineTo(w*.1,h);g.fill();
   for(let i=0;i<30;i++){const x=h2(i,1,2)*w,y=h*(.52+h2(i,2,2)*.45);if(x>w*.06&&x<w*.94&&Math.abs(x-w*.5)<(y-h*.5)/(h*.5)*w*.46)continue;g.fillStyle='#1a1a14';g.beginPath();g.ellipse(x,y,w*.02*(y/h),h*.01*(y/h),0,0,TAU);g.fill()}},
+ /* Velvet Lane: Rook's laneway club, red velvet booths and a lamp on every table */
+ velvet(g,w,h){g.fillStyle=gfill(g,0,0,0,h,[[0,'#12060c'],[.55,'#2a0c18'],[1,'#0c0408']]);g.fillRect(0,0,w,h);
+  for(let k=0;k<7;k++){const x=w*(.06+k*.145);g.fillStyle='rgba(90,20,40,.55)';g.fillRect(x,h*.18,w*.1,h*.36);g.fillStyle='rgba(140,40,70,.35)';g.fillRect(x,h*.18,w*.1,h*.03)}
+  for(let k=0;k<5;k++){const x=w*(.12+k*.19),y=h*.3;rglow(g,x,y,w*.08,'rgba(255,190,110,1)',.35);g.fillStyle='#e0c070';gcirc(g,x,y,w*.008)}
+  g.fillStyle=gfill(g,0,h*.55,0,h,[[0,'#3a0f1e'],[1,'#12040a']]);g.fillRect(0,h*.55,w,h*.45);
+  for(const bx of[.18,.5,.82]){g.fillStyle='#1a0810';g.beginPath();g.ellipse(w*bx,h*.72,w*.08,h*.03,0,0,TAU);g.fill();rglow(g,w*bx,h*.66,w*.05,'rgba(255,200,120,1)',.45);g.fillStyle='#e0c070';g.fillRect(w*bx-w*.004,h*.64,w*.008,h*.07)}
+  g.strokeStyle='rgba(224,192,112,.25)';g.lineWidth=Math.max(1,w*.002);g.beginPath();g.moveTo(0,h*.55);g.lineTo(w,h*.55);g.stroke();
+  txt(g,'VELVET LANE',w*.5,h*.1,h*.05,'rgba(255,120,170,.75)')},
  /* Brightwater River in a storm: the last bridge behind, the speedboat, Fred's chopper light in the rain */
  riverstorm(g,w,h){g.fillStyle=gfill(g,0,0,0,h*.5,[[0,'#04050b'],[.7,'#10162a'],[1,'#1c2440']]);g.fillRect(0,0,w,h);
   rglow(g,w*.3,h*.42,w*.3,'rgba(201,160,255,1)',.22);skyline(g,w,h,h*.45,26,7,['#0b0f1f','#121830','#0a0d1a'],'rgba(255,214,140,.45)',h*.13);
@@ -98,6 +106,7 @@ Object.assign(SETS,{
 });
 Object.assign(SCENES,{
  tonycall:{set:'penthouse',cast:['Tony'],key:1,rim:'#b46cff',tint:'rgba(60,10,90,.2)',seat:'Tony',keyc:'#d9b3ff',title:['VIPER TOWER','Tony on the phone · the night Silas called'],bokeh:['#c77dff','#ffd27a']},
+ rook1:{set:'velvet',cast:['Rook','Dez'],key:1,rim:'#e0c070',tint:'rgba(60,10,30,.2)',keyc:'#ffd9a8',title:['VELVET LANE','Yarrowgate · the laneway club, after midnight'],bokeh:['#ffb35c','#ff5a8a','#e0c070']},
  ledger:{set:'riverstorm',cast:['Fred','Dez','Rusty'],key:-1,rim:'#9fd0ff',tint:'rgba(10,20,60,.22)',rain:1,keyc:'#cfe0ff',title:['BRIGHTWATER RIVER','Past the last bridge · Friday night, in the rain'],bokeh:['#c9a0ff','#ffd27a','#ff3b3b']},
  wharf:{set:'wharf',cast:['Dez','Rusty'],key:-1,rim:'#ffc27a',tint:'rgba(20,30,80,.16)',keyc:'#ffd9a8',title:['THE OLD WHARF','Port Solano · 1 am'],bokeh:['#ffd27a','#c77dff','#ffb35c']},
  tony1:{set:'penthouse',cast:['Tony','Dez'],key:1,rim:'#b46cff',tint:'rgba(60,10,90,.16)',guards:1,seat:'Tony',keyc:'#d9b3ff',title:['VIPER TOWER','Floor 88 · the boss of the Vipers'],bokeh:['#ffd27a','#c77dff','#ffe9b0']},
@@ -111,7 +120,7 @@ Object.assign(SCENES,{
 const CINES=[['Beers Tomorrow',"Monty's phone. Half buried",'wharf'],['Back Door',"So you're Dez.",'tony1'],
  ['Get Out of Town','Every copper in Port Solano','wanted'],['Get Out of Town',"We're out!",'out'],
  ['Road Train',"Tank's dry.",'jarrah1'],['Down the Hole',"Mine's mine again.",'hollis'],["Riders' Reckoning",'Touchdown!','blackwater'],
- ['Family Business','Dez. Silas called','tonycall'],['Cash Cage','(on the radio) I see you','ledger']];
+ ['Family Business','Dez. Silas called','tonycall'],['Cash Cage','(on the radio) I see you','ledger'],['Club Night','Sit down, Dez.','rook1']];
 const miss=[];
 for(const[mn,start,key]of CINES){const m=MIS.find(q=>q.n===mn);if(!m||typeof m.steps!=='function'){miss.push(mn);continue}const f=m.steps;
  m.steps=function(){const arr=f.apply(this,arguments);if(Array.isArray(arr))for(const s of arr)if(s&&s.k==='talk'&&s.lines&&s.lines[0]&&String(s.lines[0][1]).startsWith(start)){s.cine=key;break}return arr}}
