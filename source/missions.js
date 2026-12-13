@@ -122,8 +122,8 @@ const MIS=[
     txtf(){const inr=!P.car&&hyp(P.x-dk.x,P.y-dk.y)<140;return(inr?"Copying Pratt's file: stay at the front desk ":"Get back to the front desk to keep copying ")+Math.floor(this.p/this.need*100)+'%'}},
    {k:'fn',enter(s){s.list=spawnGangAt(cs,2,null,{guards:true});heat=Math.max(heat,1.05);lastSeen=GT;for(const p of s.list){p.shirt='#22407a';p.hair='#0f1d3a';p.guard=true;if(p.hp)p.hp=Math.ceil(p.hp*.6);xTrack(p)}M.gangs=s.list;toast('File copied. Now get out','#7cfc9a')},
     tgt(){let b=null,bd=1e9;for(const p of this.list||[])if(p.st!=='down'&&!p.rm){const d=hyp(p.x-P.x,p.y-P.y);if(d<bd){bd=d;b={x:p.x,y:p.y}}}return b},
-    upd(s){return s.list.every(p=>p.st==='down'||p.rm)},txtf(){return"Fight your way out of the station ("+(this.list||[]).filter(p=>p.st!=='down'&&!p.rm).length+' left)'}},
-   {k:'lose',txt:'Lose the cops'},
+    tick(){if(heat>2.05)heat=2.05},upd(s){return s.list.every(p=>p.st==='down'||p.rm)},txtf(){return"Fight your way out of the station ("+(this.list||[]).filter(p=>p.st!=='down'&&!p.rm).length+' left)'}},
+   {k:'lose',txt:'Lose the cops',tick(){if(heat>2.05)heat=2.05}},
    {k:'talk',lines:[['Tony',"I've read the file. Pratt's men put Monty on one of Silas's boats. Destination: Wrenhold.",'worried'],['Tony',"And now Pratt knows your face. Every road out of town is getting a roadblock.",''],['Dez',"Then I'll go through them.",'angry']]}]}},
  /* ---------------- 7 · FRED ---------------- */
  {n:'Get Out of Town',who:'Fred',C:PSO,pay:1500,fred:1,boxT:5,g:NAN,gn:"Nan's shop",refName:"Fred's ute",

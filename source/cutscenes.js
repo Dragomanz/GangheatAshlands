@@ -102,7 +102,19 @@ Object.assign(SETS,{
   const hx=w*.74,hy=h*.12;g.fillStyle='rgba(255,250,215,.09)';g.beginPath();g.moveTo(hx-w*.01,hy+h*.03);g.lineTo(hx+w*.01,hy+h*.03);g.lineTo(hx+w*.16,h*.75);g.lineTo(hx-w*.14,h*.75);g.fill();
   g.fillStyle='#0a0a10';g.beginPath();g.ellipse(hx,hy,w*.045,h*.025,0,0,TAU);g.fill();g.fillRect(hx,hy-h*.004,w*.08,h*.008);g.fillRect(hx-w*.08,hy-h*.04,w*.16,h*.005);rglow(g,hx,hy+h*.02,w*.04,'rgba(255,60,60,1)',.6);
   g.fillStyle='#1a0a10';g.beginPath();g.moveTo(w*.3,h*.8);g.lineTo(w*.75,h*.78);g.lineTo(w*.8,h*.72);g.lineTo(w*.34,h*.74);g.closePath();g.fill();g.fillStyle='#d7263d';g.fillRect(w*.34,h*.74,w*.44,h*.012);
-  g.fillStyle='rgba(255,255,255,.25)';for(let k=0;k<10;k++){g.beginPath();g.ellipse(w*(.28-k*.025),h*(.8+k*.004),w*.02,h*.006,0,0,TAU);g.fill()}}
+  g.fillStyle='rgba(255,255,255,.25)';for(let k=0;k<10;k++){g.beginPath();g.ellipse(w*(.28-k*.025),h*(.8+k*.004),w*.02,h*.006,0,0,TAU);g.fill()}},
+ /* Blackwater cell block, the alarms going */
+ cellblock(g,w,h){g.fillStyle=gfill(g,0,0,0,h,[[0,'#0c0d12'],[.6,'#1a1c24'],[1,'#08080c']]);g.fillRect(0,0,w,h);
+  const vx=w*.5,vy=h*.42;g.fillStyle='#14161c';g.beginPath();g.moveTo(0,0);g.lineTo(vx-w*.08,vy-h*.08);g.lineTo(vx-w*.08,vy+h*.1);g.lineTo(0,h);g.fill();g.beginPath();g.moveTo(w,0);g.lineTo(vx+w*.08,vy-h*.08);g.lineTo(vx+w*.08,vy+h*.1);g.lineTo(w,h);g.fill();
+  g.strokeStyle='rgba(150,160,175,.45)';g.lineWidth=Math.max(2,w*.004);for(let k=0;k<14;k++){const f=k/14,xl=lerp(0,vx-w*.08,f),xr=lerp(w,vx+w*.08,f),t0=lerp(0,vy-h*.08,f),b0=lerp(h,vy+h*.1,f);g.beginPath();g.moveTo(xl,t0+(b0-t0)*.12);g.lineTo(xl,b0-(b0-t0)*.1);g.stroke();g.beginPath();g.moveTo(xr,t0+(b0-t0)*.12);g.lineTo(xr,b0-(b0-t0)*.1);g.stroke()}
+  for(let k=0;k<4;k++){const f=.2+k*.2;rglow(g,vx,lerp(h*.02,vy-h*.08,f),w*.09*(1-f*.6),'rgba(255,40,40,1)',.35)}
+  g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,h*.86,w,h*.14)},
+ /* the Cape Wren Light at dawn */
+ capewren(g,w,h){g.fillStyle=gfill(g,0,0,0,h*.6,[[0,'#24304f'],[.55,'#a76a6a'],[1,'#ffb36b']]);g.fillRect(0,0,w,h);stars(g,w,h,40,.2,77);rglow(g,w*.78,h*.6,w*.25,'rgba(255,200,120,1)',.5);
+  g.fillStyle=gfill(g,0,h*.58,0,h,[[0,'#3a4a66'],[1,'#0c1220']]);g.fillRect(0,h*.58,w,h*.42);g.strokeStyle='rgba(255,210,160,.25)';g.lineWidth=1.5;for(let k=0;k<30;k++){const y=h*(.6+h2(k,1,5)*.3),x=h2(k,2,5)*w,l=w*(.03+h2(k,3,5)*.06);g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y);g.stroke()}
+  g.fillStyle='#141a14';g.beginPath();g.moveTo(0,h*.62);g.lineTo(w*.3,h*.56);g.lineTo(w*.42,h*.64);g.lineTo(w*.42,h);g.lineTo(0,h);g.fill();
+  const tx=w*.2,tw=w*.05;g.fillStyle='#e8e2d6';g.beginPath();g.moveTo(tx-tw*.6,h*.58);g.lineTo(tx-tw*.4,h*.2);g.lineTo(tx+tw*.4,h*.2);g.lineTo(tx+tw*.6,h*.58);g.fill();g.fillStyle='#b23a48';g.fillRect(tx-tw*.5,h*.34,tw,h*.04);g.fillRect(tx-tw*.55,h*.48,tw*1.1,h*.04);
+  g.fillStyle='#22262c';g.fillRect(tx-tw*.55,h*.14,tw*1.1,h*.06);rglow(g,tx,h*.17,w*.05,'rgba(255,245,200,1)',.8)}
 });
 Object.assign(SCENES,{
  tonycall:{set:'penthouse',cast:['Tony'],key:1,rim:'#b46cff',tint:'rgba(60,10,90,.2)',seat:'Tony',keyc:'#d9b3ff',title:['VIPER TOWER','Tony on the phone · the night Silas called'],bokeh:['#c77dff','#ffd27a']},
@@ -114,13 +126,16 @@ Object.assign(SCENES,{
  out:{set:'silverroad',cast:['Fred','Dez','Rusty'],key:1,rim:'#ff5a5a',tint:'rgba(10,20,60,.2)',keyc:'#a9c4ff',title:['SILVER ROAD','Past Kingsmere · heading for the Outback'],bokeh:['#ff3b3b','#3b7bff','#ffd27a']},
  jarrah1:{set:'outback',cast:['Fred','Jarrah','Dez'],key:1,rim:'#fff1c8',tint:'rgba(255,160,80,.06)',dust:1,keyc:'#fff2d6',title:['THE RED SPINE','Silver Road truck stop · midday']},
  hollis:{set:'opal',cast:['Hollis','Dez'],key:-1,rim:'#ffb35c',tint:'rgba(40,15,5,.18)',keyc:'#ffc27a',title:['OPAL HOLLOW',"Hollis's dugout · forty metres down"],bokeh:['#5ad1ff','#ff7ad9','#7dffb0','#ffd166']},
+ monty:{set:'cellblock',cast:['Monty','Dez','Rusty'],key:1,rim:'#ff5a5a',tint:'rgba(60,5,10,.18)',keyc:'#ffd0c0',title:['BLACKWATER PRISON','Cell nine · the lights come back'],bokeh:['#ff3b3b','#ffd27a']},
+ lightdawn:{set:'capewren',cast:['Mack','Monty','Dez','Rusty'],key:1,rim:'#ffc27a',tint:'rgba(255,160,90,.08)',keyc:'#fff0d6',title:['THE CAPE WREN LIGHT','Wrenhold · dawn'],bokeh:['#ffd27a','#ffb36b']},
  blackwater:{set:'railyard',cast:['Fred','Jarrah','Dez'],key:1,rim:'#ffae5c',tint:'rgba(30,15,40,.18)',dust:1,keyc:'#ffd0a0',title:['REDWELL RAIL YARDS','The black truck · midnight'],bokeh:['#ffae5c','#fff2c8']}
 });
 /* which talks play as cutscenes: mission, the start of its first line, scene */
 const CINES=[['Beers Tomorrow',"Monty's phone. Half buried",'wharf'],['Back Door',"So you're Dez.",'tony1'],
  ['Get Out of Town','Every copper in Port Solano','wanted'],['Get Out of Town',"We're out!",'out'],
  ['Road Train',"Tank's dry.",'jarrah1'],['Down the Hole',"Mine's mine again.",'hollis'],["Riders' Reckoning",'Touchdown!','blackwater'],
- ['Family Business','Dez. Silas called','tonycall'],['Cash Cage','(on the radio) I see you','ledger'],['Club Night','Sit down, Dez.','rook1']];
+ ['Family Business','Dez. Silas called','tonycall'],['Cash Cage','(on the radio) I see you','ledger'],['Club Night','Sit down, Dez.','rook1'],
+ ['Blackwater','Took your time','monty'],['Hold the Light',"Dawn. We're still here",'lightdawn']];
 const miss=[];
 for(const[mn,start,key]of CINES){const m=MIS.find(q=>q.n===mn);if(!m||typeof m.steps!=='function'){miss.push(mn);continue}const f=m.steps;
  m.steps=function(){const arr=f.apply(this,arguments);if(Array.isArray(arr))for(const s of arr)if(s&&s.k==='talk'&&s.lines&&s.lines[0]&&String(s.lines[0][1]).startsWith(start)){s.cine=key;break}return arr}}

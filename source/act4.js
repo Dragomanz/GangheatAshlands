@@ -15,7 +15,7 @@ Object.assign(MCHAT,{
  'Snowy Gap':{start:[['Tilly',"Ice on every corner. Go easy on the wheel.",'worried']],fail:[['Tilly',"Okay. Rewind. Slower this time.",'worried']]},
  'A Very Good Year':{start:[['Ashby',"Gently with my truck, dear.",'smile']]},
  'Harvest':{start:[['Ashby',"Bring them home, Dez.",'worried']]},
- 'The Cellar':{start:[['Tilly',"Forty-five seconds a book. Breathe.",'']]}});
+ 'The Cellar':{start:[['Tilly',"Thirty seconds a book. Breathe.",'']]}});
 
 /* the Act 4 ending, and what Act 3's ending now points at */
 {const _E=ENDTX;ENDTX=function(SGK){const g=SGK||(n=>n.toUpperCase());

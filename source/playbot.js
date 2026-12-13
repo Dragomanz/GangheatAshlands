@@ -188,7 +188,44 @@ const STRAT={
  'A Very Good Year'(s,I){if(s.k==='escort')I.careful=true},
  'Harvest'(s,I){if(s.k!=='fn'||!s.kids)return;I.veh='foot';I.fight='guns';I.foes=(s.men||[]).filter(alive).filter(p=>D(p,P)<230);I.engage=230;I.r=12;I.stop=false;
   I.watch=(s.fires||[]).map(f=>({x:f.x,y:f.y,a:0,r:f.r+6,half:PI,pad:8,near:0,m:0}));const k=s.kids.find(q=>!q.fol);I.to=k?{x:k.x,y:k.y}:{x:s.car.x,y:s.car.y};if(!k)I.r=30},
- 'The Cellar'(s,I){if(s.k!=='fn'||!s.ledger)return;I.veh='foot';I.fight='none';I.custom=cellarBot}};
+ 'The Cellar'(s,I){if(s.k!=='fn'||!s.ledger)return;I.veh='foot';I.fight='none';I.custom=cellarBot},
+ 'Last Ferry'(s,I){if(s.k!=='fn'||!s.spots)return;I.veh='foot';I.fight='none';I.custom=ferryBot},
+ 'The Keeper'(s,I){if(s.k!=='fn'||!s.L)return;I.veh='foot';I.custom=keeperBot},
+ 'Pump House'(s,I){if(s.k==='go'){I.veh='foot';return}if(s.k!=='fn')return;I.veh='foot';I.fight='none';if(s.R)I.custom=climbBot;else if(s.sw)I.custom=pumpBot},
+ 'Blackwater'(s,I){if(s.k!=='fn')return;I.veh='foot';if(s.goal){I.fight='none';I.custom=blackBot}else if(s.monty){I.foes=(s.list||[]).filter(alive).filter(p=>D(p,P)<320);I.engage=320;I.strafe=false;const m=s.monty;
+   if(D(m,P)>90){I.to={x:m.x,y:m.y};I.r=30;I.foes=I.foes.filter(p=>D(p,P)<200)}else{I.to=s.exit;I.r=8}I.stop=false}},
+ 'Turn Back'(s,I){if(s.k==='go'){I.veh='ref';I.fight='none'}if(s.k==='fn'&&s.f){I.veh='foot';I.fight='none';I.to=s.f;I.r=10;I.stop=true;I.still=true}},
+ 'Hold the Light'(s,I){if(s.k!=='fn'||!s.lamp)return;I.veh='foot';const L=s.lamp;const near=(s.list||[]).filter(alive).filter(p=>hyp(p.x-L.x,p.y-L.y)<520);
+  I.foes=near;I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,L);const low=!(P.ammo[1]>6||P.ammo[2]>10);
+  if(low&&(M.a5ct||0)<=0){I.foes=[];I.to=s.crate;I.r=10;I.stop=false}else if(!near.length){I.to={x:L.x,y:L.y+50};I.r=30}}};
+/* the ferry deck: wait in a hiding spot, move on before they search it, never cross a torch */
+function ferryBot(s,I){const hands=(s.hands||[]).concat(s.search?[s.search.p]:[]).filter(g=>!g.rm);
+ const watch=hands.map(g=>({x:g.x+(g.vx||0)*.5,y:g.y+(g.vy||0)*.5,a:g.a,r:110,half:.36,pad:34}));
+ const bad=i=>i===s.last||(s.search&&s.search.i===i);let t=null,bd=1e9;
+ for(let i=0;i<s.spots.length;i++){if(bad(i))continue;const q=s.spots[i],d=D(q,P)+coneCost(q.x,q.y,watch,D(q,P)/120)*3;if(d<bd){bd=d;t=q}}
+ if(!t)return;if(s.now>=0&&!bad(s.now)){const q=s.spots[s.now];if(D(q,P)>6)navFoot(q,3,{});return}
+ const d=D(t,P);navFoot(t,4,{watch,walk:false,sprint:false})}
+/* the cliff path: hold the path near Mack and shoot down it */
+function keeperBot(s,I){const L=s.L,A=PB.A;let ci=0,cd=1e9;const cp=(x,y)=>{let b=null,bd=1e9;for(let i=1;i<L.length;i++){const ax=L[i-1].x,ay=L[i-1].y,vx=L[i].x-ax,vy=L[i].y-ay,l=vx*vx+vy*vy||1,u=clamp(((x-ax)*vx+(y-ay)*vy)/l,0,1),px=ax+vx*u,py=ay+vy*u,d=hyp(px-x,py-y);if(d<bd){bd=d;b={x:px,y:py}}}return b};
+ const here=cp(P.x,P.y);if(D(here,P)>26){navFoot(here,4,{sprint:false});return}
+ const foes=(s.list||[]).filter(alive);const f=nearest(foes);P.w=bestGun();
+ if(f){const d=D(f,P);if(los(P.x,P.y,f.x,f.y)&&d<PB.S.range){if(A.foe!==f){A.foe=f;A.react=PB.S.react}aimAt(f);if(A.react<=0)mDown=true;return}
+  const g=cp(f.x,f.y);navFoot(g,20,{sprint:false});return}
+ const st=L[1];if(D(st,P)>30)navFoot(cp(st.x,st.y),20,{sprint:false})}
+/* the cliff climb: from overhang to overhang when no light will pass */
+function climbBot(s,I){const R=s.R,B=s.B,A=PB.A;if(A.clS!==s){A.clS=s;A.clT=0}
+ const lit=(x,y,t)=>B.some(b=>{const d=hyp(x-b.x,y-b.y);return d<b.r&&Math.abs(ad(beamA(b,GT+t),Math.atan2(y-b.y,x-b.x)))<b.half+.05});
+ let k=A.clT;const at=R[k];
+ if(k<R.length-1&&hyp(at.x-P.x,at.y-P.y)<12){const nx=R[k+1],l=hyp(nx.x-at.x,nx.y-at.y);let go=true;
+  for(let u=0;u<=1.001;u+=.05){const x=lerp(at.x,nx.x,u),y=lerp(at.y,nx.y,u);if(hyp(x-at.x,y-at.y)<22||(OVERHANGS.includes(k+1)&&hyp(x-nx.x,y-nx.y)<20))continue;let bad=false;const t0=l*u/140,t1=.4+l*u/55;for(let q=t0;q<=t1;q+=.08)if(lit(x,y,q)){bad=true;break}if(bad){go=false;break}}
+  if(!go){P.vx*=.5;P.vy*=.5;return}A.clT=k=k+1}
+ const t=R[k];if(hyp(t.x-P.x,t.y-P.y)<12&&!OVERHANGS.includes(k))A.clT=Math.min(R.length-1,k+1);const g=R[A.clT];
+ keys.ShiftLeft=hyp(g.x-P.x,g.y-P.y)>30;stick(g.x-P.x,g.y-P.y,1)}
+/* the pump house: switches, out of the torchlight */
+function pumpBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40);let t=null,bd=1e9;for(let i=0;i<3;i++){if(s.on[i])continue;const d=D(s.sw[i],P);if(d<bd){bd=d;t=s.sw[i]}}if(!t)return;
+ const d=D(t,P);if(d<14){if(coneCost(P.x,P.y,watch,.2)>0&&s.p<1.4)hide(watch);return}if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,5,{watch,walk:d<40})}
+/* the cell block in the dark */
+function blackBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40),t=s.goal,d=D(t,P);if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,8,{watch,walk:d<40})}
 /* the cellars: keep out of the torches and well away from the dogs, copy, then take the stairs */
 function cellarBot(s,I){const watch=guardWatch(M.a4guards,115,.42,40).concat((M.a4dogs||[]).filter(d=>!d.rm).map(d=>({x:d.x+(d.vx||0)*.6,y:d.y+(d.vy||0)*.6,a:0,r:82,half:PI,pad:14,near:0,m:0})));
  const t=s.copied?s.stairs:s.ledger,d=D(t,P);if(!s.copied&&d<14){if(coneCost(P.x,P.y,watch,.2)>0)hide(watch);return}

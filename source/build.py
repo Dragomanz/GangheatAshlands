@@ -14,6 +14,8 @@ if missions and os.path.exists('/home/user/eng/act2m.js'):
         missions += open('/home/user/eng/act3m.js', encoding='utf-8').read().rstrip('\n').split('\n')
         if os.path.exists('/home/user/eng/act4m.js'):
             missions += open('/home/user/eng/act4m.js', encoding='utf-8').read().rstrip('\n').split('\n')
+            if os.path.exists('/home/user/eng/act5m.js'):
+                missions += open('/home/user/eng/act5m.js', encoding='utf-8').read().rstrip('\n').split('\n')
 act2 = open('/home/user/eng/act2.js', encoding='utf-8').read().rstrip('\n') if os.path.exists('/home/user/eng/act2.js') else ''
 extra = open('/home/user/eng/extra.js', encoding='utf-8').read().rstrip('\n') if os.path.exists('/home/user/eng/extra.js') else ''
 look = open('/home/user/eng/look.js', encoding='utf-8').read().rstrip('\n') if os.path.exists('/home/user/eng/look.js') else ''
@@ -283,8 +285,8 @@ rep("if(M.timer!==null&&s.k!=='survive'&&!CUT.on&&!TALK.on){", "if(M.timer!==nul
 rep("if(M.tailFar>7)", "if(M.tailFar>(s.lose||7))")
 rep("if(c.ai&&c.ai.arrived){ok=true;M.tailEnd=", "if(c.ai&&(c.ai.arrived||hyp(c.x-s.to.x,c.y-s.to.y)<260)){c.ai.v=0;c.ai.arrived=true;ok=true;M.tailEnd=")
 rep("failMission('They got away')", "failMission(s.escFail||'They got away')")
-rep("if(M.idx>=MIS.length){startEnding();return}", "if(M.idx>=MIS.length||M.idx===ACT_BREAK||M.idx===ACT_BREAK2||(typeof ACT_BREAK3!=='undefined'&&M.idx===ACT_BREAK3)){startEnding();return}")
-rep("function startEnding(){state='ending';", "function startEnding(){state='ending';END.act=typeof ACT_BREAK3!=='undefined'&&M.idx>ACT_BREAK3?4:M.idx>ACT_BREAK2?3:M.idx>ACT_BREAK?2:1;")
+rep("if(M.idx>=MIS.length){startEnding();return}", "if(M.idx>=MIS.length||M.idx===ACT_BREAK||M.idx===ACT_BREAK2||(typeof ACT_BREAK3!=='undefined'&&M.idx===ACT_BREAK3)||(typeof ACT_BREAK4!=='undefined'&&M.idx===ACT_BREAK4)){startEnding();return}")
+rep("function startEnding(){state='ending';", "function startEnding(){state='ending';END.act=typeof ACT_BREAK4!=='undefined'&&M.idx>ACT_BREAK4?5:typeof ACT_BREAK3!=='undefined'&&M.idx>ACT_BREAK3?4:M.idx>ACT_BREAK2?3:M.idx>ACT_BREAK?2:1;")
 rep("otext('SILVER ROAD',", "otext(ENDTX().place,")
 rep("otext('Kingsmere · leaving Port Solano',", "otext(ENDTX().sub,")
 resub(r"const L=\[\[1\.2,6\.2,'Port Solano shrank.*?\]\];", "const L=ENDTX().L;")
@@ -299,7 +301,7 @@ rep("if(state==='play'&&!TALK.on&&!CUT.on&&!P.room){drawRouteWorld(GPS.way);", "
 rep("\n else{\n ctx.save();rrect(ctx,mxp,myp,S,S,14);ctx.fillStyle='#0b3a55';ctx.fill();ctx.clip();\n miniBlit(cx,cy,span,mxp,myp,S);",
     "\n else if(M.noMap){ctx.save();rrect(ctx,mxp,myp,S,S,14);ctx.fillStyle='#7a5432';ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.stroke();ctx.restore();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='14px Anton, sans-serif';otext('DUST STORM',mxp+S/2,myp+S*.44,'#ffd8a0',4);ctx.font='600 12px Barlow, sans-serif';otext('No map. Follow the road',mxp+S/2,myp+S*.6,'#fff',3)}\n else{\n ctx.save();rrect(ctx,mxp,myp,S,S,14);ctx.fillStyle='#0b3a55';ctx.fill();ctx.clip();\n miniBlit(cx,cy,span,mxp,myp,S);")
 rep("function toggleMap(){if(state!=='play'||(menu&&menu!=='map'))return;", "function toggleMap(){if(state!=='play'||(menu&&menu!=='map'))return;if(!mapOpen&&M.noMap){toast('The dust is too thick to read a map. Follow the road','#d9a066');return}")
-rep("<span>v0.2 · Act 1</span>", "<span>v0.5 · Act 4</span>")
+rep("<span>v0.2 · Act 1</span>", "<span>v0.6 · Act 5</span>")
 # ---- map fixes: old saves' fog no longer smears into stripes, unexplored land is dimmed not flat grey, city names don't overlap ----
 rep("fog:fogStr(),", "fog:FGX+':'+fogStr(),")
 rep("function fogLoad(str){FOG.fill(0);if(str)for(", "function fogLoad(str){FOG.fill(0);const fm=str&&/^(\\d+):/.exec(str);if(str&&!(fm&&+fm[1]===FGX)){for(const C of CITIES)if(P.found&&P.found[C.n])fogReveal(C.cx,C.cy,Math.max(C.w,C.h)/2+1500);str=''}else if(fm)str=str.slice(fm[0].length);if(str)for(")
@@ -498,8 +500,11 @@ if act2:
     rep("</body>", "<script>\n" + act2 + "\n</script>\n</body>")
 if os.path.exists('/home/user/eng/act3.js'):
     rep("</body>", "<script>\n" + open('/home/user/eng/act3.js', encoding='utf-8').read() + "\n</script>\n</body>")
+rep("otext('GANGHEAT: SOUTHERN LEGACY',W/2,H*.4-", "otext('GANGHEAT: ASHLANDS',W/2,H*.4-")
 if os.path.exists('/home/user/eng/act4.js'):
     rep("</body>", "<script>\n" + open('/home/user/eng/act4.js', encoding='utf-8').read() + "\n</script>\n</body>")
+if os.path.exists('/home/user/eng/act5.js'):
+    rep("</body>", "<script>\n" + open('/home/user/eng/act5.js', encoding='utf-8').read() + "\n</script>\n</body>")
 rep(" const s=M.steps[M.si];if(!s)return;if(s.tick)s.tick(s,dt);", " const s=M.steps[M.si];if(!s)return;if(s.tick){s.tick(s,dt);if(!M.act||M.steps[M.si]!==s)return}")
 rep("cold=(h>.18||!!(tAt(cam.x,cam.y)&512))&&!inVolc(cam.x,cam.y);", "cold=((h>.18||!!(tAt(cam.x,cam.y)&512))&&!inVolc(cam.x,cam.y))||!!M.a4snow;")
 if os.path.exists('/home/user/eng/etex.js') and os.path.exists('/home/user/eng/etex_data.js'):
