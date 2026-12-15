@@ -197,7 +197,52 @@ const STRAT={
  'Turn Back'(s,I){if(s.k==='go'){I.veh='ref';I.fight='none'}if(s.k==='fn'&&s.f){I.veh='foot';I.fight='none';I.to=s.f;I.r=10;I.stop=true;I.still=true}},
  'Hold the Light'(s,I){if(s.k!=='fn'||!s.lamp)return;I.veh='foot';const L=s.lamp;const near=(s.list||[]).filter(alive).filter(p=>hyp(p.x-L.x,p.y-L.y)<520);
   I.foes=near;I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,L);const low=!(P.ammo[1]>6||P.ammo[2]>10);
-  if(low&&(M.a5ct||0)<=0){I.foes=[];I.to=s.crate;I.r=10;I.stop=false}else if(!near.length){I.to={x:L.x,y:L.y+50};I.r=30}}};
+  if(low&&(M.a5ct||0)<=0){I.foes=[];I.to=s.crate;I.r=10;I.stop=false}else if(!near.length){I.to={x:L.x,y:L.y+50};I.r=30}},
+ 'Buried Reports'(s,I){if(s.k==='fn'&&s.L){I.veh='ref';I.fight='none';I.stop=false;I.r=60}
+  if(s.k==='fn'&&s.vale){I.veh='foot';const F=s.F;I.foes=(s.list||[]).filter(alive).filter(p=>hyp(p.x-F.x,p.y-F.y)<560);I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,s.vale);if(!I.foes.length){I.to={x:F.x,y:F.y+40};I.r=30}}},
+ 'The Books'(s,I){if(s.k==='fn'&&s.cps){I.veh='car';I.fight='none';I.stop=false;I.r=60;if((s.i||0)>=5){I.r=40;I.stop=true}else if(P.car&&stars()===0)I.custom=booksBot}},
+ 'Iron Crown'(s,I){if(s.k==='fn'&&s.safe){I.veh='foot';I.fight='none';I.custom=safeBot}
+  if(s.k==='fn'&&s.list){I.veh='any';I.r=60;I.stop=false;I.engage=160}},
+ 'Ore Train'(s,I){if(s.k==='fn'&&s.T&&!s.list){I.veh='foot';I.fight='none';I.custom=boardBot}if(s.k==='fn'&&s.list){I.veh='foot';I.custom=rideBot}},
+ 'The Pit'(s,I){if(s.k==='fn'&&s.segs){I.veh='ref';I.custom=pitBot}},
+ 'Croc Country'(s,I){if(s.k==='fn'&&s.L){I.veh='ref';I.fight='none';I.custom=raceBot}},
+ 'Monsoon'(s,I){if(s.k==='fn'&&s.fred){I.veh='foot';const f=s.fred;I.foes=(s.list||[]).filter(alive).filter(p=>D(p,f)<460||D(p,P)<300);I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,f);if(!I.foes.length){I.to=s.pl;I.r=20;I.stop=true}}
+  if(s.k==='fn'&&s.foes){I.custom=planeBot}},
+ 'Show the Books'(s,I){if(s.k==='fn'&&s.crew){I.veh='foot';I.custom=tableBot}}};
+/* the Iron Crown safe: reach it out of the torches, then stop the needle in the green */
+function safeBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40),t=s.safe,d=D(t,P);
+ if(d>18){if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,6,{watch,walk:d<40});return}
+ if(!M.a6dial)return;const w=.32-s.dial*.05,sp=(1.4+s.dial*.55)*(DIFF.eAcc||1),lead=s.ndl+s.dir*sp*.05;if(Math.abs(ad(lead,s.win))<w*.55&&GT>(PB.A.dialT||0)){keys.Space=true;PB.A.dialT=GT+.4}}
+/* the ore train: wait on the gantry for the back wagons */
+function boardBot(s,I){const g=gantryPt();if(D(g,P)>6)navFoot(g,3,{sprint:D(g,P)>60})}
+/* on the train: shoot whoever is in reach, keep walking to the engine */
+function rideBot(s,I){const A=PB.A,T=s.T,goal=a6trainPt(T.d+10,0);const foes=(s.list||[]).filter(alive).filter(p=>D(p,P)<320&&los(P.x,P.y,p.x,p.y));const f=nearest(foes);
+ P.w=bestGun();if(f&&P.w){if(A.foe!==f){A.foe=f;A.react=PB.S.react}aimAt(f);if(A.react<=0)mDown=true;if(D(f,P)<200)return}
+ stick(goal.x-P.x,goal.y-P.y,1);keys.ShiftLeft=true}
+/* the pit: ram Kessler from the outside of the rim, never across the cracks */
+function pitBot(s,I){const C=s.C,k=s.kc,c=P.car;if(!c||c!==M.ref){getIn(M.ref);return}
+ const pk=(x,y,r)=>{const a=Math.atan2(y-C.y,x-C.x),rr=Math.max(r,hyp(x-C.x,y-C.y));return{x:C.x+Math.cos(a)*rr,y:C.y+Math.sin(a)*rr}};
+ if(k.stopped){navCar({x:k.x,y:k.y},180,{stop:true});return}
+ const t=pk(k.x+(k.vx||0)*.35,k.y+(k.vy||0)*.35,C.rr+20),here=hyp(c.x-C.x,c.y-C.y);let to=t;
+ const a=Math.atan2(c.y-C.y,c.x-C.x);for(const g of s.segs){if(!g.st)continue;const da=Math.abs(ad(a+.35,g.a0+TAU/24));if(da<TAU/18){to=pk(t.x,t.y,C.rr+90);break}}
+ if(here<C.rr-10)to=pk(c.x,c.y,C.rr+80);steerCar(c,to,{},1e9,0)}
+/* the airboat race: full throttle buoy to buoy, cut the corner, swerve round crocs */
+function raceBot(s,I){const c=P.car;if(!c||c!==M.ref){getIn(M.ref);return}
+ const b=s.L[Math.min(s.bi,s.L.length-1)],b2=s.L[Math.min(s.bi+1,s.L.length-1)],near=D(b,c)<170&&b2!==b;let to=near?{x:b.x*.4+b2.x*.6,y:b.y*.4+b2.y*.6}:{x:b.x,y:b.y};
+ const a=Math.atan2(to.y-c.y,to.x-c.x),fx=Math.cos(a),fy=Math.sin(a);for(const k of s.crocs||[]){if(k.hit)continue;const dx=k.x-c.x,dy=k.y-c.y,ah=dx*fx+dy*fy,sd=-dx*fy+dy*fx;if(ah>0&&ah<240&&Math.abs(sd)<55){const g=sd>0?-1:1;to={x:c.x+fx*ah-fy*g*80,y:c.y+fy*ah+fx*g*80};break}}
+ steerCar(c,to,{},1e9,0)}
+/* the checkpoints: road to the start of the dirt track, then straight round it */
+function booksBot(s,I){const c=P.car,cp=s.cps[s.i];if(!cp)return;const b0=cp.by[0];
+ if(s.bi===0&&D(b0,c)>260){navCar(b0,120,{});return}
+ const b=cp.by[Math.min(s.bi,cp.by.length-1)];steerCar(c,b,{careful:true},D(b,c)+300,0)}
+/* the seaplane door: pick the nearest of Silas's planes and keep firing */
+function planeBot(s,I){const A=PB.A,f=nearest((s.foes||[]).filter(q=>!q.dead));if(!f)return;if(A.foe!==f){A.foe=f;A.react=PB.S.react}P.w=bestGun()||2;aimAt(f);if(A.react<=0&&D(f,P)<520)mDown=true}
+/* the bosses' table: watch who keeps looking at the table, check them, deal with any of Silas's men */
+function tableBot(s,I){const A=PB.A;if(A.tbS!==s){A.tbS=s;A.stare=new Map();A.tbT=0}A.tbT+=A.dt;
+ const out=s.moles.filter(m=>m.out&&alive(m));if(out.length){fight(nearest(out),{...I,fight:'guns',strafe:false});return}
+ const live=s.crew.filter(p=>!p.checked&&alive(p));for(const p of live){const ang=Math.abs(ad(p.a,Math.atan2(s.tb.y-p.y,s.tb.x-p.x)));if(ang<.45)A.stare.set(p,(A.stare.get(p)||0)+A.dt)}
+ if(A.tbT<6&&!live.some(p=>(A.stare.get(p)||0)>2.5)){if(D(s.tb,P)>200)navFoot({x:s.tb.x,y:s.tb.y+120},20,{});return}
+ let b=null,bs=-1;for(const p of live){const v=(A.stare.get(p)||0)-D(p,P)/400;if(v>bs){bs=v;b=p}}if(!b)return;const d=D(b,P);if(d>18)navFoot({x:b.x+(b.vx||0)*.3,y:b.y+(b.vy||0)*.3},10,{sprint:d>80,walk:d<40})}
 /* the ferry deck: wait in a hiding spot, move on before they search it, never cross a torch */
 function ferryBot(s,I){const hands=(s.hands||[]).concat(s.search?[s.search.p]:[]).filter(g=>!g.rm);
  const watch=hands.map(g=>({x:g.x+(g.vx||0)*.5,y:g.y+(g.vy||0)*.5,a:g.a,r:110,half:.36,pad:34}));

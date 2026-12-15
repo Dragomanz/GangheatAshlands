@@ -114,7 +114,15 @@ Object.assign(SETS,{
   g.fillStyle=gfill(g,0,h*.58,0,h,[[0,'#3a4a66'],[1,'#0c1220']]);g.fillRect(0,h*.58,w,h*.42);g.strokeStyle='rgba(255,210,160,.25)';g.lineWidth=1.5;for(let k=0;k<30;k++){const y=h*(.6+h2(k,1,5)*.3),x=h2(k,2,5)*w,l=w*(.03+h2(k,3,5)*.06);g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y);g.stroke()}
   g.fillStyle='#141a14';g.beginPath();g.moveTo(0,h*.62);g.lineTo(w*.3,h*.56);g.lineTo(w*.42,h*.64);g.lineTo(w*.42,h);g.lineTo(0,h);g.fill();
   const tx=w*.2,tw=w*.05;g.fillStyle='#e8e2d6';g.beginPath();g.moveTo(tx-tw*.6,h*.58);g.lineTo(tx-tw*.4,h*.2);g.lineTo(tx+tw*.4,h*.2);g.lineTo(tx+tw*.6,h*.58);g.fill();g.fillStyle='#b23a48';g.fillRect(tx-tw*.5,h*.34,tw,h*.04);g.fillRect(tx-tw*.55,h*.48,tw*1.1,h*.04);
-  g.fillStyle='#22262c';g.fillRect(tx-tw*.55,h*.14,tw*1.1,h*.06);rglow(g,tx,h*.17,w*.05,'rgba(255,245,200,1)',.8)}
+  g.fillStyle='#22262c';g.fillRect(tx-tw*.55,h*.14,tw*1.1,h*.06);rglow(g,tx,h*.17,w*.05,'rgba(255,245,200,1)',.8)},
+ /* the Caldor observatory at night: the mountain glowing behind the glass, the drums scratching */
+ observatory(g,w,h){g.fillStyle=gfill(g,0,0,0,h,[[0,'#120a10'],[.5,'#2a1416'],[1,'#0c0808']]);g.fillRect(0,0,w,h);stars(g,w,h,30,.25,41);
+  const mx=w*.68;g.fillStyle='#1a1010';g.beginPath();g.moveTo(w*.3,h*.62);g.lineTo(mx-w*.06,h*.26);g.lineTo(mx+w*.06,h*.26);g.lineTo(w*1.05,h*.62);g.fill();rglow(g,mx,h*.26,w*.12,'rgba(255,90,30,1)',.8);
+  g.strokeStyle='rgba(255,120,40,.7)';g.lineWidth=Math.max(2,w*.004);for(const dx of[-.03,.01,.04]){g.beginPath();g.moveTo(mx+w*dx,h*.27);g.quadraticCurveTo(mx+w*dx*2,h*.45,mx+w*dx*3.2,h*.6);g.stroke()}
+  g.fillStyle='rgba(40,30,30,.85)';g.fillRect(0,0,w*.06,h);g.fillRect(w*.94,0,w*.06,h);g.fillRect(0,0,w,h*.05);g.fillRect(w*.47,0,w*.02,h*.62);
+  g.fillStyle='#1c1a1c';g.fillRect(0,h*.62,w,h*.38);g.fillStyle='#2a2628';g.fillRect(w*.08,h*.66,w*.84,h*.08);
+  for(let k=0;k<4;k++){const x=w*(.12+k*.2),y=h*.67;g.fillStyle='#d8d4cc';g.fillRect(x,y,w*.14,h*.05);g.strokeStyle='#c4381c';g.lineWidth=Math.max(1.5,w*.002);g.beginPath();for(let i=0;i<=40;i++){const xx=x+i/40*w*.14,yy=y+h*.025+Math.sin(i*.9+k)*h*.02*(i/40)*(1+k*.4);i?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke()}
+  rglow(g,w*.5,h*.7,w*.3,'rgba(255,80,30,1)',.18);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,h*.86,w,h*.14)}
 });
 Object.assign(SCENES,{
  tonycall:{set:'penthouse',cast:['Tony'],key:1,rim:'#b46cff',tint:'rgba(60,10,90,.2)',seat:'Tony',keyc:'#d9b3ff',title:['VIPER TOWER','Tony on the phone · the night Silas called'],bokeh:['#c77dff','#ffd27a']},
@@ -128,6 +136,8 @@ Object.assign(SCENES,{
  hollis:{set:'opal',cast:['Hollis','Dez'],key:-1,rim:'#ffb35c',tint:'rgba(40,15,5,.18)',keyc:'#ffc27a',title:['OPAL HOLLOW',"Hollis's dugout · forty metres down"],bokeh:['#5ad1ff','#ff7ad9','#7dffb0','#ffd166']},
  monty:{set:'cellblock',cast:['Monty','Dez','Rusty'],key:1,rim:'#ff5a5a',tint:'rgba(60,5,10,.18)',keyc:'#ffd0c0',title:['BLACKWATER PRISON','Cell nine · the lights come back'],bokeh:['#ff3b3b','#ffd27a']},
  lightdawn:{set:'capewren',cast:['Mack','Monty','Dez','Rusty'],key:1,rim:'#ffc27a',tint:'rgba(255,160,90,.08)',keyc:'#fff0d6',title:['THE CAPE WREN LIGHT','Wrenhold · dawn'],bokeh:['#ffd27a','#ffb36b']},
+ vale:{set:'observatory',cast:['Vale','Dez'],key:1,rim:'#ff7a3c',tint:'rgba(80,20,10,.18)',keyc:'#ffd0b0',title:['CALDOR SPRINGS','The foot of Mount Caldor · ash on the wind'],bokeh:['#ff7a3c','#ffd27a']},
+ seismo:{set:'observatory',cast:['Vale'],key:-1,rim:'#ff5a36',tint:'rgba(120,20,10,.22)',keyc:'#ffc0a0',title:['CALDOR OBSERVATORY','Every needle off the scale'],bokeh:['#ff5a36','#ffae5c']},
  blackwater:{set:'railyard',cast:['Fred','Jarrah','Dez'],key:1,rim:'#ffae5c',tint:'rgba(30,15,40,.18)',dust:1,keyc:'#ffd0a0',title:['REDWELL RAIL YARDS','The black truck · midnight'],bokeh:['#ffae5c','#fff2c8']}
 });
 /* which talks play as cutscenes: mission, the start of its first line, scene */
@@ -135,7 +145,8 @@ const CINES=[['Beers Tomorrow',"Monty's phone. Half buried",'wharf'],['Back Door
  ['Get Out of Town','Every copper in Port Solano','wanted'],['Get Out of Town',"We're out!",'out'],
  ['Road Train',"Tank's dry.",'jarrah1'],['Down the Hole',"Mine's mine again.",'hollis'],["Riders' Reckoning",'Touchdown!','blackwater'],
  ['Family Business','Dez. Silas called','tonycall'],['Cash Cage','(on the radio) I see you','ledger'],['Club Night','Sit down, Dez.','rook1'],
- ['Blackwater','Took your time','monty'],['Hold the Light',"Dawn. We're still here",'lightdawn']];
+ ['Blackwater','Took your time','monty'],['Hold the Light',"Dawn. We're still here",'lightdawn'],
+ ['Buried Reports',"You're Dez? Tilly said",'vale'],['Show the Books',"(on the phone) Dez, it's Vale",'seismo']];
 const miss=[];
 for(const[mn,start,key]of CINES){const m=MIS.find(q=>q.n===mn);if(!m||typeof m.steps!=='function'){miss.push(mn);continue}const f=m.steps;
  m.steps=function(){const arr=f.apply(this,arguments);if(Array.isArray(arr))for(const s of arr)if(s&&s.k==='talk'&&s.lines&&s.lines[0]&&String(s.lines[0][1]).startsWith(start)){s.cine=key;break}return arr}}

@@ -60,8 +60,8 @@ function a5ferryTick(dt){if(M.act||M.idx<31||CUT.on||!P.alive||P.room){M.a5fT=0;
  if(M.a5fT>1.5){M.a5fT=0;const from=at?b:a,to=at?a:b,dest=at?nearestLand(a.x,a.y-40,200):harbourPt();if(P.car){P.car.driver=null;P.car=null}
   startCut({kind:'ferry',dur:6,from:nearestWater(from.x,from.y+80,900),to:nearestWater(to.x,to.y+80,900),dest,title:at?'YARROWGATE':'WRENHOLD',sub:at?'The ferry back to the mainland':'The Wrenhold ferry'})}}
 /* off the island with an island job next: point at the ferry */
-{const _t=objText;objText=function(){if(!M.act&&!JOB&&M.idx>31&&M.idx<MIS.length&&!onWren(P.x,P.y))return'Take the Wrenhold ferry from the Yarrowgate docks (stand on the marker)';if(!M.act&&!JOB&&M.idx>=31&&M.idx<MIS.length&&M.a5fT>0)return'Boarding the ferry...';return _t()}}
-{const _g=objTarget;objTarget=function(){if(!M.act&&!JOB&&M.idx>31&&M.idx<MIS.length&&!onWren(P.x,P.y)){const a=ygDockPt();return{x:a.x,y:a.y,giver:1}}return _g()}}
+{const _t=objText;objText=function(){if(!M.act&&!JOB&&M.idx>31&&M.idx<36&&!onWren(P.x,P.y))return'Take the Wrenhold ferry from the Yarrowgate docks (stand on the marker)';if(!M.act&&!JOB&&M.idx>=31&&M.idx<MIS.length&&M.a5fT>0)return'Boarding the ferry...';if(!M.act&&!JOB&&M.idx>=36&&M.idx<MIS.length&&onWren(P.x,P.y))return'Take the ferry back to the mainland (stand on the marker at Wrenport)';return _t()}}
+{const _g=objTarget;objTarget=function(){if(!M.act&&!JOB&&M.idx>31&&M.idx<36&&!onWren(P.x,P.y)){const a=ygDockPt();return{x:a.x,y:a.y,giver:1}}if(!M.act&&!JOB&&M.idx>=36&&M.idx<MIS.length&&onWren(P.x,P.y)){const b=flarePt();return{x:b.x,y:b.y,giver:1}}return _g()}}
 
 /* ---------- drawn on the ground ---------- */
 function a5drawFloor(F){const x0=F.x-F.w/2,y0=F.y-F.h/2;

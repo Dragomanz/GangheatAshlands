@@ -237,7 +237,7 @@ kbd{background:#3a302a;border-radius:3px}
       <button id="bOpts"><b>Settings</b><small>Sound, graphics, credits</small></button>
     </nav>
   </div>
-  <div class="foot"><span>v0.6 · Act 5</span><span class="desk"><kbd>↑</kbd> <kbd>↓</kbd> choose &nbsp; <kbd>Enter</kbd> select</span><span class="loc" id="tLoc">Port Solano</span></div>
+  <div class="foot"><span>v0.7 · Act 6</span><span class="desk"><kbd>↑</kbd> <kbd>↓</kbd> choose &nbsp; <kbd>Enter</kbd> select</span><span class="loc" id="tLoc">Port Solano</span></div>
   <aside class="drawer" id="keysPanel" hidden>
     <button class="x" data-close>Close</button>
     <h3>Controls</h3>
@@ -1756,8 +1756,8 @@ function trainUpd(dt){for(const T of TRAINS){if(T.wait>0){T.wait-=dt;continue}co
   const head=railAt(T.R,T.d);if(hyp(head.x-cam.x,head.y-cam.y)>2600+T.n*90)continue;
   for(const w of trainCars(T)){if(!w)continue;const ca=Math.cos(w.a),sa=Math.sin(w.a);
    for(const c of cars){if(c.alt>.2||TY[c.t].boat||Math.abs(c.x-w.x)>70||Math.abs(c.y-w.y)>70)continue;const dx=c.x-w.x,dy=c.y-w.y,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;if(Math.abs(lx)<44&&Math.abs(ly)<15+c.w/2){const s2=Math.sign(ly)||1;c.x+=-sa*s2*8;c.y+=ca*s2*8;c.vx=-sa*s2*240+ca*sp*T.dir*.5;c.vy=ca*s2*240+sa*sp*T.dir*.5;c.hp-=14;if(c===P.car){shake=10;sfx('crash')}if(c.hp<=0&&!c.dead)ignite(c)}}
-   for(const p of peds){if(p.st==='down'||p.npc||Math.abs(p.x-w.x)>50||Math.abs(p.y-w.y)>50)continue;const dx=p.x-w.x,dy=p.y-w.y;if(Math.abs(dx*ca+dy*sa)<44&&Math.abs(-dx*sa+dy*ca)<18)knock(p,-sa*200,ca*200,false)}
-   if(!P.car&&P.alive&&Math.abs(P.x-w.x)<50&&Math.abs(P.y-w.y)<50){const dx=P.x-w.x,dy=P.y-w.y,ly=-dx*sa+dy*ca;if(Math.abs(dx*ca+dy*sa)<44&&Math.abs(ly)<18){hurt(35,true);P.x+=-sa*(Math.sign(ly)||1)*30;P.y+=ca*(Math.sign(ly)||1)*30}}}}}
+   for(const p of peds){if(p.st==='down'||p.npc||p.train||Math.abs(p.x-w.x)>50||Math.abs(p.y-w.y)>50)continue;const dx=p.x-w.x,dy=p.y-w.y;if(Math.abs(dx*ca+dy*sa)<44&&Math.abs(-dx*sa+dy*ca)<18)knock(p,-sa*200,ca*200,false)}
+   if(!(T.ride&&M.a6ride)&&!P.car&&P.alive&&Math.abs(P.x-w.x)<50&&Math.abs(P.y-w.y)<50){const dx=P.x-w.x,dy=P.y-w.y,ly=-dx*sa+dy*ca;if(Math.abs(dx*ca+dy*sa)<44&&Math.abs(ly)<18){hurt(35,true);P.x+=-sa*(Math.sign(ly)||1)*30;P.y+=ca*(Math.sign(ly)||1)*30}}}}}
 
 /* ================= DIFFICULTY ================= */
 const DIFFS={easy:{n:'Easy',time:1.35,eN:.75,eHp:.8,eAcc:.75,crime:.6,lose:.7,cops:.7,dmg:.65,carHp:1.3,grip:1.05,traffic:.65,race:.9},
@@ -2733,7 +2733,7 @@ MIS.push(
   steps:()=>{const l=lightPt();return[
    {k:'talk',lines:[['Dez',"Fog like soup. The lighthouse is east, on the cape. Somewhere."],['Rusty',"Woof."]]},
    {k:'go',x:l.x,y:l.y,r:70,txt:'Find the Cape Wren Light in the fog',enter(){M.a5fog=1;M.noMap=1},done(){M.a5fog=0;M.noMap=0}},
-   a2talk(l,'Mack',[['Mack',"Stop there. That's far enough, son. Who sent you?",'angry'],['Dez',"Fred. Silas has my cousin in Blackwater."],
+   a2talk(l,'Mack',[['Mack',"Stop there. That's far enough, son. Who sent you?",'angry'],['Dez',"Fred. Silas has my best mate in Blackwater."],
     ['Mack',"Silas. Hah. Then we've got the same problem. I guarded that place for eleven years.",'smirk'],['Mack',"Hang on. Torches on the cliff path. That's a prison patrol, and they're looking for you.",'worried'],
     ['Mack',"Keep to the path. It's a long way down, and the rocks don't care whose side you're on.",'']]),
    {k:'fn',fight:1,enter(s){const L=keeperPath();s.L=L;M.a5path=L;const m=L[0];s.mack=xTrack(mkPed(m.x,m.y,{npc:true,keep:true,shopkeep:1,kname:'MACK',st:'idle',...LOOKS.Mack,armed:true,rng:260,xu:a5shooter}));s.mack.hp=100;M.a4inf=s.mack;
@@ -2871,6 +2871,345 @@ MIS.push(
     ['Tony',"(on the radio) Halloran. My boats are off the cape. Silas ran when he saw them.",''],['Tony',"(on the radio) You saved my life and my family's. Whatever you need, the Vipers are with you.",''],
     ['Dez',"What I need is Silas."],['Rusty',"Woof!"]]}]}}
 );
+/* ================= GANGHEAT: ASHLANDS · ACT 6 (Iron and Mangroves) =================
+   Prof. Vale and the buried reports, the ledgers through Pratt's checkpoints, the Iron Crown safe, the ore train, the Goldstone pit, Croc's airboats, the monsoon seaplane, and the bosses' table at Opal Hollow. */
+const ACT_BREAK5=36;
+const MRB=CBY.zqn,KSP=CBY.pic,KGM=CBY.nsn,OPH=CBY.ash,GDS=CBY.gor,RDW=CBY.gmn,SFS=CBY.ble;
+const A6={};
+function a6memo(k,f){return A6[k]||(A6[k]=f())}
+const a6node=(x,y,r)=>{const i=nearestNode(x,y,r||1500);return i>=0?{x:NODES[i].x,y:NODES[i].y}:nearestLand(x,y,600)};
+const cityMid=C=>({x:C.x0+C.w/2,y:C.y0+C.h/2});
+const a6floor=(key,at,w,h,kind)=>a5floor('a6'+key,at,w,h,kind);
+const IRON={shirt:'#4a3a2a',hair:'#111',band:'#f2c12e'};
+Object.assign(LOOKS,{
+ Vale:{name:'Vale',shirt:'#e8e2d6',hair:'#c9c9c9',skin:'#e8c0a0',hs:'bun'},
+ Kessler:{name:'Kessler',shirt:'#c46a1a',hair:'#5a4a3a',skin:'#d9a07a',hs:'buzz',hat:'#f2c12e'},
+ Croc:{name:'Croc',shirt:'#3a5a40',hair:'#1a1410',skin:'#b07a50',hs:'topknot'}});
+
+/* ---------- Mount Caldor: the town, the road up, the observatory ---------- */
+function caldorPt(){return a6memo('cald',()=>{a3ready({x:28615,y:22320},1200);return a6node(28615,22320,900)})}
+function obsF(){return a6memo('obsF',()=>{const V=VOLC,a=2.52,r=790;return a6floor('obs',{x:V.x+Math.cos(a)*r,y:V.y+Math.sin(a)*r},300,220,'obs')})}
+function obsDoor(){const F=obsF();return{x:F.x,y:F.y+F.h/2+46}}
+/* the volcano road: Caldor Springs up the old road, then switchbacks to the observatory door */
+function volcRoad(){return a6memo('vroad',()=>{const c=caldorPt(),V=VOLC,top=obsDoor();const ids=roadRoute([c,{x:29639,y:22065}]);const out=ids.map(i=>({x:NODES[i].x,y:NODES[i].y}));
+ const b=out[out.length-1],ab=Math.atan2(b.y-V.y,b.x-V.x),rb=hyp(b.x-V.x,b.y-V.y),at=Math.atan2(top.y-V.y,top.x-V.x),rt=hyp(top.x-V.x,top.y-V.y);
+ if(hyp(top.x-b.x,top.y-b.y)>700)for(let k=1;k<=4;k++){const f=k/5,r=lerp(rb,rt,f),a=lerp(ab,at,f)+(k%2?.16:-.16);let x=V.x+Math.cos(a)*r,y=V.y+Math.sin(a)*r;for(let t=0;t<8&&onLava(x,y);t++){x+=Math.cos(a)*30;y+=Math.sin(a)*30}out.push({x,y})}
+ out.push({x:top.x,y:top.y});return out})}
+function a6next(L,tp,r){let i=0,bd=1e9;for(let k=0;k<L.length;k++){const d=hyp(L[k].x-tp.x,L[k].y-tp.y);if(d<bd){bd=d;i=k}}if(bd<(r||140)&&i<L.length-1)i++;return L[i]}
+
+/* ---------- the ledgers: Kingsmere to Tony's hideout at Surfside ---------- */
+function kgmPt(){return a6memo('kgm',()=>{const m=cityMid(KGM);a3ready(m,1400);return a6node(m.x,m.y,900)})}
+function hidePt(){return a6memo('hide',()=>{const m=cityMid(SFS);a3ready(m,1400);return a6node(m.x,m.y,900)})}
+function bookRoute(){return a6memo('broute',()=>roadRoute([kgmPt(),hidePt()]))}
+function a6clear(L){let ok=0,n=0;for(let i=1;i<L.length;i++){const A=L[i-1],B=L[i],l=hyp(B.x-A.x,B.y-A.y);for(let t=0;t<l;t+=40){const x=lerp(A.x,B.x,t/l),y=lerp(A.y,B.y,t/l);n++;if(onGround(x,y)&&!inWaterAt(x,y)&&!hitWorld(x,y,22))ok++}}return n?ok/n:0}
+function checkPts(){return a6memo('cps',()=>{const path=bookRoute(),out=[];for(const f of[.17,.33,.5,.66,.82]){const i=Math.floor(path.length*f),N=NODES[path[i]],A=NODES[path[Math.max(0,i-2)]],B=NODES[path[Math.min(path.length-1,i+2)]];
+  const a=Math.atan2(B.y-A.y,B.x-A.x),dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;a3ready(N,900);
+  const ok=(x,y)=>onGround(x,y)&&!inWaterAt(x,y)&&!hitWorld(x,y,30),nudge=q=>{if(ok(q.x,q.y))return q;for(let r=30;r<=180;r+=30)for(let k=0;k<12;k++){const aa=k/12*TAU,x=q.x+Math.cos(aa)*r,y=q.y+Math.sin(aa)*r;if(ok(x,y)&&hyp(x-N.x,y-N.y)>230)return{x,y}}return q};
+  let best=null;for(const sd of[1,-1])for(const off of[280,340,400,470,540])for(const lo of[380,460]){const by=[{x:N.x-dx*lo,y:N.y-dy*lo},{x:N.x-dx*280+px*sd*off,y:N.y-dy*280+py*sd*off},{x:N.x+px*sd*(off+40),y:N.y+py*sd*(off+40)},{x:N.x+dx*280+px*sd*off,y:N.y+dy*280+py*sd*off},{x:N.x+dx*lo,y:N.y+dy*lo}].map(nudge);
+   const sc=a6clear(by)-off/6000;if(!best||sc>best.sc)best={sc,by}}
+  out.push({x:N.x,y:N.y,a,by:best.by})}return out})}
+
+/* ---------- Marrin Bay: Mining Row, the Iron Crown offices, the riverfront ---------- */
+function mrbPt(){return a6memo('mrb',()=>{const m={x:MRB.x0+1500,y:MRB.y0+900};a3ready(m,1400);return a6node(m.x,m.y,900)})}
+function officeF(){return a6floor('office2',{x:MRB.x0+600,y:MRB.y0+650},460,320,'office')}
+function officeDoor(){const F=officeF();return{x:F.x,y:F.y+F.h/2+34}}
+function riverPt(){return a6memo('river',()=>{a3ready({x:5200,y:30560},900);return nearestLand(5200,30560,400)})}
+/* a spot of dry land right at the water's edge */
+function a6shore(x,y,R){a3ready({x,y},R+300);const dry=(px,py)=>onGround(px,py)&&!inWaterAt(px,py)&&boatBlocked(px,py)&&!hitWorld(px,py,10);
+ for(let r=0;r<R;r+=20)for(let k=0;k<Math.max(1,Math.round(r/10));k++){const a=k/Math.max(1,Math.round(r/10))*TAU,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(!dry(px,py))continue;for(let b=0;b<TAU;b+=.4)if(!boatBlocked(px+Math.cos(b)*70,py+Math.sin(b)*70))return{x:px,y:py}}return nearestLand(x,y,R)}
+
+/* ---------- the Westlander and the ore train ---------- */
+function westR(){return RAILS.find(r=>r.n==='Westlander')}
+function goldD(){return a6memo('goldD',()=>railNear(westR(),GDS.x0+400,GDS.y0+400))}
+const GANTRY_D=14600;
+function gantryPt(){return a6memo('gantry',()=>{const W=westR(),p=railAt(W,GANTRY_D),px=-Math.sin(p.a),py=Math.cos(p.a);a3ready(p,900);
+ for(const s of[1,-1]){const q={x:p.x+px*s*52,y:p.y+py*s*52};if(onGround(q.x,q.y)&&!inWaterAt(q.x,q.y)&&!hitWorld(q.x,q.y,10))return{x:q.x,y:q.y,s}}return{x:p.x+px*52,y:p.y+py*52,s:1}})}
+function jarrahPt(){const g=gantryPt(),W=westR(),p=railAt(W,GANTRY_D+260),px=-Math.sin(p.a),py=Math.cos(p.a);return nearestLand(p.x+px*g.s*110,p.y+py*g.s*110,200)}
+/* where something on the train is: rail distance d, sideways v */
+function a6trainPt(d,v){const p=railAt(westR(),d),px=-Math.sin(p.a),py=Math.cos(p.a);return{x:p.x+px*v,y:p.y+py*v,a:p.a,px,py}}
+
+/* ---------- Goldstone open pit ---------- */
+function pitC(){return a6memo('pit',()=>{const at={x:GDS.x0+400+300,y:GDS.y0-900};a3ready(at,2000);const f=clearPt(at.x,at.y,560,560);return{x:f.x,y:f.y,r:330,rr:500,ro:620}})}
+function pitLoop(){const C=pitC(),out=[];for(let k=0;k<16;k++){const a=-k/16*TAU;out.push({x:C.x+Math.cos(a)*C.rr,y:C.y+Math.sin(a)*C.rr})}return out}
+
+/* ---------- Kestrel Point: the Mangrove Docks, the course, the old airfield ---------- */
+function docksPt(){return a6memo('docks',()=>a6shore(20900,5450,900))}
+function crocCourse(){return a6memo('course',()=>{const raw=[[20200,4700],[21300,4560],[22600,4320],[23900,4130],[25200,4060],[26500,3980],[27500,4080],[28300,4300],[27400,3700],[26000,3640],[24600,3700],[23200,3820],[21900,4080],[20700,4380],[20100,4620]];
+ return raw.map(([x,y])=>{a3ready({x,y},400);const q=nearestWater(x,y,600);return{x:q.x,y:q.y}})})}
+function airF(){return a6floor('air',{x:24300,y:5900},620,240,'air')}
+function airGate(){const F=airF();return{x:F.x-F.w/2-50,y:F.y+40}}
+function planePt(){const F=airF();return{x:F.x+F.w/2-70,y:F.y}}
+
+/* ---------- Opal Hollow: the bosses' room down the old shaft ---------- */
+function ophPt(){return a6memo('oph',()=>{const m=cityMid(OPH);a3ready(m,1200);return a6node(m.x,m.y,900)})}
+function vaultF(){return a6floor('vault',{x:OPH.x0+400,y:OPH.y0+1150},560,400,'vault')}
+function vaultDoor(){const F=vaultF();return{x:F.x,y:F.y+F.h/2+34}}
+
+/* ---------- playing as Monty ---------- */
+const A6ME={on:0};
+function a6asMonty(){if(A6ME.on||typeof MONTY==='undefined'||!MONTY||MONTY.rm)return;if(A5ME.n==='Monty'){A6ME.on=2;return}
+ for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Monty';MONTY.kname='DEZ';A6ME.on=1;toast('You are Monty for this one','#ffc93c')}
+function a6asDez(){if(A6ME.on===1&&typeof MONTY!=='undefined'&&MONTY&&!MONTY.rm&&A5ME.n==='Monty'){for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Dez';MONTY.kname='MONTY'}A6ME.on=0}
+
+/* a friend who keeps up with you on foot */
+function a6follow(p,dt){if(p.st==='down')return;const d=hyp(P.x-p.x,P.y-p.y);if(d>30){a3walk(p,P,d>140?180:d>70?140:90,dt,26)}else{p.vx=p.vy=0}}
+/* a body stuck to the train */
+function a6carry(p){const q=a6trainPt(p.rd,p.rv);p.x=q.x;p.y=q.y}
+/* sum of the player's bullets, to notice shots fired */
+const a6ammo=()=>(P.ammo[1]||0)+(P.ammo[2]||0)+(P.ammo[3]||0);
+
+MIS.push(
+ /* ---------------- 37 · VALE ---------------- */
+ {n:'Buried Reports',who:'Vale',C:RDW,pay:5000,g:caldorPt,gn:'Caldor Springs',outro:"Vale's road up Mount Caldor stays open",
+  brief:"Prof. Ines Vale says Mount Caldor is waking up, and somebody buried her report. Drive her up the volcano road to the observatory through falling ash and rocks, then hold the lab against the Iron Crown's men for three minutes while she saves her data. Keep Vale and the data safe.",
+  start(){WX.state='clear'},
+  steps:()=>{const c=caldorPt();return[
+   a2talk(c,'Vale',[['Vale',"You're Dez? Tilly said you don't scare easily. Good, because I do.",'worried'],['Vale',"Eleven months ago my seismographs started climbing. I sent a report to the government. It vanished.",''],
+    ['Dez',"Vanished how?"],['Vale',"The Iron Crown runs the ore trains across the desert. An eruption shuts the line. Somebody didn't want the line shut.",'angry'],
+    ['Vale',"All my readings are on the observatory drives. If they wipe them, there's no proof at all. Drive. I'll watch the sky.",'worried']]),
+   {k:'car',ref:1,txt:"Get in Vale's ute",enter(){const q=nearestLand(c.x+50,c.y+60,220);M.ref=spawnCarRef('ute',q,0,'#e9c46a');M.ref.hp=M.ref.max=200;M.act.refName="Vale's ute"}},
+   {k:'fn',ref:1,time:150,timeFail:'The ash closed the road',enter(s){s.L=volcRoad();M.a6road=s.L;s.rocks=[];s.sp=1.5;M.a6rocks=s.rocks;M.a6ash=1;bigMsg('THE VOLCANO ROAD','Watch for falling rocks','#ff8a5a',2.4)},
+    tgt(){if(P.car!==M.ref&&M.ref)return{x:M.ref.x,y:M.ref.y,car:1};return a6next(this.L,P.car||P,150)},
+    upd(s,dt){const c2=M.ref;if(c2&&c2.hp<c2.max*.22&&!c2.dead)return'Prof. Vale was hurt';const tp=P.car||P;
+     s.sp-=dt;if(s.sp<=0&&hyp(tp.x-VOLC.x,tp.y-VOLC.y)<2100){s.sp=R(1.2,1.9)/Math.max(.7,DIFF.eN);const vx=P.car?P.car.vx:P.vx||0,vy=P.car?P.car.vy:P.vy||0,aim=Math.random()<.4,lead=aim?1.25:R(.4,1.6);
+      s.rocks.push({x:tp.x+vx*lead+R(-80,80),y:tp.y+vy*lead+R(-80,80),t:1.3,T:1.3,r:36})}
+     for(const r of s.rocks){r.t-=dt;if(r.t<=0&&!r.hit){r.hit=1;boom(r.x,r.y);shake=Math.max(shake,8);sfx('crash',vol(r.x,r.y));
+       for(const q of cars){if(q.dead||hyp(q.x-r.x,q.y-r.y)>r.r+q.l*.35)continue;q.hp-=q===M.ref?14*DIFF.dmg:40;if(q.hp<=0&&!q.dead)ignite(q)}
+       if(!P.car&&hyp(P.x-r.x,P.y-r.y)<r.r)hurt(25,true)}}
+     for(let i=s.rocks.length-1;i>=0;i--)if(s.rocks[i].t<-1.2)s.rocks.splice(i,1);
+     if(Math.random()<.5)part(cam.x+R(-500,500),cam.y+R(-400,400),R(-20,20),R(30,60),R(1.5,2.5),R(2,4),'#8a8580','dust');
+     const d=obsDoor();return P.car===M.ref&&hyp(tp.x-d.x,tp.y-d.y)<90},
+    txtf(){return(P.car!==M.ref?"Get back in Vale's ute":'Drive Vale up to the observatory')+' · ute '+Math.max(0,Math.round(M.ref?M.ref.hp/M.ref.max*100:0))+'% · dodge the falling rocks'},
+    done(){M.a6rocks=null;M.a6ash=0}},
+   {k:'talk',lines:[['Vale',"Inside. The drives are in the back room. Copying takes about three minutes.",''],['Dez',"Headlights on the road below. Lots of them."],
+    ['Vale',"Iron Crown trucks. They know I'm here.",'worried'],['Dez',"Then copy fast. Nobody gets past me."]]},
+   {k:'fn',fight:1,hold:1,time:180,enter(s){const F=obsF();M.a6F=F;s.F=F;const t={x:F.x+60,y:F.y-30};s.term={x:t.x,y:t.y,hp:160,max:160,flash:0};M.a6term=s.term;
+     if(M.ref){M.ref.keep=false;M.ref=null}
+     s.vale=xTrack(mkPed(t.x-26,t.y+6,{npc:true,keep:true,shopkeep:1,kname:'VALE',st:'idle',...LOOKS.Vale,a:0}));s.vale.hp=100;M.a4inf=s.vale;
+     s.list=[];s.sp=4;bigMsg('HOLD THE LAB','Three minutes. Keep Vale and the drives safe','#ffc93c',2.6)},
+    tgt(){let b=null,bd=1e9;for(const p of this.list||[]){if(p.st==='down'||p.rm)continue;const d=hyp(p.x-this.F.x,p.y-this.F.y);if(d<bd){bd=d;b={x:p.x,y:p.y}}}return b||{x:this.F.x,y:this.F.y+60}},
+    upd(s,dt){a3calm(900);if(heat>.9)heat=.9;M.timer-=dt;const T=s.term;if(T.flash>0)T.flash-=dt;
+     if(s.vale.hp<=0){s.vale.st='down';return'Prof. Vale was hurt'}if(T.hp<=0)return'The data was lost';
+     const live=s.list.filter(p=>p.st!=='down'&&!p.rm);s.sp-=dt;
+     if(M.timer>0&&s.sp<=0&&live.length<Math.round(3*DIFF.eN)){s.sp=R(3.5,5.5);const F=s.F,a=R(-.6,.6)+Math.atan2(F.y-VOLC.y,F.x-VOLC.x),q=nearestLand(F.x+Math.cos(a)*420,F.y+Math.sin(a)*420,200);
+      const tg=Math.random()<.5?s.vale:T;s.list.push(xTrack(mkPed(q.x,q.y,{gang:true,st:'idle',keep:true,mis:true,hp:26*DIFF.eHp,...IRON,tg,stand:R(120,170),v:R(56,70),xu:a4gunman})))}
+     if(M.timer<=0){M.timer=0;if(!live.some(p=>hyp(p.x-s.F.x,p.y-s.F.y)<500))return true}return false},
+    txtf(){const full=180*DIFF.time*TIMER_K,f=clamp(1-(M.timer||0)/full,0,1),n=(this.list||[]).filter(p=>p.st!=='down'&&!p.rm).length;
+     return(M.timer>0?'Hold the lab · data '+Math.round(f*100)+'%':'Data saved! Clear the last of them')+' · Vale '+Math.max(0,Math.round(this.vale?this.vale.hp:0))+'% · drives '+Math.max(0,Math.round(this.term?this.term.hp/this.term.max*100:0))+'%'+(n?' · '+n+' Iron Crown men':'')},
+    done(){if(this.vale)this.vale.rm=true;M.a4inf=null;M.a6term=null;M.a6F=null}},
+   {k:'talk',lines:[['Vale',"It's all here. Eleven months of readings. Weeks, Dez. Not years. Weeks.",'worried'],['Vale',"The Iron Crown buried it so the ore trains keep running. Whatever they carry for Silas matters more to them than a town.",'angry'],
+    ['Dez',"I've got something too. The Halden ledgers. Every boss Silas has been robbing, in his own handwriting."],['Vale',"Then show them. All of them. Before the mountain does it for you.",'']]}]}},
+
+ /* ---------------- 38 · TONY ---------------- */
+ {n:'The Books',who:'Tony',C:KGM,pay:4000,g:kgmPt,gn:'Kingsmere',outro:"Tony has the ledgers. Kessler in Marrin Bay is first",
+  brief:"Silas has taken Viper Tower and Tony is hiding out at Surfside. Pratt has five checkpoints on the road, and every one of them searches cars. Get the Halden ledgers to Tony without going through a checkpoint, and don't lead the cops to his door.",
+  steps:()=>{const k=kgmPt();return[
+   {k:'talk',lines:[['Tony',"(on the phone) Halloran. Silas walked into Viper Tower with forty men. I walked out the back with six.",'angry'],['Tony',"(on the phone) I'm at Surfside. Bring me the ledgers and nobody else.",''],
+    ['Fred',"(on the radio) Pratt's put checkpoints on the whole coast road. Five of them. They're searching every boot.",'worried'],['Dez',"Then I don't go through them. I go round."]]},
+   {k:'car',txt:'Get a car'},
+   {k:'fn',enter(s){s.cps=checkPts();M.a6cps=s.cps;s.i=0;s.bi=0;s.seen=0;s.hide=hidePt();bigMsg('THE BOOKS','Go round every checkpoint','#ffc93c',2.4);
+     for(const cp of s.cps){cp.cars=[];const px=-Math.sin(cp.a),py=Math.cos(cp.a);for(const sd of[-1,1]){const c=mkCar('police',cp.x+px*sd*16,cp.y+py*sd*16,cp.a+PI/2,null);c.keep=true;c.mis=true;c.block=1;cp.cars.push(c)}
+      for(const sd of[-1,1]){const q=nearestLand(cp.x-Math.cos(cp.a)*50+px*sd*44,cp.y-Math.sin(cp.a)*50+py*sd*44,120);cp.cop=xTrack(mkPed(q.x,q.y,{npc:true,keep:true,st:'idle',cop:true,a:cp.a+PI}))}}},
+    tgt(){const tp=P.car||P;const cp=this.cps&&this.cps[this.i];if(!cp)return this.hide;if(hyp(tp.x-cp.x,tp.y-cp.y)>1100&&this.bi===0)return cp.by[0];return cp.by[Math.min(this.bi,cp.by.length-1)]},
+    upd(s,dt){const tp=P.car||P;for(const cp of s.cps){const d=hyp(tp.x-cp.x,tp.y-cp.y);if(d<85){const v=P.car?Math.abs(P.car.spd||0):0;if(v<70){cp.st=(cp.st||0)+dt;if(cp.st>1.4)return'Pratt\'s men searched the car and found the ledgers';if(!cp.warn){cp.warn=1;toast('Pratt\'s men are walking up to the car. Go!','#ff8a7a')}}if(!cp.smash){cp.smash=1;cp.seen=1;heat=Math.max(heat,2.2);sfx('star');toast('You smashed through a checkpoint! Lose the cops before you go near Tony','#ff8a7a')}}if(d<175&&!cp.seen){cp.seen=1;heat=Math.max(heat,1.1);sfx('star');toast('A checkpoint saw you. Lose the cops before you go near Tony','#ff8a7a')}}
+     const cp=s.cps[s.i];if(cp){const b=cp.by[s.bi];if(b&&hyp(tp.x-b.x,tp.y-b.y)<170){s.bi++;if(s.bi>=cp.by.length){s.i++;s.bi=0;if(!cp.seen)toast('Round checkpoint '+s.i+' of 5','#7cfc9a')}}
+      else{const e=cp.by[cp.by.length-1],pre=cp.by[0];if(hyp(tp.x-e.x,tp.y-e.y)<200&&hyp(tp.x-cp.x,tp.y-cp.y)>300){s.i++;s.bi=0}else if(s.bi===0&&hyp(tp.x-pre.x,tp.y-pre.y)>hyp(cp.x-pre.x,cp.y-pre.y)+500&&hyp(tp.x-s.hide.x,tp.y-s.hide.y)<hyp(cp.x-s.hide.x,cp.y-s.hide.y)){s.i++;s.bi=0}}}
+     const dh=hyp(tp.x-s.hide.x,tp.y-s.hide.y);if(stars()>0&&dh<380)return"Pratt's cops followed you to Tony's hideout";return dh<90&&stars()===0},
+    txtf(){const n=Math.min(5,(this.i||0)+1);return(stars()>0?'Lose the cops before you go near Tony':(this.i||0)<5?'Go round checkpoint '+n+' of 5 on the dirt track':'Get the ledgers to Tony at Surfside')+' · stay well clear of the police'},
+    done(){M.a6cps=null;for(const cp of this.cps||[])for(const c of cp.cars||[]){c.keep=false;c.mis=false}}},
+   {k:'talk',npc:1,get nx(){return hidePt().x+30},get ny(){return hidePt().y+18},look:LOOKS.Tony,lines:[['Tony',"You came alone. Good.",''],['Tony',"So it's true. Dolly's cut, Rook's club, the miners' wages. He skimmed all of them.",'angry'],
+    ['Dez',"Every boss on the Fire Coast is in these books."],['Tony',"Then they need to read them. Start with Bram Kessler in Marrin Bay. Silas's ore runs on Kessler's miners.",''],
+    ['Tony',"Kessler won't like you. He doesn't like anybody.",'smirk']]}]}},
+
+ /* ---------------- 39 · KESSLER ---------------- */
+ {n:'Iron Crown',who:'Kessler',C:MRB,pay:8000,g:mrbPt,gn:'Mining Row, Marrin Bay',outro:'Kessler wants proof he can touch. Jarrah has an idea',
+  brief:"Bram Kessler won't take Silas's ledgers on trust. Break into the Iron Crown offices on Mining Row at night, crack the safe in three tries, and get out along the riverfront with every guard in the building after you. Get seen three times inside and you're caught.",
+  start(){nightFall(.95)},
+  steps:()=>{const m=mrbPt();return[
+   a2talk(m,'Kessler',[['Kessler',"Ledgers. Handwriting. Anyone can write a number in a book, son.",'angry'],['Dez',"Silas skims your miners' wages through the Iron Crown."],
+    ['Kessler',"The Iron Crown pays my men every Friday. If it's robbing them, the proof's in the safe on Mining Row.",''],['Kessler',"Bring me that and I'll listen. Get caught and I never met you.",'smirk']]),
+   {k:'go',get x(){return officeDoor().x},get y(){return officeDoor().y},r:60,txt:'Get to the back door of the Iron Crown offices',enter(){M.a6F=officeF()}},
+   {k:'fn',enter(s){const F=officeF();M.a6F=F;s.F=F;s.safe={x:F.x+F.w/2-40,y:F.y-F.h/2+40};M.a6safe=s.safe;s.spots=0;s.miss=0;s.dial=0;s.ndl=0;s.dir=1;s.win=R(.6,2.4);s.prev=1;
+     s.guards=a5guards(F,Math.max(2,Math.round(3*Math.min(1.2,DIFF.eN))),[{...s.safe,r:80},{x:F.x,y:F.y+F.h/2-20,r:70}]);M.a5guards=s.guards;if(P.car){P.car.driver=null;P.car.thr=0;P.car=null}P.x=F.x;P.y=F.y+F.h/2-20;P.vx=P.vy=0;
+     bigMsg('THE IRON CROWN','Reach the safe. Three tries at the lock','#c9a0ff',2.4)},
+    tgt(){return this.safe},
+    upd(s,dt){a3calm(700);heat=0;const tp=P.car||P;if(!inRect(s.F,tp.x,tp.y,60))return'You left the building without the papers';
+     if(a5spotted(s.guards,tp,s)){s.spots++;if(s.spots>=3)return'You were caught inside';toast(s.spots===1?'A torch caught you. Two more and the alarm goes':'Seen again. Once more and the alarm goes','#ff8a7a')}
+     const at=hyp(P.x-s.safe.x,P.y-s.safe.y)<26;M.a6dial=at?s:null;if(!at){s.prev=1;return false}
+     const sp=(1.4+s.dial*.55)*(DIFF.eAcc||1);s.ndl+=s.dir*sp*dt;if(s.ndl>TAU-.2){s.ndl=TAU-.2;s.dir=-1}if(s.ndl<.2){s.ndl=.2;s.dir=1}
+     const press=!!(keys.Space||keys.KeyF||mDown);if(press&&!s.prev){const w=.32-s.dial*.05;if(Math.abs(ad(s.ndl,s.win))<w){s.dial++;sfx('pick');toast('Click. Dial '+s.dial+' of 3','#7cfc9a');s.win=R(.6,TAU-.6);if(s.dial>=3)return true}
+      else{s.miss++;sfx('fail');if(s.miss>=3)return'The safe locked itself for good';toast('Wrong! '+(3-s.miss)+(3-s.miss===1?' try':' tries')+' left','#ff8a7a')}}
+     s.prev=press;return false},
+    txtf(){if(M.a6dial)return'Press Space when the needle is in the green · dial '+(this.dial+1)+' of 3 · '+(3-this.miss)+' tries left';return'Get to the safe without being seen'+(this.spots?' · seen '+this.spots+' of 3':'')},
+    done(){for(const g of this.guards||[])g.rm=true;M.a5guards=null;M.a6dial=null;M.a6safe=null}},
+   {k:'fn',fight:1,time:80,timeFail:'They caught you on Mining Row',enter(s){const F=officeF();sfx('star');bigMsg('ALARM!','Out along the riverfront','#ff5a5a',2.4);s.list=[];
+     for(let k=0;k<Math.max(3,Math.round(5*DIFF.eN));k++){const q=nearestLand(F.x+R(-F.w/2+30,F.w/2-30),F.y+R(-F.h/2+30,F.h/2-30),120);s.list.push(xTrack(mkPed(q.x,q.y,{guard:true,armed:true,st:'gchase',keep:true,mis:true,hp:28*DIFF.eHp,...IRON})))}
+     M.hostiles=Math.max(1,Math.round(2*DIFF.eN));M.hostT=6;heat=Math.max(heat,1.2)},
+    tgt(){return riverPt()},
+    upd(s,dt){M.a6F=hyp(P.x-officeF().x,P.y-officeF().y)<900?officeF():null;const r=riverPt(),tp=P.car||P;return hyp(tp.x-r.x,tp.y-r.y)<90},
+    txtf(){return'Escape to the riverfront with the papers'},done(){M.hostiles=0;M.a6F=null}},
+   {k:'talk',lines:[['Monty',"(on the phone) What's in the safe, mate?"],['Dez',"Wage sheets, and two sets of them. And shipping papers. Every ore train to Goldstone carries 'machine parts' under the ore."],
+    ['Kessler',"(on the phone) Paper. Paper lies, Halloran. Show me the cargo.",'angry'],['Jarrah',"(on the radio) Then we stop the train and look. I know a gantry on the Westlander where the line runs straight.",'smirk']]}]}},
+
+ /* ---------------- 40 · JARRAH ---------------- */
+ {n:'Ore Train',who:'Jarrah',C:GDS,pay:15000,g:jarrahPt,gn:'the Westlander rail',outro:'Marrin Bay is yours. Kessler is waiting at the Goldstone pit',
+  brief:"Silas's cargo rides under the ore on the Westlander. Drop onto the moving train from Jarrah's gantry, or catch it in a car and jump across. Fight along all twenty wagons and reach the engine before the train gets to Goldstone. If you fall off, it's over.",
+  steps:()=>{const g=gantryPt();return[
+   a2talk(jarrahPt(),'Jarrah',[['Jarrah',"There's the gantry. The ore train comes through flat out, twenty wagons long. Drop onto it as it passes.",''],
+    ['Jarrah',"Miss it and there's a car behind the shed. Catch it and jump across. Mind the edges.",'smirk'],['Jarrah',"Silas's men ride the wagons. Get to the engine and pull the brake before Goldstone.",'worried']],
+    {done(){const q=nearestLand(jarrahPt().x+40,jarrahPt().y+40,200);const c=mkCar('sports',q.x,q.y,0,null,'#ff7b39');c.keep=true;c.mis=true;(M.refs=M.refs||[]).push(c)}}),
+   {k:'fn',fight:1,enter(s){const W=westR();for(const T of TRAINS)if(T.R===W&&!T.mis){T.d=200;T.wait=90}
+     const T={R:W,d:GANTRY_D+1700,dir:-1,v:250,kind:'freight',n:20,wait:3,mis:1,ride:1};TRAINS.push(T);M.mtrain=T;s.T=T;s.gold=goldD();bigMsg('THE ORE TRAIN','Get on board','#ffc93c',2.4)},
+    tgt(){return M.a6ride?null:P.car?{x:this.T?railAt(westR(),this.T.d+800).x:gantryPt().x,y:this.T?railAt(westR(),this.T.d+800).y:gantryPt().y}:gantryPt()},
+    upd(s,dt){const T=s.T;if(T.d<=s.gold)return'The train reached Goldstone';const W=westR();
+     if(!P.car&&hyp(P.x-g.x,P.y-g.y)<34){for(const w of trainCars(T)){if(!w||w.loco||w.i<T.n-5)continue;const dx=P.x-w.x,dy=P.y-w.y,ca=Math.cos(w.a),sa=Math.sin(w.a);if(Math.abs(dx*ca+dy*sa)<40){M.a6ride={d:railNear(W,w.x,w.y),v:0};break}}}
+     if(P.car&&!M.a6ride){const c=P.car;if(Math.abs(c.spd)>140)for(const w of trainCars(T)){if(!w||w.loco||w.i<T.n-5)continue;if(hyp(c.x-w.x,c.y-w.y)<64){const d=railNear(W,w.x,w.y),q=a6trainPt(d,0),v=clamp((c.x-q.x)*q.px+(c.y-q.y)*q.py,-14,14);c.driver=null;c.thr=0;P.car=null;M.a6ride={d,v};break}}}
+     if(M.a6ride){M.a6ride.last=null;sfx('door');bigMsg('ON THE TRAIN','Fight your way to the engine','#ffc93c',2);return true}return false},
+    txtf(){return P.car?'Catch the train and pull alongside one of the back wagons to jump across':'Stand on the gantry and drop onto one of the back wagons as they pass'}},
+   {k:'fn',fight:1,enter(s){s.T=M.mtrain;s.gold=goldD();s.list=[];const T=s.T,n=Math.max(4,Math.round(6*DIFF.eN));for(let k=0;k<n;k++){const i=3+Math.round(k*(16/Math.max(1,n-1))),d=T.d+i*80+12;
+      const p=xTrack(mkPed(0,0,{gang:true,st:'idle',keep:true,mis:true,hp:26*DIFF.eHp,...SILAS5,rng:280,xu:a3gunU}));p.rd=d;p.rv=R(-6,6);p.train=1;a6carry(p);s.list.push(p)}},
+    tgt(){return this.T?a6trainPt(this.T.d,0):null},
+    upd(s,dt){const T=s.T,r=M.a6ride;if(!r)return'You fell off the train';if(T.d<=s.gold)return'The train reached Goldstone';
+     const tail=T.d+T.n*80+12+44;if(r.d>tail)return'You fell off the back of the train';
+     return r.d-T.d<70},
+    txtf(){const T=this.T;if(!T)return'';const km=Math.max(0,(T.d-(this.gold||0))/1000),left=(this.list||[]).filter(p=>p.st!=='down').length;
+     return'Run along the wagons to the engine · Goldstone in '+km.toFixed(1)+' km'+(left?' · '+left+" of Silas's men":'')+' · keep to the middle'},
+    done(){M.a6stop=1}},
+   {k:'talk',lines:[['Dez',"Brake's on! She's slowing."],['Jarrah',"(on the radio) Look under the ore, wagon twelve. Tell me I'm wrong.",''],
+    ['Dez',"Crates. Rifles, and enough cash to buy a town. Silas's cargo, going out through Goldstone.",'angry'],['Jarrah',"(on the radio) Kessler's men load those wagons. Let's see him call this paper.",'smirk']],
+    done(){const r=M.a6ride;M.a6ride=null;if(r){const q=a6trainPt(r.d,r.v>=0?60:-60),l=nearestLand(q.x,q.y,200);P.x=l.x;P.y=l.y;P.vx=P.vy=0}}}]}},
+
+ /* ---------------- 41 · KESSLER ---------------- */
+ {n:'The Pit',who:'Kessler',C:GDS,pay:10000,g:()=>a6node(GDS.x0+400,GDS.y0+200,800),gn:'Goldstone',outro:'Kessler and the miners turn on Silas',
+  brief:"Kessler saw the crates, and he's running. Play as Monty. Chase him round the rim of the Goldstone open pit in a giant mine truck that brakes slowly. The edges crumble, so watch for the cracks. Batter his ute until it stops. If the truck goes over, or Kessler gets away, it's over.",
+  start(){a6asMonty()},
+  steps:()=>{const C=pitC(),gp=a6node(GDS.x0+400,GDS.y0+200,800);return[
+   {k:'talk',npc:1,nx:gp.x+30,ny:gp.y+18,look:LOOKS.Kessler,lines:[['Kessler',"Rifles. In my wagons. Loaded by my men.",'angry'],['Monty',"So you didn't know. Or you didn't want to know.",''],
+    ['Kessler',"Silas IS the Iron Crown. If I turn on him, he buries Goldstone. I'm sorry, lads.",'worried'],['Dez',"He's legging it for the pit road!"],['Monty',"Then I'll take the big one.",'smirk']]},
+   {k:'car',ref:1,txt:'Get in the mine truck',enter(){const a=Math.atan2(gp.y-C.y,gp.x-C.x),q=nearestLand(C.x+Math.cos(a)*(C.ro+60),C.y+Math.sin(a)*(C.ro+60),300);M.ref=spawnCarRef('truck',q,a+PI/2,'#f2c12e');M.ref.hp=M.ref.max=420;M.act.refName='the mine truck';M.a6pit=C}},
+   {k:'fn',ref:1,hold:1,time:150,enter(s){const C2=pitC();M.a6pit=C2;s.C=C2;s.L=pitLoop();s.segs=[];for(let k=0;k<12;k++)s.segs.push({a0:k/12*TAU,st:0,t:0});M.a6segs=s.segs;s.cr=4;s.pv=0;
+     const st=s.L[0];const k=mkCar('ute',st.x,st.y,Math.atan2(s.L[1].y-st.y,s.L[1].x-st.x),'kess','#5a4a3a');k.keep=true;k.mis=true;k.hp=k.max=150;k.ai=null;k.pi=1;s.hitT=-9;s.kc=k;(M.refs=M.refs||[]).push(k);M.a6kess=k;
+     bigMsg('THE PIT','Batter Kessler\'s ute. Stay off the cracks','#ffc93c',2.6)},
+    tgt(){return this.kc?{x:this.kc.x,y:this.kc.y}:null},
+    upd(s,dt){M.timer-=dt;if(M.timer<=0)return'Kessler escaped the pit';const c=M.ref,C2=s.C,k=s.kc;if(!c||c.dead)return'The mine truck was wrecked';
+     if(!k.stopped){const L=s.L,w=L[k.pi%L.length];if(hyp(w.x-k.x,w.y-k.y)<120)k.pi=(k.pi+1)%L.length;
+      const aw=Math.atan2(w.y-k.y,w.x-k.x),sp=TY.ute.max*.55*DIFF.race,bl=Math.min(1,dt*2.2);k.a+=ad(k.a,aw)*Math.min(1,dt*4);k.vx+=(Math.cos(k.a)*sp-k.vx)*bl;k.vy+=(Math.sin(k.a)*sp-k.vy)*bl;k.thr=0;k.steer=0;k.hand=false;
+      if(P.car===c&&hyp(c.x-k.x,c.y-k.y)<58&&GT-s.hitT>.6){const rel=hyp(c.vx-k.vx,c.vy-k.vy);if(rel>45){s.hitT=GT;k.hp-=8+rel*.09;sfx('crash',1);shake=Math.max(shake||0,6);for(let q=0;q<8;q++)part((c.x+k.x)/2,(c.y+k.y)/2,R(-120,120),R(-120,120),R(.2,.5),R(3,6),'#ffd166','spark')}}
+      if(k.hp<=k.max*.38||k.dead){k.stopped=1;k.ai=null;k.thr=0;k.driver=null;bigMsg('HE\'S STOPPED','Kessler is done running','#7cfc9a',2)}}
+     else{k.thr=0;k.steer=0;k.hand=true}
+     if(P.car===c){const fx=Math.cos(c.a),fy=Math.sin(c.a),fv=c.vx*fx+c.vy*fy;if((keys.KeyS||keys.ArrowDown)&&s.pv>30&&fv<s.pv-110*dt){const nv=s.pv-110*dt,rx=-fy,ry=fx,vr=c.vx*rx+c.vy*ry;c.vx=fx*nv+rx*vr;c.vy=fy*nv+ry*vr}s.pv=c.vx*fx+c.vy*fy}
+     const tp=P.car||P,d=hyp(tp.x-C2.x,tp.y-C2.y),a=(Math.atan2(tp.y-C2.y,tp.x-C2.x)+TAU)%TAU;
+     if(d<C2.r)return P.car?'The truck went over the edge':'You fell into the pit';
+     for(const g of s.segs){const da=Math.abs(ad(a,g.a0+TAU/24));if(g.st===2&&da<TAU/24&&d<C2.rr-60)return P.car?'The edge gave way under the truck':'The edge gave way'}
+     s.cr-=dt;if(s.cr<=0){s.cr=R(4,6.5);const ahead=(a-.9+TAU)%TAU;let b=null,bd=9;for(const g of s.segs){if(g.st)continue;const x=Math.abs(ad(ahead,g.a0+TAU/24));if(x<bd){bd=x;b=g}}if(b){b.st=1;b.t=2.6}}
+     for(const g of s.segs)if(g.st===1){g.t-=dt;if(g.t<=0){g.st=2;sfx('crash',vol(C2.x+Math.cos(g.a0)*C2.rr,C2.y+Math.sin(g.a0)*C2.rr));for(let q=0;q<10;q++){const aa=g.a0+R(0,TAU/12),rr=R(C2.r,C2.rr);part(C2.x+Math.cos(aa)*rr,C2.y+Math.sin(aa)*rr,R(-40,40),R(-40,40),R(.6,1.2),R(8,14),'#a0703a','dust')}}}
+     if(d>C2.ro+700)return'Kessler escaped the pit';
+     return!!k.stopped&&hyp(tp.x-k.x,tp.y-k.y)<260},
+    txtf(){const k=this.kc;return k&&k.stopped?'Pull up next to Kessler':'Ram Kessler\'s ute until it stops · ute '+Math.max(0,Math.round(k?k.hp/k.max*100:0))+'% · stay off the cracked edges · the truck brakes slowly'},
+    done(){M.a6segs=null;M.a6kess=null}},
+   {k:'talk',lines:[['Kessler',"Alright! Alright. Enough. You'll have the whole pit down on us.",'worried'],['Monty',"Silas skims your wages and ships his guns in your wagons. And you're scared of him?",''],
+    ['Kessler',"Not any more. Ten years he's been robbing my lads. The miners are yours. All of Marrin Bay.",'angry'],['Kessler',"Croc Duarte up at Kestrel Point builds Silas's boats. Go and see her. Bring a life jacket.",'smirk']],done(){M.a6pit=null}}]}},
+
+ /* ---------------- 42 · CROC ---------------- */
+ {n:'Croc Country',who:'Croc',C:KSP,pay:6000,g:docksPt,gn:'the Mangrove Docks, Kestrel',outro:'Airboats are yours at the Mangrove Docks',
+  brief:"Lena 'Croc' Duarte builds fast boats for Silas. Win her crew's night airboat race to get her attention. No lights and no checkpoint markers: follow Croc's orange buoys out to the Kestrel Head Light and back. Crocs will knock you off course. Fall in, or finish outside the top two, and you lose.",
+  start(){nightFall(.97)},
+  steps:()=>{const d=docksPt();return[
+   a2talk(d,'Croc',[['Croc',"So you're the one who rolled Kessler. He rang me, crying.",'smirk'],['Dez',"Silas has you building him boats."],
+    ['Croc',"A seaplane and three fast boats, so he can run when the mountain goes. He's paid me in promises for ten years.",'angry'],
+    ['Croc',"You want to talk? Beat my crew. Out to the Kestrel Head Light and back, in the dark. Follow my orange buoys. Top two and I'll listen.",''],['Croc',"And don't fall in. The crocs here are bigger than the boats.",'smirk']]),
+   {k:'car',ref:1,txt:'Get in the airboat',enter(){const q=nearestWater(d.x,d.y-60,600);M.ref=spawnCarRef('jetboat',q,-PI/2,'#3a5a40');M.act.refName='the airboat'}},
+   {k:'fn',ref:1,enter(s){const L=crocCourse();s.L=L;M.a6buoys=L;s.bi=1;M.a6bi=1;M.a6night=1;s.fin=[];s.crocs=[];M.a6crocs=s.crocs;s.cs=4;s.out=0;
+     const st=L[0],a=Math.atan2(L[1].y-st.y,L[1].x-st.x),px=-Math.sin(a),py=Math.cos(a);s.racers=[];const sp=[.8,.74,.68];
+     if(P.car){P.car.x=st.x;P.car.y=st.y;P.car.a=a;P.car.vx=P.car.vy=0}
+     for(let k=0;k<3;k++){const q=nearestWater(st.x+px*(k+1)*36*(k%2?-1:1)-Math.cos(a)*30,st.y+py*(k+1)*36*(k%2?-1:1)-Math.sin(a)*30,200);const c=a3boat('jetboat',q,a,k?'#6a6a40':'#2f6b3a',{});c.slowMul=sp[k]*DIFF.race;c.racer=1;c.nm=k?'Croc\'s crew':'Croc';c.pi=1;c.wait=2.5;s.racers.push(c)}
+     M.a6racers=s.racers;bigMsg('CROC COUNTRY','Follow the orange buoys. Top two','#ff9f1c',2.6)},
+    tgt(){return null},
+    upd(s,dt){const c=P.car;if(!c||c!==M.ref){s.out+=dt;if(!P.car&&inWaterAt(P.x,P.y))return'You fell in';if(s.out>5)return'You left the airboat';}else s.out=0;
+     for(const r of s.racers){if(r.dead||r.fin)continue;if(r.wait>0){r.wait-=dt;r.thr=0;if(r.ai)r.ai.wt=0;continue}if(a3follow(r,s.L)&&!r.fin){r.fin=1;s.fin.push(r)}}
+     const tp=P.car||P,b=s.L[s.bi];if(b&&hyp(tp.x-b.x,tp.y-b.y)<130){s.bi++;M.a6bi=s.bi;sfx('blip')}
+     if(s.bi>=s.L.length){const pos=s.fin.length+1;if(pos>2)return'You finished '+['1st','2nd','3rd','4th'][pos-1]+'. Outside the top two';return true}
+     if(s.fin.length>=2)return'Two boats beat you home. Outside the top two';
+     s.cs-=dt;if(s.cs<=0&&c){s.cs=R(2.2,3.6)/Math.max(.7,DIFF.eN);const nb=s.L[Math.min(s.L.length-1,s.bi)],a=Math.atan2(nb.y-tp.y,nb.x-tp.x),dd=R(260,420);const off=R(45,110)*(Math.random()<.5?-1:1),q={x:tp.x+Math.cos(a)*dd-Math.sin(a)*off,y:tp.y+Math.sin(a)*dd+Math.cos(a)*off};if(inWaterAt(q.x,q.y))s.crocs.push({x:q.x,y:q.y,t:0,life:5,a:R(0,TAU)})}
+     for(const k of s.crocs){k.t+=dt;if(k.hit||k.t<.6)continue;for(const q of[c,...s.racers]){if(!q||q.dead||hyp(q.x-k.x,q.y-k.y)>34)continue;k.hit=1;const a=Math.atan2(q.y-k.y,q.x-k.x);q.vx+=Math.cos(a)*240;q.vy+=Math.sin(a)*240;q.a+=R(-.7,.7);
+       if(q===c){q.hp-=10*DIFF.dmg;shake=Math.max(shake,10);sfx('crash');toast('Croc!','#ff8a7a')}break}}
+     for(let i=s.crocs.length-1;i>=0;i--)if(s.crocs[i].t>s.crocs[i].life||s.crocs[i].hit&&s.crocs[i].t>s.crocs[i].life*.5)s.crocs.splice(i,1);
+     return false},
+    txtf(){const n=Math.min((this.bi||1),(this.L||[]).length-1),pos=(()=>{if(!this.racers)return'';const me=this.bi;let ahead=this.fin?this.fin.length:0;for(const r of this.racers)if(!r.fin&&!r.dead&&(r.pi||0)>me)ahead++;return['1st','2nd','3rd','4th'][Math.min(3,ahead)]})();
+     return(P.car!==M.ref?'Get back in the airboat!':'Follow Croc\'s orange buoys · buoy '+n+' of '+((this.L||[]).length-1))+' · '+pos},
+    done(){M.a6buoys=null;M.a6night=0;M.a6crocs=null;M.a6racers=null}},
+   {k:'talk',lines:[['Croc',"Nobody beats my crew in the dark. Nobody.",'angry'],['Croc',"...Fine. Ten years of promises from Silas, and you show up and beat me on my own water.",'smirk'],
+    ['Croc',"His seaplane's parked at the old airfield. Fuelled and waiting for the day the mountain goes.",''],['Fred',"(on the radio) A seaplane? Dez. I can fly a seaplane.",'smirk'],['Croc',"Then come and take it. There's a monsoon coming tomorrow night. Perfect weather for thieves.",'smirk']]}]}},
+
+ /* ---------------- 43 · CROC ---------------- */
+ {n:'Monsoon',who:'Croc',C:KSP,pay:12000,g:airGate,gn:'Kestrel Old Airfield',outro:'Kestrel Point is yours. Seaplanes wait at the old airfield',
+  brief:"Play as Monty. Get Fred across the old airfield to Silas's seaplane through a monsoon, with Silas's pilots shooting. Then Fred flies and you shoot down three of Silas's planes from the open door. If the seaplane goes down, or Fred is hit, it's over.",
+  start(){a6asMonty();nightFall(.93);WX.state='storm';WX.target=1;WX.t=420},
+  steps:()=>{const gt=airGate();return[
+   a2talk(gt,'Croc',[['Croc',"Seaplane's at the far end of the strip. Silas's pilots sleep in the hangar. They don't sleep much.",''],['Fred',"Get me to the cockpit and I'll get us up. You keep them off us.",'smirk'],
+    ['Monty',"In this weather?"],['Fred',"Especially in this weather. They won't see us coming.",'']]),
+   {k:'fn',fight:1,enter(s){const F=airF();M.a6F=F;s.F=F;s.pl=planePt();M.a6plane=s.pl;s.fred=xTrack(mkPed(gt.x+20,gt.y+10,{npc:true,keep:true,shopkeep:1,kname:'FRED',st:'idle',...LOOKS.Fred,xu:a6follow}));s.fred.hp=100;M.a4inf=s.fred;
+     s.list=[];const n=Math.max(3,Math.round(5*DIFF.eN));for(let k=0;k<n;k++){const x=F.x-F.w/2+120+k*(F.w-200)/Math.max(1,n-1),q=nearestLand(x,F.y+(k%2?-90:90),120);s.list.push(xTrack(mkPed(q.x,q.y,{gang:true,st:'idle',keep:true,mis:true,hp:26*DIFF.eHp,...SILAS5,tg:s.fred,stand:R(150,200),v:R(50,64),xu:a4gunman})))}
+     M.a6flashT=2;bigMsg('MONSOON','Get Fred to the seaplane','#9fd0ff',2.4)},
+    tgt(){let b=null,bd=1e9;for(const p of this.list||[]){if(p.st==='down'||p.rm)continue;const d=hyp(p.x-P.x,p.y-P.y);if(d<bd&&d<420){bd=d;b={x:p.x,y:p.y}}}return b||this.pl},
+    upd(s,dt){a3calm(800);if(heat>.9)heat=.9;if(s.fred.hp<=0){s.fred.st='down';return'Fred was hit'}const live=s.list.filter(p=>p.st!=='down'&&!p.rm);
+     return hyp(P.x-s.pl.x,P.y-s.pl.y)<60&&hyp(s.fred.x-s.pl.x,s.fred.y-s.pl.y)<90&&!live.some(p=>hyp(p.x-s.pl.x,p.y-s.pl.y)<350)},
+    txtf(){const n=(this.list||[]).filter(p=>p.st!=='down'&&!p.rm).length;return'Get Fred to the seaplane · Fred '+Math.max(0,Math.round(this.fred?this.fred.hp:0))+'%'+(n?' · '+n+" of Silas's pilots":'')},
+    done(){if(this.fred)this.fred.rm=true;M.a4inf=null}},
+   {k:'fn',fight:1,enter(s){const pl=planePt();M.a6F=null;if(P.car){P.car.driver=null;P.car=null}const c=mkCar('heli',pl.x,pl.y,0,'player','#f4f4f4');c.keep=true;c.mis=true;c.hp=c.max=Math.round(260/DIFF.dmg);c.alt=0;P.car=c;s.c=c;M.a6sea=c;
+     const ctr=nearestWater(pl.x,pl.y-1500,1200);s.cx=ctr.x;s.cy=ctr.y-300;s.ang=Math.atan2(pl.y-s.cy,pl.x-s.cx);s.rad=hyp(pl.x-s.cx,pl.y-s.cy);s.rise=0;
+     P.own[2]=1;P.ammo[2]=Math.max(P.ammo[2]||0,240);P.w=2;s.foes=[];s.made=0;s.sp=4;s.down=0;M.a6foes=s.foes;bigMsg('UP AND AWAY','Shoot down three of Silas\'s planes. Aim with the mouse','#9fd0ff',2.6)},
+    tgt(){let b=null;for(const q of this.foes||[])if(!q.dead){b={x:q.x,y:q.y};break}return b},
+    upd(s,dt){const c=s.c;if(!c||c.dead||c.hp<=0){return'The seaplane went down'}if(P.car!==c){P.car=c;c.driver='player'}
+     s.rise=Math.min(1,s.rise+dt*.4);s.rad=lerp(s.rad,900,Math.min(1,dt*.3));s.ang+=dt*(260/s.rad);const x=s.cx+Math.cos(s.ang)*s.rad,y=s.cy+Math.sin(s.ang)*s.rad;
+     c.vx=(x-c.x)/Math.max(dt,.001);c.vy=(y-c.y)/Math.max(dt,.001);c.x=x;c.y=y;c.a=s.ang+PI/2;c.alt=Math.max(c.alt,s.rise);c.landing=false;c.exitAfter=false;c.steer=0;c.thr=0;
+     s.sp-=dt;const live=s.foes.filter(q=>!q.dead);if(s.made<3&&s.sp<=0&&live.length<2){s.made++;s.sp=R(5,8);const a=s.ang+R(2,4),q=mkCar('heli',c.x+Math.cos(a)*900,c.y+Math.sin(a)*900,0,null,'#2b2d42');q.keep=true;q.mis=true;q.alt=1;q.hp=q.max=110*DIFF.eHp;q.oa=R(0,TAU);q.or=R(240,340);q.gcd=R(1.5,2.5);s.foes.push(q);toast("One of Silas's planes is on your tail",'#ff8a7a')}
+     for(const q of s.foes){if((q.dead||q.hp<=0)&&!q.cnt){q.cnt=1;if(!q.dead)ignite(q);s.down++;boom(q.x,q.y);shake=Math.max(shake,12);sfx('boom');toast('Plane down! '+s.down+' of 3','#7cfc9a')}if(q.dead)continue;q.oa+=dt*.55;const tx=c.x+Math.cos(q.oa)*q.or,ty=c.y+Math.sin(q.oa)*q.or,dx=tx-q.x,dy=ty-q.y,dd=hyp(dx,dy),v=Math.min(dd*2,420);
+      if(q.fx===undefined){q.fx=q.x;q.fy=q.y}q.vx=dd?dx/dd*v:0;q.vy=dd?dy/dd*v:0;q.fx+=q.vx*dt;q.fy+=q.vy*dt;q.x=q.fx;q.y=q.fy;q.alt=1;q.a=Math.atan2(c.y-q.y,c.x-q.x);q.thr=0;q.steer=0;
+      q.gcd-=dt;if(q.gcd<=0&&hyp(c.x-q.x,c.y-q.y)<520){q.gcd=R(1.4,2.2)/DIFF.eAcc;const a=q.a;fire(q.x+Math.cos(a)*34,q.y+Math.sin(a)*34,a,.1,7,'g');sfx('shot',.5)}
+}
+     M.a6flashT=(M.a6flashT||0)-dt;if(M.a6flashT<=0){M.a6flashT=R(3,7);M.a6flash=.3;sfx('crash',.4)}
+     return s.down>=3},
+    txtf(){return'Shoot down Silas\'s planes from the door · '+(this.down||0)+' of 3 · seaplane '+Math.max(0,Math.round(this.c?this.c.hp/this.c.max*100:0))+'%'},
+    done(){const c=this.c;for(const q of this.foes||[]){const k=cars.indexOf(q);if(k>=0)cars.splice(k,1)}M.a6foes=null;M.a6sea=null;if(c){if(P.car===c)P.car=null;const k=cars.indexOf(c);if(k>=0)cars.splice(k,1)}const q=nearestLand(docksPt().x,docksPt().y,300);P.x=q.x;P.y=q.y;P.vx=P.vy=0}},
+   {k:'talk',lines:[['Fred',"Down on the water, sweet as. That's Silas's escape plan parked at Croc's dock.",'smirk'],['Croc',"You two are the maddest people I've ever met. I love it.",'smirk'],
+    ['Croc',"My boats, my docks, my crew. Kestrel Point is with you. Silas can swim.",''],['Monty',"Hollis wants every boss in one room. Opal Hollow, tomorrow night.",''],['Croc',"I'll be there. I'll bring my own chair.",'smirk']]}]}},
+
+ /* ---------------- 44 · HOLLIS ---------------- */
+ {n:'Show the Books',who:'Hollis',C:OPH,pay:8000,g:ophPt,gn:'Opal Hollow',outro:'The crews are with you',
+  brief:"Every boss on the Fire Coast is coming to Hollis's table down the old shaft to read the ledgers. Their crews are edgy, and Silas has men hiding among them. Stand close to a crew member for a moment to check them, and find Silas's men before they shoot. Check the wrong people, or start shooting at nothing, and a fight breaks out.",
+  start(){nightFall(.92)},
+  steps:()=>{const o=ophPt();return[
+   a2talk(o,'Hollis',[['Hollis',"Dolly, Rook, Ashby, Cutter, Kessler, and now Croc. All in one room. I never thought I'd see it.",''],
+    ['Hollis',"Silas will have ears down there. His men dress like anyone's crew. Watch who keeps looking at the table.",'worried'],
+    ['Hollis',"Check a man by standing close. Pick on the wrong ones and their bosses take it badly.",''],['Dez',"And if I find one?"],['Hollis',"Then you'd better be quicker than him.",'smirk']]),
+   {k:'go',get x(){return vaultDoor().x},get y(){return vaultDoor().y},r:60,txt:'Go down the old shaft to the bosses\' table',enter(){M.a6F=vaultF()}},
+   {k:'fn',fight:1,enter(s){const F=vaultF();M.a6F=F;s.F=F;const tb={x:F.x,y:F.y-30};s.tb=tb;M.a6table=tb;if(P.car){P.car.driver=null;P.car=null}P.x=F.x;P.y=F.y+F.h/2-24;P.vx=P.vy=0;
+     const bosses=['Dolly','Rook','Ashby','Cutter','Kessler','Croc'];s.boss=bosses.map((n,i)=>{const a=i/6*TAU,q={x:tb.x+Math.cos(a)*78,y:tb.y+Math.sin(a)*44};return xTrack(mkPed(q.x,q.y,{npc:true,keep:true,shopkeep:1,kname:n.toUpperCase(),st:'idle',seated:1,...LOOKS[n],a:Math.atan2(tb.y-q.y,tb.x-q.x)}))});
+     const N=Math.max(8,Math.round(10*Math.min(1.1,DIFF.eN)));s.crew=[];const shirts=['#7a1530','#3a1530','#6a8a5a','#2a2420','#c46a1a','#3a5a40','#4a4a52','#5a3a2a'];
+     for(let k=0;k<N;k++){let q;for(let t=0;t<30;t++){q={x:F.x+R(-F.w/2+30,F.w/2-30),y:F.y+R(-F.h/2+30,F.h/2-40)};if(hyp(q.x-tb.x,(q.y-tb.y)*1.6)>150)break}
+      const p=xTrack(mkPed(q.x,q.y,{npc:true,keep:true,st:'walk',shirt:shirts[k%shirts.length],hair:pick(['#111','#3b2416','#5a4a3a','#bbb']),F,tx:q.x,ty:q.y,pause:R(0,3),v:R(24,34),xu:a6crewU}));p.tb=tb;s.crew.push(p)}
+     const idx=s.crew.map((p,i)=>i).sort(()=>Math.random()-.5).slice(0,3);s.moles=idx.map((i,j)=>{const p=s.crew[i];p.mole=1;p.draw=(52+j*20+R(0,8))*DIFF.time;return p});
+     s.tension=0;s.chk=null;s.p=0;s.am=a6ammo();M.a6tension=0;bigMsg('THE BOSSES\' TABLE','Find Silas\'s men before they shoot','#c9a0ff',2.6)},
+    tgt(){for(const m of this.moles||[])if(m.out&&m.st!=='down')return{x:m.x,y:m.y};return null},
+    upd(s,dt){a3calm(500);heat=0;const am=a6ammo(),fired=am<s.am;s.am=am;const outLive=s.moles.filter(m=>m.out&&m.st!=='down');
+     if(fired&&!outLive.length){s.tension+=25;toast('Shots at nothing! The bosses are on their feet','#ff8a7a')}
+     s.tension=Math.max(0,s.tension-dt*1.2);M.a6tension=s.tension;if(s.tension>=100)return'A fight broke out at the table';
+     for(const m of s.moles){if(m.out)continue;m.draw-=dt;if(m.draw<=0){const b=s.boss[(Math.random()*s.boss.length)|0];for(let k=0;k<4;k++)part(lerp(m.x,b.x,k/4),lerp(m.y,b.y,k/4),0,0,.1,1.5,'#ffe08a','spark');sfx('shot');b.st='down';return"Silas's man shot "+b.name+'. The table blew apart'}}
+     const still=!P.car&&hyp(P.vx||0,P.vy||0)<40;let near=null,nd=26;for(const p of s.crew){if(p.checked||p.st==='down')continue;const d=hyp(p.x-P.x,p.y-P.y);if(d<nd){nd=d;near=p}}
+     if(near&&still){if(s.chk!==near){s.chk=near;s.p=0}s.p+=dt;near.pause=Math.max(near.pause||0,.3);if(s.p>=1.4){near.checked=1;s.p=0;s.chk=null;
+       if(near.mole){near.out=1;near.npc=false;near.gang=true;near.armed=true;near.mis=true;near.st='gchase';near.hp=30*DIFF.eHp;near.xu=null;near.band='#d7263d';say(near,'For Silas!','#ff5a5a');sfx('star');toast("One of Silas's men! Take him down",'#ff5a5a')}
+       else{s.tension+=16;say(near,pick(['Oi! Back off.','Do I know you?','Hands off, mate.']),'#ffe08a');toast('Wrong one. The room is getting tense','#ffc93c')}}}
+     else if(!near){s.chk=null;s.p=0}
+     return s.moles.every(m=>m.out&&(m.st==='down'||m.rm))},
+    txtf(){const n=(this.moles||[]).filter(m=>!(m.out&&m.st==='down')).length;return(this.p>0?'Checking...':'Stand close to a crew member to check them')+" · Silas's men left "+n+' · tension '+Math.round(this.tension||0)+'%'},
+    done(){for(const p of(this.crew||[]).concat(this.boss||[]))p.rm=true;M.a6table=null;M.a6tension=null;M.a6F=null}},
+   {k:'talk',lines:[['Vale',"(on the phone) Dez, it's Vale. Every seismograph in the observatory just went off the scale.",'worried'],['Vale',"(on the phone) Not weeks. Days. Maybe less. Mount Caldor is going to blow.",'worried'],
+    ['Dolly',"Silas robbed every one of us, and now he means to run while the mountain burns.",'angry'],['Kessler',"My miners are with you.",''],['Croc',"My boats too.",'smirk'],['Rook',"I warned you he'd come for Port Solano. Now we come for him.",''],
+    ['Hollis',"The crews are yours, Dez. Every one of them.",''],['Dez',"Then we finish this before the mountain does."]]}]}}
+);
+/* crew at the bosses' table: they mill about; Silas's men keep glancing at the table */
+function a6crewU(p,dt){if(p.st==='down')return;if(p.out)return;a3wander(p,dt);if(p.mole&&(p.pause>0||Math.sin(GT*1.7+p.x)>.2)){p.a+=ad(p.a,Math.atan2(p.tb.y-p.y,p.tb.x-p.x))*Math.min(1,dt*3)}}
 function openBrief(){const m=MIS[M.idx];menu='brief';paused=true;$('#bWho').textContent=m.who+' · '+m.C.n+' · Mission '+(M.idx+1)+' of '+MIS.length;$('#bName').textContent=m.n;$('#bText').textContent=m.brief;$('#bPay').textContent='Pays $'+m.pay.toLocaleString();showOv('#brief',true);$('#bGo').focus({preventScroll:true})}
 function closeBrief(){menu=null;paused=false;$('#brief').hidden=true}
 function startMission(){closeBrief();if(JOB)endJob('Shift cancelled: you took a mission');const m=MIS[M.idx];M.act=m;M.si=0;M.timer=null;M.ref=null;M.refs=null;M.gangs=null;M.hostiles=0;M.tail=null;M.bought=false;M.lastJump=-1;M.racers=null;M.mtrain=null;M.got=null;M.snapT=0;M.best=0;M.runTo=null;M.talkDone=false;M.cutDone=false;
@@ -2896,7 +3235,7 @@ function cleanup(){if(M.ref)M.ref.keep=false;if(M.refs)for(const c of M.refs){c.
 function failMission(why,quiet){if(!M.act)return;const ps=M.act.ps||M.act.fred;cleanup();if(ps)fredGone();M.cool=true;if(!quiet){bigMsg('MISSION FAILED',why,'#ff5a36',3);sfx('fail')}else toast('Mission failed: '+why,'#ff8a7a');if(ps&&inPS(P.x,P.y))psBail()}
 /* failing in Australia flies you home */
 function psBail(){const A=airportOf('ivc');setTimeout(()=>{if(state!=='play')return;if(P.car){P.car.driver=null;P.car=null}P.x=A.door.x;P.y=A.door.y+40;cam.x=P.x;cam.y=P.y;toast('You caught the next flight home','#9fd0ff')},1600)}
-function passMission(){const m=M.act;P.cash+=m.pay;cleanup();M.idx++;sfx('pass');if(m.ps||m.auto||m.fred)fredGone();if(m.ps){P.found['Port Solano']=1;toast('Flights to Port Solano are now open at the airports','#9fd0ff')}if(M.idx>=MIS.length||M.idx===ACT_BREAK||M.idx===ACT_BREAK2||(typeof ACT_BREAK3!=='undefined'&&M.idx===ACT_BREAK3)||(typeof ACT_BREAK4!=='undefined'&&M.idx===ACT_BREAK4)){startEnding();return}
+function passMission(){const m=M.act;P.cash+=m.pay;cleanup();M.idx++;sfx('pass');if(m.ps||m.auto||m.fred)fredGone();if(m.ps){P.found['Port Solano']=1;toast('Flights to Port Solano are now open at the airports','#9fd0ff')}if(M.idx>=MIS.length||M.idx===ACT_BREAK||M.idx===ACT_BREAK2||(typeof ACT_BREAK3!=='undefined'&&M.idx===ACT_BREAK3)||(typeof ACT_BREAK4!=='undefined'&&M.idx===ACT_BREAK4)||(typeof ACT_BREAK5!=='undefined'&&M.idx===ACT_BREAK5)){startEnding();return}
  bigMsg('MISSION PASSED','+$'+m.pay.toLocaleString()+(m.outro?'. '+m.outro:''),'#7cfc9a',m.outro?5.5:3.2);save()}
 function spawnGangAt(at,n,boss,o={}){const list=[];n=Math.max(1,Math.round(n*DIFF.eN*.8));for(let k=0;k<n;k++){const a=k/n*TAU+R(-.3,.3),r=R(60,150),q=nearestLand(at.x+Math.cos(a)*r,at.y+Math.sin(a)*r);
   const look=o.rival?{gang:true,rival:true,shirt:pick(['#7a5c3a','#2f6b8a','#8a2f2f']),armed:Math.random()<.2}:o.guards?{guard:true,armed:true}:{gang:true,armed:Math.random()<.6};list.push(mkPed(q.x,q.y,{st:'gchase',mis:true,hp:30*DIFF.eHp,keep:true,...look}))}
@@ -2979,7 +3318,7 @@ function objTarget(){if(!M.act&&JOB){if(P.car!==JOB.car)return{x:JOB.car.x,y:JOB
  if(s.k==='lose'){let b=null,bd=1e9;for(const q of ZONES)if(q.t==='respray'){const x=q.x+q.w/2,y=q.y+q.h/2,d=hyp(x-P.x,y-P.y);if(d<bd){bd=d;b={x,y,r:40,spray:1}}}return b}return null}
 /* the ending: Stirling Point at the bottom of the country, then the credits */
 const ENDT=36;
-function startEnding(){state='ending';END.act=typeof ACT_BREAK4!=='undefined'&&M.idx>ACT_BREAK4?5:typeof ACT_BREAK3!=='undefined'&&M.idx>ACT_BREAK3?4:M.idx>ACT_BREAK2?3:M.idx>ACT_BREAK?2:1;END.t=0;END.ph=0;END.card=false;heat=0;big=null;toasts=[];banner=null;for(const c of cars){c.chase=false;c.hostile=false}if(P.car){P.car.driver=null;P.car=null}
+function startEnding(){state='ending';END.act=typeof ACT_BREAK5!=='undefined'&&M.idx>ACT_BREAK5?6:typeof ACT_BREAK4!=='undefined'&&M.idx>ACT_BREAK4?5:typeof ACT_BREAK3!=='undefined'&&M.idx>ACT_BREAK3?4:M.idx>ACT_BREAK2?3:M.idx>ACT_BREAK?2:1;END.t=0;END.ph=0;END.card=false;heat=0;big=null;toasts=[];banner=null;for(const c of cars){c.chase=false;c.hostile=false}if(P.car){P.car.driver=null;P.car=null}
  const sp=nearestLand(P.x,P.y,400);P.x=sp.x;P.y=sp.y+30;P.a=PI/2;END.spot=sp;if(!FRED||FRED.rm)fredSpawn(P.x+26,P.y+6);else{FRED.x=P.x+26;FRED.y=P.y+6}FRED.st='idle';FRED.a=PI/2;$('#touch').hidden=true;save()}
 
 /* ================= PICKUPS ================= */
@@ -7333,8 +7672,8 @@ function a5ferryTick(dt){if(M.act||M.idx<31||CUT.on||!P.alive||P.room){M.a5fT=0;
  if(M.a5fT>1.5){M.a5fT=0;const from=at?b:a,to=at?a:b,dest=at?nearestLand(a.x,a.y-40,200):harbourPt();if(P.car){P.car.driver=null;P.car=null}
   startCut({kind:'ferry',dur:6,from:nearestWater(from.x,from.y+80,900),to:nearestWater(to.x,to.y+80,900),dest,title:at?'YARROWGATE':'WRENHOLD',sub:at?'The ferry back to the mainland':'The Wrenhold ferry'})}}
 /* off the island with an island job next: point at the ferry */
-{const _t=objText;objText=function(){if(!M.act&&!JOB&&M.idx>31&&M.idx<MIS.length&&!onWren(P.x,P.y))return'Take the Wrenhold ferry from the Yarrowgate docks (stand on the marker)';if(!M.act&&!JOB&&M.idx>=31&&M.idx<MIS.length&&M.a5fT>0)return'Boarding the ferry...';return _t()}}
-{const _g=objTarget;objTarget=function(){if(!M.act&&!JOB&&M.idx>31&&M.idx<MIS.length&&!onWren(P.x,P.y)){const a=ygDockPt();return{x:a.x,y:a.y,giver:1}}return _g()}}
+{const _t=objText;objText=function(){if(!M.act&&!JOB&&M.idx>31&&M.idx<36&&!onWren(P.x,P.y))return'Take the Wrenhold ferry from the Yarrowgate docks (stand on the marker)';if(!M.act&&!JOB&&M.idx>=31&&M.idx<MIS.length&&M.a5fT>0)return'Boarding the ferry...';if(!M.act&&!JOB&&M.idx>=36&&M.idx<MIS.length&&onWren(P.x,P.y))return'Take the ferry back to the mainland (stand on the marker at Wrenport)';return _t()}}
+{const _g=objTarget;objTarget=function(){if(!M.act&&!JOB&&M.idx>31&&M.idx<36&&!onWren(P.x,P.y)){const a=ygDockPt();return{x:a.x,y:a.y,giver:1}}if(!M.act&&!JOB&&M.idx>=36&&M.idx<MIS.length&&onWren(P.x,P.y)){const b=flarePt();return{x:b.x,y:b.y,giver:1}}return _g()}}
 
 /* ---------- drawn on the ground ---------- */
 function a5drawFloor(F){const x0=F.x-F.w/2,y0=F.y-F.h/2;
@@ -7381,6 +7720,114 @@ const R2=(k,m)=>6+h2(k,3,3)*m;
 {const _xs=xScreen;xScreen=function(){_xs();if(state!=='play'||P.room||!M.a5fog)return;const sx=(P.x*WMX.a+WMX.e)/DPR,sy=(P.y*WMX.a+WMX.f)/DPR,z=WMX.a/DPR,r=230*z;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
  const g=ctx.createRadialGradient(sx,sy,r*.3,sx,sy,r*1.6);g.addColorStop(0,'rgba(200,208,214,0)');g.addColorStop(1,'rgba(196,204,210,.94)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  const L=lampPt(),lx=(L.x*WMX.a+WMX.e)/DPR,ly=(L.y*WMX.a+WMX.f)/DPR,on=(Math.sin(GT*1.6)+1)/2;ctx.fillStyle='rgba(255,248,200,'+(.12+.25*on)+')';ctx.beginPath();ctx.arc(lx,ly,60*z+40,0,TAU);ctx.fill();ctx.restore()}}
+
+</script>
+<script>
+/* ================= ACT 6 SYSTEMS: Vale, Kessler and Croc, the volcano road, the ore-train ride, the seaplane flight, the floors and overlays, and the Act 6 ending ================= */
+Object.assign(CAST,{
+ Vale:{ink:1,tag:'#9fd0ff',skin:'#e8c0a0',eye:'#3a5a7a',brow:'#9a9a9a',hair:'#c9c9c9',grey:'#e0e0e0',hs:'bun',top:'coat',col:'#e8e2d6',shirtc:'#5a6a7a',fem:1,glasses:1,age:1,jaw:.92,lip:'#a8645a',ph:2.2},
+ Kessler:{ink:1,tag:'#f2c12e',skin:'#d9a07a',eye:'#3a2a1a',brow:'#4a3a2a',hair:'#5a4a3a',hs:'buzz',top:'army',col:'#c46a1a',beard:'short',age:1,jaw:1.12,lip:'#8a4a3a',ph:3.6},
+ Croc:{ink:1,tag:'#7cfc9a',skin:'#b07a50',eye:'#2a1a10',brow:'#1a1410',hair:'#1a1410',hs:'pony',top:'singlet',col:'#3a5a40',fem:1,earring:1,jaw:.95,lip:'#8a4a3a',ph:1.4}});
+Object.assign(CALL_MIN,{Vale:36,Kessler:38,Croc:41});
+Object.assign(GENERIC_PASS,{Vale:["That's the data safe. Thank you.","The mountain doesn't wait. Neither do we."],Kessler:["Not bad for a city boy.","My lads will hear about this."],Croc:["Ha! Mad as a cut snake.","Now that's how you drive a boat."]});
+Object.assign(GENERIC_FAIL,{Vale:"The mountain gives no second chances. I hope you do.",Kessler:"Dig it out and go again, son.",Croc:"The crocs say thanks. Try again."});
+Object.assign(MCHAT,{
+ 'Buried Reports':{start:[['Vale',"Mind the rocks. Some of them are the size of my car.",'worried']]},
+ 'The Books':{start:[['Tony',"(on the phone) Five checkpoints, Halloran. Go round all five.",'']]},
+ 'Iron Crown':{start:[['Kessler',"(on the phone) Night shift guards. Keep out of their torches.",'']]},
+ 'Ore Train':{start:[['Jarrah',"(on the radio) She's coming. Twenty wagons. Don't look down.",'smirk']]},
+ 'The Pit':{start:[['Monty',"This thing brakes like a cargo ship. Wish me luck.",'worried']]},
+ 'Croc Country':{start:[['Croc',"Three, two, one. Go!",'smirk']]},
+ 'Monsoon':{start:[['Fred',"Stay close, Monty. Close!",'worried']]},
+ 'Show the Books':{start:[['Hollis',"Easy now. Everyone's armed.",'worried']]}});
+
+/* the Act 6 ending, and what Act 5's ending now points at */
+{const _E=ENDTX;ENDTX=function(SGK){const g=SGK||(n=>n.toUpperCase());
+ if(END.act===6)return{place:'MOUNT CALDOR',sub:'Opal Hollow · the night every needle went off the scale',
+  L:[[1.2,6.2,'Prof. Vale saved eleven months of readings from the Iron Crown.'],[6.2,11.4,'The ledgers went round five checkpoints and reached Tony.'],[11.4,16.6,"The ore train stopped short of Goldstone, and Kessler saw the guns."],[16.6,21.8,"Croc lost a race on her own water, and Silas lost his seaplane."],[21.8,27.2,'Every boss on the Fire Coast sat at one table and read the books.'],[27.2,34.6,'Act 6 is done. Mount Caldor is about to blow.']],
+  arms:[[g('Mount Caldor'),'#ff5a36',-.6],[g('Marrin Bay'),'#f2c12e',.4],[g('Kestrel'),'#7cfc9a',-1.4],[g('Opal Hollow'),'#c9a0ff',1.7],['SILAS ???','#d7263d',-.9]],
+  who:'Gangheat: Ashlands · Act 6 done',h1:'Act 6',h1s:'Iron and Mangroves',blurb:"You got Vale's data off the mountain, took the ledgers round Pratt's checkpoints, cracked the Iron Crown safe, stopped the ore train, won Kessler and Croc over and stole Silas's seaplane. The crews are yours.",
+  roam:['FREE ROAM','The crews are with you. Mount Caldor is rumbling']};
+ const T=_E(SGK);if(END.act===5)T.roam=['ACT 6: IRON AND MANGROVES','Meet Prof. Vale at Caldor Springs'];return T}}
+
+/* Act 6 clean-up */
+{const _cl=cleanup;cleanup=function(){for(const k of['a6F','a6road','a6rocks','a6ash','a6term','a6cps','a6safe','a6dial','a6ride','a6stop','a6pit','a6segs','a6kess','a6buoys','a6bi','a6night','a6crocs','a6racers','a6plane','a6sea','a6foes','a6table','a6tension','a6flash','a6flashT'])M[k]=null;
+ a6asDez();return _cl.apply(this,arguments)}}
+
+/* ---------- each frame ---------- */
+{const _u=xUpd;xUpd=function(dt){_u(dt);if(state!=='play')return;a6rideTick(dt);a6parkTick(dt);
+ if(M.a6flash>0)M.a6flash-=dt}}
+/* riding the ore train: you walk along it while it carries you */
+function a6rideTick(dt){const T=M.mtrain;
+ if(M.xp)for(const p of M.xp)if(p.train&&!p.rm&&T){if(p.rd0===undefined)p.rd0=p.rd-T.d;p.rd=T.d+p.rd0;a6carry(p)}
+ if(T&&M.a6stop)T.v=Math.max(0,T.v-120*dt);
+ const r=M.a6ride;if(!r||!T)return;if(P.car){M.a6ride=null;return}
+ if(r.lx!==undefined){const q=a6trainPt(r.d,r.v),tx=Math.cos(q.a),ty=Math.sin(q.a),mx=P.x-r.lx,my=P.y-r.ly;r.d+=mx*tx+my*ty;r.v=clamp(r.v+mx*q.px+my*q.py,-13,13)}
+ if(r.td!==undefined)r.d+=T.d-r.td;r.td=T.d;
+ const head=T.d+30;if(r.d<head)r.d=head;
+ const q=a6trainPt(r.d,r.v);P.x=q.x;P.y=q.y;r.lx=P.x;r.ly=P.y}
+/* rewards you can use: an airboat at the Mangrove Docks, a seaplane at the old airfield */
+function a6parkTick(dt){if(M.act||M.idx<42)return;A6.pkT=(A6.pkT||0)-dt;if(A6.pkT>0)return;A6.pkT=2;
+ const d=docksPt();if(hyp(P.x-d.x,P.y-d.y)<1400&&!(A6.boat&&cars.includes(A6.boat)&&!A6.boat.dead)){const q=nearestWater(d.x,d.y-60,600);A6.boat=mkCar('jetboat',q.x,q.y,-PI/2,null,'#3a5a40');A6.boat.keep=true}
+ if(M.idx>=43){const p=planePt();if(hyp(P.x-p.x,P.y-p.y)<1400&&!(A6.sea&&cars.includes(A6.sea)&&!A6.sea.dead)){A6.sea=mkCar('heli',p.x,p.y,0,null,'#f4f4f4');A6.sea.keep=true}}}
+
+/* ---------- drawn on the ground ---------- */
+function a6drawFloor(F){const x0=F.x-F.w/2,y0=F.y-F.h/2;
+ if(F.kind==='obs'){ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(x0-10,y0-10,F.w+20,F.h+20);ctx.fillStyle='#d8d4cc';ctx.fillRect(x0,y0,F.w,F.h);ctx.fillStyle='#bcb7ad';ctx.fillRect(x0+10,y0+10,F.w-20,F.h-20);
+  ctx.fillStyle='#e8e4dc';ctx.beginPath();ctx.arc(x0+70,y0+70,48,0,TAU);ctx.fill();ctx.strokeStyle='#8a8580';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#4a4a52';ctx.fillRect(x0+66,y0+22,8,46);
+  for(let k=0;k<3;k++){const x=x0+150+k*44,y=y0+40;ctx.fillStyle='#2a2a30';ctx.fillRect(x,y,34,24);ctx.strokeStyle='#ff5a36';ctx.lineWidth=1.5;ctx.beginPath();for(let i=0;i<30;i++){const yy=y+12+Math.sin(GT*6+i*.7+k)*(4+k*2)*Math.sin(i*.4);i?ctx.lineTo(x+2+i,yy):ctx.moveTo(x+2,yy)}ctx.stroke()}
+  label('CALDOR OBSERVATORY',F.x,y0-16,12,'#9fd0ff')}
+ else if(F.kind==='office'){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x0-12,y0-12,F.w+24,F.h+24);ctx.fillStyle='#3a3430';ctx.fillRect(x0,y0,F.w,F.h);
+  ctx.fillStyle='#2a2420';for(let k=0;k<6;k++){const x=x0+30+(k%3)*140,y=y0+60+Math.floor(k/3)*130;ctx.fillRect(x,y,90,40)}
+  ctx.strokeStyle='#5a4a3a';ctx.lineWidth=5;ctx.strokeRect(x0,y0,F.w,F.h);label('IRON CROWN MINING CO.',F.x,y0-18,12,'#f2c12e');
+  const S=M.a6safe;if(S){ctx.fillStyle='#55585e';ctx.fillRect(S.x-16,S.y-16,32,32);ctx.fillStyle='#2a2c30';ctx.beginPath();ctx.arc(S.x,S.y,9,0,TAU);ctx.fill();ctx.strokeStyle='rgba(242,193,46,'+(.4+.3*Math.sin(GT*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(S.x,S.y,26,0,TAU);ctx.stroke();label('SAFE',S.x,S.y-30,10,'#f2c12e')}}
+ else if(F.kind==='air'){ctx.fillStyle='#4a4e50';ctx.fillRect(x0,y0,F.w,F.h);ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=4;ctx.setLineDash([30,24]);ctx.beginPath();ctx.moveTo(x0+20,F.y);ctx.lineTo(x0+F.w-20,F.y);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#5a4a3a';ctx.fillRect(x0+20,y0-80,140,70);ctx.fillStyle='#3a2a1a';ctx.fillRect(x0+60,y0-14,60,6);label('KESTREL OLD AIRFIELD',F.x,y0-96,12,'#9fd0ff');
+  const p=M.a6plane;if(p&&!M.a6sea)a6drawPlane(p.x,p.y,0,'#f4f4f4')}
+ else if(F.kind==='vault'){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x0-16,y0-16,F.w+32,F.h+32);ctx.fillStyle='#3a3026';ctx.fillRect(x0,y0,F.w,F.h);
+  ctx.fillStyle='rgba(0,0,0,.25)';for(let k=0;k<40;k++)ctx.fillRect(x0+h2(k,1,6)*F.w,y0+h2(k,2,6)*F.h,8+h2(k,3,6)*20,5);
+  for(const[dx,dy]of[[-.42,-.4],[.42,-.4],[-.42,.38],[.42,.38]]){const x=F.x+dx*F.w,y=F.y+dy*F.h;ctx.fillStyle='rgba(255,200,120,.12)';ctx.beginPath();ctx.arc(x,y,70,0,TAU);ctx.fill();ctx.fillStyle='#ffc070';ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.fill()}
+  const t=M.a6table;if(t){ctx.fillStyle='#5a3a22';ctx.beginPath();ctx.ellipse(t.x,t.y,64,34,0,0,TAU);ctx.fill();ctx.strokeStyle='#2a1a10';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#e8e2d6';ctx.fillRect(t.x-12,t.y-8,24,16)}
+  ctx.strokeStyle='#5a4a3a';ctx.lineWidth=6;ctx.strokeRect(x0,y0,F.w,F.h);label('OPAL HOLLOW · THE OLD SHAFT',F.x,y0-18,12,'#c9a0ff')}}
+function a6drawPlane(x,y,a,col){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(-28,-6+8,56,12);ctx.fillStyle=col;ctx.fillRect(-30,-6,60,12);ctx.fillRect(-8,-40,16,80);ctx.fillRect(-30,-16,8,32);
+ ctx.fillStyle='#2b6cb0';ctx.fillRect(14,-4,10,8);ctx.fillStyle='#d8d8d8';ctx.fillRect(-20,-30,34,6);ctx.fillRect(-20,24,34,6);ctx.restore()}
+function a6pathLine(L,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(L[0].x,L[0].y);for(const q of L)ctx.lineTo(q.x,q.y);ctx.stroke()}
+{const _xg=xGround;xGround=function(){_xg();if(state!=='play')return;
+ if(M.a6road||M.idx>36){const L=M.a6road||A6.vroad||(M.idx>36?volcRoad():null);if(L&&vis(L[L.length-1].x,L[L.length-1].y,1600)){ctx.lineCap='round';ctx.lineJoin='round';a6pathLine(L,60,'rgba(20,16,14,.5)');a6pathLine(L,44,'#5a524c');ctx.setLineDash([12,16]);a6pathLine(L,2,'rgba(255,255,255,.35)');ctx.setLineDash([]);ctx.lineCap='butt'}}
+ const F=M.a6F;if(F&&vis(F.x,F.y,Math.max(F.w,F.h)+160))a6drawFloor(F);
+ if(M.a6rocks)for(const r of M.a6rocks){if(r.t>0){const f=1-r.t/r.T;ctx.fillStyle='rgba(0,0,0,'+(.15+.35*f)+')';ctx.beginPath();ctx.arc(r.x,r.y,r.r*(.4+.6*f),0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,90,54,'+(.5+.4*Math.sin(GT*12))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,TAU);ctx.stroke();
+   const h=r.t*260;ctx.fillStyle='#4a3a30';ctx.beginPath();ctx.arc(r.x+h*.3,r.y-h,r.r*.55,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,120,40,.6)';ctx.beginPath();ctx.arc(r.x+h*.3,r.y-h,r.r*.3,0,TAU);ctx.fill()}
+  else{ctx.fillStyle='#3a302a';ctx.beginPath();ctx.arc(r.x,r.y,r.r*.5,0,TAU);ctx.fill()}}
+ if(M.a6term){const T=M.a6term;ctx.fillStyle='#2a2a30';ctx.fillRect(T.x-14,T.y-10,28,20);ctx.fillStyle='#7cfc9a';ctx.fillRect(T.x-10,T.y-6,20*(.3+.7*Math.abs(Math.sin(GT*3))),4);
+  ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(T.x-26,T.y-26,52,6);ctx.fillStyle=T.hp>T.max*.5?'#7cfc9a':T.hp>T.max*.25?'#ffc93c':'#ff5a5a';ctx.fillRect(T.x-26,T.y-26,52*clamp(T.hp/T.max,0,1),6);label('DRIVES',T.x,T.y-32,9,'#9fd0ff')}
+ if(M.a6cps)for(const cp of M.a6cps){if(!vis(cp.x,cp.y,700))continue;ctx.lineCap='round';ctx.setLineDash([6,10]);a6pathLine(cp.by,26,'rgba(140,110,70,.45)');ctx.setLineDash([]);ctx.lineCap='butt';
+  ctx.strokeStyle='rgba(255,60,60,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cp.x,cp.y,240,0,TAU);ctx.stroke();ctx.fillStyle='rgba(255,60,60,.12)';ctx.beginPath();ctx.arc(cp.x,cp.y,130,0,TAU);ctx.fill();
+  const px=-Math.sin(cp.a),py=Math.cos(cp.a);for(let k=-2;k<=2;k++){const x=cp.x+Math.cos(cp.a)*40+px*k*14,y=cp.y+Math.sin(cp.a)*40+py*k*14;ctx.fillStyle=k%2?'#fff':'#d7263d';ctx.fillRect(x-6,y-3,12,6)}label('CHECKPOINT',cp.x,cp.y-60,10,'#ff8a7a')}
+ if(M.a6pit){const C=M.a6pit;if(vis(C.x,C.y,C.ro+80)){ctx.fillStyle='#7a5a3a';ctx.beginPath();ctx.arc(C.x,C.y,C.ro,0,TAU);ctx.fill();ctx.fillStyle='#a07a4a';ctx.beginPath();ctx.arc(C.x,C.y,C.rr+60,0,TAU);ctx.fill();
+   for(let k=5;k>=0;k--){ctx.fillStyle=['#2a1a10','#3a2414','#4a3020','#5a3a26','#6a4a30','#7a5a3a'][k];ctx.beginPath();ctx.arc(C.x,C.y,C.r*(k+1)/6,0,TAU);ctx.fill()}
+   const S=M.a6segs;if(S)for(const g of S){if(!g.st)continue;ctx.fillStyle=g.st===2?'#1a100a':'rgba(255,90,54,'+(.35+.3*Math.sin(GT*14))+')';ctx.beginPath();ctx.arc(C.x,C.y,C.rr-50,g.a0,g.a0+TAU/12);ctx.arc(C.x,C.y,C.r,g.a0+TAU/12,g.a0,true);ctx.closePath();ctx.fill()}
+   label('GOLDSTONE OPEN PIT',C.x,C.y-C.ro-14,12,'#f2c12e')}}
+ if(M.a6buoys){const L=M.a6buoys;for(let i=1;i<L.length;i++){const b=L[i];if(!vis(b.x,b.y,40))continue;const nx=i===M.a6bi;ctx.fillStyle=i<M.a6bi?'#7a4a20':'#ff9f1c';ctx.beginPath();ctx.arc(b.x,b.y,nx?10:7,0,TAU);ctx.fill();if(nx){ctx.strokeStyle='rgba(255,159,28,'+(.5+.4*Math.sin(GT*6))+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,130,0,TAU);ctx.stroke()}}}
+ if(M.a6crocs)for(const k of M.a6crocs){if(!vis(k.x,k.y,40))continue;const up=clamp(k.t/.6,0,1)*clamp((k.life-k.t)/.6,0,1);ctx.save();ctx.translate(k.x,k.y);ctx.rotate(k.a);ctx.globalAlpha=.3+.7*up;ctx.fillStyle='#2f3a20';ctx.beginPath();ctx.ellipse(0,0,28,7,0,0,TAU);ctx.fill();ctx.fillStyle='#ffe08a';ctx.fillRect(18,-4,3,3);ctx.fillRect(18,2,3,3);ctx.restore();
+  if(k.t<.6){ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(k.x,k.y,20+k.t*40,0,TAU);ctx.stroke()}}
+ if(!M.act&&M.idx>=43&&A6.sea&&!A6.sea.dead&&P.car!==A6.sea&&vis(A6.sea.x,A6.sea.y,60))label('SEAPLANE',A6.sea.x,A6.sea.y-34,10,'#9fd0ff');
+ if(!M.act&&M.idx>=42&&A6.boat&&!A6.boat.dead&&P.car!==A6.boat&&vis(A6.boat.x,A6.boat.y,60))label('AIRBOAT',A6.boat.x,A6.boat.y-26,10,'#7cfc9a')}}
+
+/* ---------- on the screen: ash, the night race, the safe dial, the tension meter ---------- */
+{const _xs=xScreen;xScreen=function(){_xs();if(state!=='play'||P.room)return;const toS=(x,y)=>[(x*WMX.a+WMX.e)/DPR,(y*WMX.a+WMX.f)/DPR],z=WMX.a/DPR;
+ ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
+ if(M.a6ash){ctx.fillStyle='rgba(90,80,74,.28)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(200,196,190,.55)';for(let k=0;k<70;k++){const x=(h2(k,1,9)*W+GT*(20+k%7*6))%W,y=(h2(k,2,9)*H+GT*(40+k%5*12))%H;ctx.fillRect(x,y,2,2)}}
+ if(M.a6night){const[sx,sy]=toS(P.x,P.y),r=260*z;const g=ctx.createRadialGradient(sx,sy,r*.25,sx,sy,r*1.4);g.addColorStop(0,'rgba(4,8,16,0)');g.addColorStop(1,'rgba(4,8,16,.9)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const L=M.a6buoys;if(L)for(let i=Math.max(1,M.a6bi||1);i<Math.min(L.length,(M.a6bi||1)+3);i++){const[bx,by]=toS(L[i].x,L[i].y),f=i===M.a6bi?1:.5;const gg=ctx.createRadialGradient(bx,by,0,bx,by,40*z+16);gg.addColorStop(0,'rgba(255,159,28,'+(.7*f)+')');gg.addColorStop(1,'rgba(255,159,28,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(bx,by,40*z+16,0,TAU);ctx.fill()}
+  if(M.a6racers)for(const c of M.a6racers){if(c.dead)continue;const[cx,cy]=toS(c.x,c.y);ctx.fillStyle='rgba(255,240,200,.5)';ctx.beginPath();ctx.arc(cx,cy,4,0,TAU);ctx.fill()}}
+ if(M.a6flash>0){ctx.fillStyle='rgba(230,240,255,'+(M.a6flash*1.6)+')';ctx.fillRect(0,0,W,H)}
+ const D=M.a6dial;if(D){const cx=W/2,cy=H*.62,R0=70;ctx.fillStyle='rgba(10,10,14,.82)';ctx.beginPath();ctx.arc(cx,cy,R0+18,0,TAU);ctx.fill();ctx.strokeStyle='#55585e';ctx.lineWidth=12;ctx.beginPath();ctx.arc(cx,cy,R0,0,TAU);ctx.stroke();
+  const w=.32-D.dial*.05;ctx.strokeStyle='#7cfc9a';ctx.beginPath();ctx.arc(cx,cy,R0,D.win-w-PI/2,D.win+w-PI/2);ctx.stroke();ctx.strokeStyle='#f2c12e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(D.ndl-PI/2)*(R0+8),cy+Math.sin(D.ndl-PI/2)*(R0+8));ctx.stroke();
+  ctx.textAlign='center';ctx.font='600 13px Barlow, sans-serif';otext('DIAL '+(D.dial+1)+' OF 3 · SPACE',cx,cy+R0+34,'#fff',3);for(let k=0;k<3;k++){ctx.fillStyle=k<D.miss?'#ff5a5a':'#3a3a40';ctx.beginPath();ctx.arc(cx-20+k*20,cy,6,0,TAU);ctx.fill()}}
+ if(M.a6tension!=null){const w=220,x=W/2-w/2,y=74,t=clamp(M.a6tension/100,0,1);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x-4,y-4,w+8,18);ctx.fillStyle=t>.7?'#ff5a5a':t>.4?'#ffc93c':'#7cfc9a';ctx.fillRect(x,y,w*t,10);ctx.textAlign='center';ctx.font='600 12px Barlow, sans-serif';otext('TENSION AT THE TABLE',W/2,y+26,'#fff',3)}
+ ctx.restore()}}
+/* Mount Caldor is warm: no frostbite on the volcano's slopes */
+{const _ca=coldAt;coldAt=function(x,y){if(typeof VOLC!=='undefined'&&hyp(x-VOLC.x,y-VOLC.y)<2800)return 0;return _ca(x,y)}}
 
 </script>
 <script>
@@ -7727,7 +8174,15 @@ Object.assign(SETS,{
   g.fillStyle=gfill(g,0,h*.58,0,h,[[0,'#3a4a66'],[1,'#0c1220']]);g.fillRect(0,h*.58,w,h*.42);g.strokeStyle='rgba(255,210,160,.25)';g.lineWidth=1.5;for(let k=0;k<30;k++){const y=h*(.6+h2(k,1,5)*.3),x=h2(k,2,5)*w,l=w*(.03+h2(k,3,5)*.06);g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y);g.stroke()}
   g.fillStyle='#141a14';g.beginPath();g.moveTo(0,h*.62);g.lineTo(w*.3,h*.56);g.lineTo(w*.42,h*.64);g.lineTo(w*.42,h);g.lineTo(0,h);g.fill();
   const tx=w*.2,tw=w*.05;g.fillStyle='#e8e2d6';g.beginPath();g.moveTo(tx-tw*.6,h*.58);g.lineTo(tx-tw*.4,h*.2);g.lineTo(tx+tw*.4,h*.2);g.lineTo(tx+tw*.6,h*.58);g.fill();g.fillStyle='#b23a48';g.fillRect(tx-tw*.5,h*.34,tw,h*.04);g.fillRect(tx-tw*.55,h*.48,tw*1.1,h*.04);
-  g.fillStyle='#22262c';g.fillRect(tx-tw*.55,h*.14,tw*1.1,h*.06);rglow(g,tx,h*.17,w*.05,'rgba(255,245,200,1)',.8)}
+  g.fillStyle='#22262c';g.fillRect(tx-tw*.55,h*.14,tw*1.1,h*.06);rglow(g,tx,h*.17,w*.05,'rgba(255,245,200,1)',.8)},
+ /* the Caldor observatory at night: the mountain glowing behind the glass, the drums scratching */
+ observatory(g,w,h){g.fillStyle=gfill(g,0,0,0,h,[[0,'#120a10'],[.5,'#2a1416'],[1,'#0c0808']]);g.fillRect(0,0,w,h);stars(g,w,h,30,.25,41);
+  const mx=w*.68;g.fillStyle='#1a1010';g.beginPath();g.moveTo(w*.3,h*.62);g.lineTo(mx-w*.06,h*.26);g.lineTo(mx+w*.06,h*.26);g.lineTo(w*1.05,h*.62);g.fill();rglow(g,mx,h*.26,w*.12,'rgba(255,90,30,1)',.8);
+  g.strokeStyle='rgba(255,120,40,.7)';g.lineWidth=Math.max(2,w*.004);for(const dx of[-.03,.01,.04]){g.beginPath();g.moveTo(mx+w*dx,h*.27);g.quadraticCurveTo(mx+w*dx*2,h*.45,mx+w*dx*3.2,h*.6);g.stroke()}
+  g.fillStyle='rgba(40,30,30,.85)';g.fillRect(0,0,w*.06,h);g.fillRect(w*.94,0,w*.06,h);g.fillRect(0,0,w,h*.05);g.fillRect(w*.47,0,w*.02,h*.62);
+  g.fillStyle='#1c1a1c';g.fillRect(0,h*.62,w,h*.38);g.fillStyle='#2a2628';g.fillRect(w*.08,h*.66,w*.84,h*.08);
+  for(let k=0;k<4;k++){const x=w*(.12+k*.2),y=h*.67;g.fillStyle='#d8d4cc';g.fillRect(x,y,w*.14,h*.05);g.strokeStyle='#c4381c';g.lineWidth=Math.max(1.5,w*.002);g.beginPath();for(let i=0;i<=40;i++){const xx=x+i/40*w*.14,yy=y+h*.025+Math.sin(i*.9+k)*h*.02*(i/40)*(1+k*.4);i?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke()}
+  rglow(g,w*.5,h*.7,w*.3,'rgba(255,80,30,1)',.18);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,h*.86,w,h*.14)}
 });
 Object.assign(SCENES,{
  tonycall:{set:'penthouse',cast:['Tony'],key:1,rim:'#b46cff',tint:'rgba(60,10,90,.2)',seat:'Tony',keyc:'#d9b3ff',title:['VIPER TOWER','Tony on the phone · the night Silas called'],bokeh:['#c77dff','#ffd27a']},
@@ -7741,6 +8196,8 @@ Object.assign(SCENES,{
  hollis:{set:'opal',cast:['Hollis','Dez'],key:-1,rim:'#ffb35c',tint:'rgba(40,15,5,.18)',keyc:'#ffc27a',title:['OPAL HOLLOW',"Hollis's dugout · forty metres down"],bokeh:['#5ad1ff','#ff7ad9','#7dffb0','#ffd166']},
  monty:{set:'cellblock',cast:['Monty','Dez','Rusty'],key:1,rim:'#ff5a5a',tint:'rgba(60,5,10,.18)',keyc:'#ffd0c0',title:['BLACKWATER PRISON','Cell nine · the lights come back'],bokeh:['#ff3b3b','#ffd27a']},
  lightdawn:{set:'capewren',cast:['Mack','Monty','Dez','Rusty'],key:1,rim:'#ffc27a',tint:'rgba(255,160,90,.08)',keyc:'#fff0d6',title:['THE CAPE WREN LIGHT','Wrenhold · dawn'],bokeh:['#ffd27a','#ffb36b']},
+ vale:{set:'observatory',cast:['Vale','Dez'],key:1,rim:'#ff7a3c',tint:'rgba(80,20,10,.18)',keyc:'#ffd0b0',title:['CALDOR SPRINGS','The foot of Mount Caldor · ash on the wind'],bokeh:['#ff7a3c','#ffd27a']},
+ seismo:{set:'observatory',cast:['Vale'],key:-1,rim:'#ff5a36',tint:'rgba(120,20,10,.22)',keyc:'#ffc0a0',title:['CALDOR OBSERVATORY','Every needle off the scale'],bokeh:['#ff5a36','#ffae5c']},
  blackwater:{set:'railyard',cast:['Fred','Jarrah','Dez'],key:1,rim:'#ffae5c',tint:'rgba(30,15,40,.18)',dust:1,keyc:'#ffd0a0',title:['REDWELL RAIL YARDS','The black truck · midnight'],bokeh:['#ffae5c','#fff2c8']}
 });
 /* which talks play as cutscenes: mission, the start of its first line, scene */
@@ -7748,7 +8205,8 @@ const CINES=[['Beers Tomorrow',"Monty's phone. Half buried",'wharf'],['Back Door
  ['Get Out of Town','Every copper in Port Solano','wanted'],['Get Out of Town',"We're out!",'out'],
  ['Road Train',"Tank's dry.",'jarrah1'],['Down the Hole',"Mine's mine again.",'hollis'],["Riders' Reckoning",'Touchdown!','blackwater'],
  ['Family Business','Dez. Silas called','tonycall'],['Cash Cage','(on the radio) I see you','ledger'],['Club Night','Sit down, Dez.','rook1'],
- ['Blackwater','Took your time','monty'],['Hold the Light',"Dawn. We're still here",'lightdawn']];
+ ['Blackwater','Took your time','monty'],['Hold the Light',"Dawn. We're still here",'lightdawn'],
+ ['Buried Reports',"You're Dez? Tilly said",'vale'],['Show the Books',"(on the phone) Dez, it's Vale",'seismo']];
 const miss=[];
 for(const[mn,start,key]of CINES){const m=MIS.find(q=>q.n===mn);if(!m||typeof m.steps!=='function'){miss.push(mn);continue}const f=m.steps;
  m.steps=function(){const arr=f.apply(this,arguments);if(Array.isArray(arr))for(const s of arr)if(s&&s.k==='talk'&&s.lines&&s.lines[0]&&String(s.lines[0][1]).startsWith(start)){s.cine=key;break}return arr}}
@@ -8069,7 +8527,52 @@ const STRAT={
  'Turn Back'(s,I){if(s.k==='go'){I.veh='ref';I.fight='none'}if(s.k==='fn'&&s.f){I.veh='foot';I.fight='none';I.to=s.f;I.r=10;I.stop=true;I.still=true}},
  'Hold the Light'(s,I){if(s.k!=='fn'||!s.lamp)return;I.veh='foot';const L=s.lamp;const near=(s.list||[]).filter(alive).filter(p=>hyp(p.x-L.x,p.y-L.y)<520);
   I.foes=near;I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,L);const low=!(P.ammo[1]>6||P.ammo[2]>10);
-  if(low&&(M.a5ct||0)<=0){I.foes=[];I.to=s.crate;I.r=10;I.stop=false}else if(!near.length){I.to={x:L.x,y:L.y+50};I.r=30}}};
+  if(low&&(M.a5ct||0)<=0){I.foes=[];I.to=s.crate;I.r=10;I.stop=false}else if(!near.length){I.to={x:L.x,y:L.y+50};I.r=30}},
+ 'Buried Reports'(s,I){if(s.k==='fn'&&s.L){I.veh='ref';I.fight='none';I.stop=false;I.r=60}
+  if(s.k==='fn'&&s.vale){I.veh='foot';const F=s.F;I.foes=(s.list||[]).filter(alive).filter(p=>hyp(p.x-F.x,p.y-F.y)<560);I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,s.vale);if(!I.foes.length){I.to={x:F.x,y:F.y+40};I.r=30}}},
+ 'The Books'(s,I){if(s.k==='fn'&&s.cps){I.veh='car';I.fight='none';I.stop=false;I.r=60;if((s.i||0)>=5){I.r=40;I.stop=true}else if(P.car&&stars()===0)I.custom=booksBot}},
+ 'Iron Crown'(s,I){if(s.k==='fn'&&s.safe){I.veh='foot';I.fight='none';I.custom=safeBot}
+  if(s.k==='fn'&&s.list){I.veh='any';I.r=60;I.stop=false;I.engage=160}},
+ 'Ore Train'(s,I){if(s.k==='fn'&&s.T&&!s.list){I.veh='foot';I.fight='none';I.custom=boardBot}if(s.k==='fn'&&s.list){I.veh='foot';I.custom=rideBot}},
+ 'The Pit'(s,I){if(s.k==='fn'&&s.segs){I.veh='ref';I.custom=pitBot}},
+ 'Croc Country'(s,I){if(s.k==='fn'&&s.L){I.veh='ref';I.fight='none';I.custom=raceBot}},
+ 'Monsoon'(s,I){if(s.k==='fn'&&s.fred){I.veh='foot';const f=s.fred;I.foes=(s.list||[]).filter(alive).filter(p=>D(p,f)<460||D(p,P)<300);I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,f);if(!I.foes.length){I.to=s.pl;I.r=20;I.stop=true}}
+  if(s.k==='fn'&&s.foes){I.custom=planeBot}},
+ 'Show the Books'(s,I){if(s.k==='fn'&&s.crew){I.veh='foot';I.custom=tableBot}}};
+/* the Iron Crown safe: reach it out of the torches, then stop the needle in the green */
+function safeBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40),t=s.safe,d=D(t,P);
+ if(d>18){if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,6,{watch,walk:d<40});return}
+ if(!M.a6dial)return;const w=.32-s.dial*.05,sp=(1.4+s.dial*.55)*(DIFF.eAcc||1),lead=s.ndl+s.dir*sp*.05;if(Math.abs(ad(lead,s.win))<w*.55&&GT>(PB.A.dialT||0)){keys.Space=true;PB.A.dialT=GT+.4}}
+/* the ore train: wait on the gantry for the back wagons */
+function boardBot(s,I){const g=gantryPt();if(D(g,P)>6)navFoot(g,3,{sprint:D(g,P)>60})}
+/* on the train: shoot whoever is in reach, keep walking to the engine */
+function rideBot(s,I){const A=PB.A,T=s.T,goal=a6trainPt(T.d+10,0);const foes=(s.list||[]).filter(alive).filter(p=>D(p,P)<320&&los(P.x,P.y,p.x,p.y));const f=nearest(foes);
+ P.w=bestGun();if(f&&P.w){if(A.foe!==f){A.foe=f;A.react=PB.S.react}aimAt(f);if(A.react<=0)mDown=true;if(D(f,P)<200)return}
+ stick(goal.x-P.x,goal.y-P.y,1);keys.ShiftLeft=true}
+/* the pit: ram Kessler from the outside of the rim, never across the cracks */
+function pitBot(s,I){const C=s.C,k=s.kc,c=P.car;if(!c||c!==M.ref){getIn(M.ref);return}
+ const pk=(x,y,r)=>{const a=Math.atan2(y-C.y,x-C.x),rr=Math.max(r,hyp(x-C.x,y-C.y));return{x:C.x+Math.cos(a)*rr,y:C.y+Math.sin(a)*rr}};
+ if(k.stopped){navCar({x:k.x,y:k.y},180,{stop:true});return}
+ const t=pk(k.x+(k.vx||0)*.35,k.y+(k.vy||0)*.35,C.rr+20),here=hyp(c.x-C.x,c.y-C.y);let to=t;
+ const a=Math.atan2(c.y-C.y,c.x-C.x);for(const g of s.segs){if(!g.st)continue;const da=Math.abs(ad(a+.35,g.a0+TAU/24));if(da<TAU/18){to=pk(t.x,t.y,C.rr+90);break}}
+ if(here<C.rr-10)to=pk(c.x,c.y,C.rr+80);steerCar(c,to,{},1e9,0)}
+/* the airboat race: full throttle buoy to buoy, cut the corner, swerve round crocs */
+function raceBot(s,I){const c=P.car;if(!c||c!==M.ref){getIn(M.ref);return}
+ const b=s.L[Math.min(s.bi,s.L.length-1)],b2=s.L[Math.min(s.bi+1,s.L.length-1)],near=D(b,c)<170&&b2!==b;let to=near?{x:b.x*.4+b2.x*.6,y:b.y*.4+b2.y*.6}:{x:b.x,y:b.y};
+ const a=Math.atan2(to.y-c.y,to.x-c.x),fx=Math.cos(a),fy=Math.sin(a);for(const k of s.crocs||[]){if(k.hit)continue;const dx=k.x-c.x,dy=k.y-c.y,ah=dx*fx+dy*fy,sd=-dx*fy+dy*fx;if(ah>0&&ah<240&&Math.abs(sd)<55){const g=sd>0?-1:1;to={x:c.x+fx*ah-fy*g*80,y:c.y+fy*ah+fx*g*80};break}}
+ steerCar(c,to,{},1e9,0)}
+/* the checkpoints: road to the start of the dirt track, then straight round it */
+function booksBot(s,I){const c=P.car,cp=s.cps[s.i];if(!cp)return;const b0=cp.by[0];
+ if(s.bi===0&&D(b0,c)>260){navCar(b0,120,{});return}
+ const b=cp.by[Math.min(s.bi,cp.by.length-1)];steerCar(c,b,{careful:true},D(b,c)+300,0)}
+/* the seaplane door: pick the nearest of Silas's planes and keep firing */
+function planeBot(s,I){const A=PB.A,f=nearest((s.foes||[]).filter(q=>!q.dead));if(!f)return;if(A.foe!==f){A.foe=f;A.react=PB.S.react}P.w=bestGun()||2;aimAt(f);if(A.react<=0&&D(f,P)<520)mDown=true}
+/* the bosses' table: watch who keeps looking at the table, check them, deal with any of Silas's men */
+function tableBot(s,I){const A=PB.A;if(A.tbS!==s){A.tbS=s;A.stare=new Map();A.tbT=0}A.tbT+=A.dt;
+ const out=s.moles.filter(m=>m.out&&alive(m));if(out.length){fight(nearest(out),{...I,fight:'guns',strafe:false});return}
+ const live=s.crew.filter(p=>!p.checked&&alive(p));for(const p of live){const ang=Math.abs(ad(p.a,Math.atan2(s.tb.y-p.y,s.tb.x-p.x)));if(ang<.45)A.stare.set(p,(A.stare.get(p)||0)+A.dt)}
+ if(A.tbT<6&&!live.some(p=>(A.stare.get(p)||0)>2.5)){if(D(s.tb,P)>200)navFoot({x:s.tb.x,y:s.tb.y+120},20,{});return}
+ let b=null,bs=-1;for(const p of live){const v=(A.stare.get(p)||0)-D(p,P)/400;if(v>bs){bs=v;b=p}}if(!b)return;const d=D(b,P);if(d>18)navFoot({x:b.x+(b.vx||0)*.3,y:b.y+(b.vy||0)*.3},10,{sprint:d>80,walk:d<40})}
 /* the ferry deck: wait in a hiding spot, move on before they search it, never cross a torch */
 function ferryBot(s,I){const hands=(s.hands||[]).concat(s.search?[s.search.p]:[]).filter(g=>!g.rm);
  const watch=hands.map(g=>({x:g.x+(g.vx||0)*.5,y:g.y+(g.vy||0)*.5,a:g.a,r:110,half:.36,pad:34}));
