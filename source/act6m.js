@@ -9,7 +9,7 @@ const cityMid=C=>({x:C.x0+C.w/2,y:C.y0+C.h/2});
 const a6floor=(key,at,w,h,kind)=>a5floor('a6'+key,at,w,h,kind);
 const IRON={shirt:'#4a3a2a',hair:'#111',band:'#f2c12e'};
 Object.assign(LOOKS,{
- Vale:{name:'Vale',shirt:'#e8e2d6',hair:'#c9c9c9',skin:'#e8c0a0',hs:'bun'},
+ Vale:{name:'Vale',shirt:'#7a6a3a',hair:'#5a2e22',skin:'#d9a27a',hs:'bob'},
  Kessler:{name:'Kessler',shirt:'#c46a1a',hair:'#5a4a3a',skin:'#d9a07a',hs:'buzz',hat:'#f2c12e'},
  Croc:{name:'Croc',shirt:'#3a5a40',hair:'#1a1410',skin:'#b07a50',hs:'topknot'}});
 

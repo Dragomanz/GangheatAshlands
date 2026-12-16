@@ -41,6 +41,8 @@ function* introJob(){
  window.INTRO.p=1}
 (function(){
  const I=window.INTRO;let el=null;try{el=document.getElementById('ghs')}catch(e){}
+ /* start the card's animations only now, when the page can finally paint: on a slow PC the scripts above can take long enough that the card would otherwise have played (and hidden itself) before the first frame was shown */
+ try{if(el){el.classList.add('go');I.t0=performance.now()}}catch(e){}
  let it=null;try{it=introJob()}catch(e){console.error(e);I.done=true}
  const bar=el&&el.querySelector?el.querySelector('.bar i'):null;
  I.on=!!el;

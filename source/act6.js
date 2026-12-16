@@ -1,6 +1,6 @@
 /* ================= ACT 6 SYSTEMS: Vale, Kessler and Croc, the volcano road, the ore-train ride, the seaplane flight, the floors and overlays, and the Act 6 ending ================= */
 Object.assign(CAST,{
- Vale:{ink:1,tag:'#9fd0ff',skin:'#e8c0a0',eye:'#3a5a7a',brow:'#9a9a9a',hair:'#c9c9c9',grey:'#e0e0e0',hs:'bun',top:'coat',col:'#e8e2d6',shirtc:'#5a6a7a',fem:1,glasses:1,age:1,jaw:.92,lip:'#a8645a',ph:2.2},
+ Vale:{ink:1,tag:'#9fd0ff',skin:'#d9a27a',eye:'#3a5a3a',brow:'#4a2a1e',hair:'#5a2e22',grey:'#9a8f88',hs:'bob',top:'coat',col:'#7a6a3a',shirtc:'#e07a2a',fem:1,earring:'#ffd23f',jaw:.95,lip:'#a8504a',ph:2.2},
  Kessler:{ink:1,tag:'#f2c12e',skin:'#d9a07a',eye:'#3a2a1a',brow:'#4a3a2a',hair:'#5a4a3a',hs:'buzz',top:'army',col:'#c46a1a',beard:'short',age:1,jaw:1.12,lip:'#8a4a3a',ph:3.6},
  Croc:{ink:1,tag:'#7cfc9a',skin:'#b07a50',eye:'#2a1a10',brow:'#1a1410',hair:'#1a1410',hs:'pony',top:'singlet',col:'#3a5a40',fem:1,earring:1,jaw:.95,lip:'#8a4a3a',ph:1.4}});
 Object.assign(CALL_MIN,{Vale:36,Kessler:38,Croc:41});

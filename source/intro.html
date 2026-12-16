@@ -1,0 +1,48 @@
+<div id="ghs" role="img" aria-label="Gang Heat Studios">
+<style>
+#ghs{position:fixed;inset:0;z-index:99;background:#050506;display:grid;place-items:center;overflow:hidden;user-select:none;-webkit-user-select:none;animation:ghsSafe .6s linear 18s forwards}
+#ghs.out{opacity:0;pointer-events:none;transition:opacity .7s ease}
+@keyframes ghsSafe{to{opacity:0;visibility:hidden}}
+#ghs .glow{position:absolute;left:50%;top:44%;width:90vmin;height:90vmin;margin:-45vmin 0 0 -45vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,96,20,.28) 0%,rgba(255,70,10,.08) 38%,rgba(0,0,0,0) 64%);opacity:0;transform:scale(.6);animation:ghsGlow 3.2s ease-out .35s forwards,ghsBreathe 2.6s ease-in-out 3.6s infinite alternate}
+#ghs .stack{position:relative;display:flex;flex-direction:column;align-items:center}
+#ghs .mark{width:min(17vmin,132px);height:min(17vmin,132px);opacity:0;transform:scale(.55) rotate(-8deg);animation:ghsMark .9s cubic-bezier(.2,1.5,.4,1) .3s forwards}
+#ghs .mark svg{width:100%;height:100%;display:block}
+#ghs .flame{transform-origin:50% 88%;animation:ghsFlick 1.1s ease-in-out 1.2s infinite alternate}
+#ghs .clip{overflow:hidden;margin-top:min(3.4vmin,26px);padding:0 .1em}
+#ghs .word{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-size:min(12vmin,104px);line-height:1;color:#f6f1ea;letter-spacing:.04em;white-space:nowrap;transform:translateY(105%);animation:ghsUp .75s cubic-bezier(.2,.9,.2,1) 1s forwards}
+#ghs .word b{font-weight:400;color:#ff7a1f}
+#ghs .rule{width:min(56vmin,440px);height:3px;margin-top:min(2vmin,14px);background:linear-gradient(90deg,rgba(255,122,31,0),#ff7a1f 22%,#ffc24a 50%,#ff7a1f 78%,rgba(255,122,31,0));transform:scaleX(0);animation:ghsRule .8s ease-out 1.55s forwards}
+#ghs .studios{margin-top:min(1.8vmin,12px);font:600 min(3.2vmin,22px)/1 Barlow,'Helvetica Neue',Arial,sans-serif;letter-spacing:.9em;padding-left:.9em;color:#ffb36b;opacity:0;transform:translateY(8px);animation:ghsFade .7s ease-out 1.9s forwards}
+#ghs .foot{position:absolute;left:50%;bottom:min(7vh,56px);width:min(46vmin,320px);margin-left:calc(min(46vmin,320px) / -2);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:ghsFade .6s ease-out 2.4s forwards}
+#ghs .load{font:600 11px/1 Barlow,'Helvetica Neue',Arial,sans-serif;letter-spacing:.32em;color:rgba(255,255,255,.55);text-transform:uppercase}
+#ghs .bar{width:100%;height:2px;background:rgba(255,255,255,.12);overflow:hidden;border-radius:2px}
+#ghs .bar i{display:block;height:100%;background:#ff7a1f;transform-origin:0 50%;transform:scaleX(0);transition:transform .25s linear}
+#ghs .skip{position:absolute;right:18px;bottom:16px;font:600 11px/1 Barlow,Arial,sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.35);opacity:0;animation:ghsFade .5s ease-out 2.8s forwards}
+@keyframes ghsGlow{to{opacity:1;transform:scale(1)}}
+@keyframes ghsBreathe{from{opacity:1;transform:scale(1)}to{opacity:.7;transform:scale(1.06)}}
+@keyframes ghsMark{to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes ghsFlick{from{transform:scale(1,1)}to{transform:scale(.96,1.05)}}
+@keyframes ghsUp{to{transform:translateY(0)}}
+@keyframes ghsRule{to{transform:scaleX(1)}}
+@keyframes ghsFade{to{opacity:1;transform:none}}
+#ghs:not(.go) *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){#ghs *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* Windows with animation effects off asks for reduced motion, and the page then turns every animation off, which left the card's logo hidden at its start pose. Show it finished instead. */
+@media (prefers-reduced-motion:reduce){#ghs .glow,#ghs .mark,#ghs .word,#ghs .rule,#ghs .studios,#ghs .foot,#ghs .skip{opacity:1!important;transform:none!important}#ghs .skip{opacity:.9!important}}
+</style>
+<div class="glow"></div>
+<div class="stack">
+ <div class="mark"><svg viewBox="0 0 100 100" aria-hidden="true">
+  <defs><linearGradient id="ghsF" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d12"/><stop offset=".55" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffd36a"/></linearGradient></defs>
+  <path d="M50 4 L92 27 L92 73 L50 96 L8 73 L8 27 Z" fill="none" stroke="#ff7a1f" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M50 12 L85 31 L85 69 L50 88 L15 69 L15 31 Z" fill="#120c09"/>
+  <g class="flame"><path d="M51 18 C55 30 68 36 68 54 C68 67 60 77 50 77 C39 77 31 68 32 56 C33 46 39 41 41 33 C45 40 44 46 48 49 C50 40 47 28 51 18 Z" fill="url(#ghsF)"/>
+  <path d="M50 50 C53 56 59 59 58 66 C57 72 53 75 49.5 75 C45 75 42 71 42.5 66.5 C43 62 47 60 50 50 Z" fill="#fff1c4"/></g>
+ </svg></div>
+ <div class="clip"><div class="word">GANG <b>HEAT</b></div></div>
+ <div class="rule"></div>
+ <div class="studios">STUDIOS</div>
+</div>
+<div class="foot"><div class="load">Loading the Fire Coast</div><div class="bar"><i></i></div></div>
+<div class="skip">Click or press any key to skip</div>
+</div>
