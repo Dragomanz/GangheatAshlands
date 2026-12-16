@@ -24,7 +24,7 @@ for(const name of['drawBeacon','drawPin']){const f=window[name];if(typeof f!=='f
 
 /* ---------- 4. indoors means indoors ---------- */
 const A7OUT={deck:1,cliff:1,air:1};
-function a7room(){if(typeof M==='undefined'||!M)return null;for(const F of[M.a3F,M.a4F,M.a5F,M.a6F]){if(!F||!isFinite(F.x)||(F.kind&&A7OUT[F.kind]))continue;
+function a7room(){if(typeof M==='undefined'||!M)return null;for(const F of[M.a3F,M.a4F,M.a5F,M.a6F,...(typeof A6LING!=="undefined"?A6LING.map(g=>g.F):[])]){if(!F||!isFinite(F.x)||(F.kind&&A7OUT[F.kind]))continue;
   if(Math.abs(P.x-F.x)<F.w/2&&Math.abs(P.y-F.y)<F.h/2)return F}return null}
 {const _in=inside;inside=function(){return _in()||!!a7room()}}
 {const _gu=gpsUpd;gpsUpd=function(dt){if(inside()){GPS.main=null;GPS.way=null;GPS.tm=0;GPS.tw=0;return}return _gu(dt)}}
@@ -64,3 +64,11 @@ function a7prep(lines){if(!lines||lines._a7)return;
    ctx.fillStyle='#0d1418';ctx.strokeStyle='#0d1418';const ix=x0+12,iy=by+1;
    if(v==='phone'){for(let k=0;k<3;k++)ctx.fillRect(ix+k*4,iy+3-k*3,3,3+k*3)}else{ctx.lineWidth=1.8;for(let k=1;k<=2;k++){ctx.beginPath();ctx.arc(ix+2,iy+1,k*3.6,-.9,.9);ctx.stroke()}ctx.beginPath();ctx.arc(ix+2,iy+1,1.6,0,TAU);ctx.fill()}
    ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(V.tag,x0+24,by+1);ctx.restore()}}}}
+
+/* Dec 16 tracker notes: no wanted level left over once a mission is passed */
+{const _pm=passMission;passMission=function(){const r=_pm.apply(this,arguments);try{heat=0;lastSeen=-99;for(const c of cars)if(c.driver==='cop'&&!c.dead){c.chase=false;c.home=null;c.path=null;c.back=GT+60}
+ for(const p of (typeof peds!=='undefined'?peds:[]))if(p.cop&&p.st==='chase'){p.st='idle'}}catch(e){}return r}}
+/* minigames own Space and the mouse: no gunfire or drive-bys while one is up */
+function a7mini(){return typeof M!=='undefined'&&M&&!!(M.a6dial||M.minigame)}
+{const _a=attack;attack=function(){if(a7mini())return;return _a.apply(this,arguments)}}
+{const _d=driveBy;driveBy=function(){if(a7mini())return;return _d.apply(this,arguments)}}

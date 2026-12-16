@@ -26,7 +26,7 @@ Object.assign(MCHAT,{
  const T=_E(SGK);if(END.act===5)T.roam=['ACT 6: IRON AND MANGROVES','Meet Prof. Vale at Caldor Springs'];return T}}
 
 /* Act 6 clean-up */
-{const _cl=cleanup;cleanup=function(){for(const k of['a6F','a6road','a6rocks','a6ash','a6term','a6cps','a6safe','a6dial','a6ride','a6stop','a6pit','a6segs','a6kess','a6buoys','a6bi','a6night','a6crocs','a6racers','a6plane','a6sea','a6foes','a6table','a6tension','a6flash','a6flashT'])M[k]=null;
+{const _cl=cleanup;cleanup=function(){for(const k of['a6F','a6road','a6rocks','a6ash','a6term','a6cps','a6safe','a6dial','a6ride','a6stop','a6pit','a6segs','a6kess','a6buoys','a6bi','a6night','a6crocs','a6racers','a6plane','a6sea','a6foes','a6table','a6tension','a6flash','a6flashT','a6lava','a6trash'])M[k]=null;
  a6asDez();return _cl.apply(this,arguments)}}
 
 /* ---------- each frame ---------- */
@@ -70,6 +70,20 @@ function a6pathLine(L,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath()
 {const _xg=xGround;xGround=function(){_xg();if(state!=='play')return;
  if(M.a6road||M.idx>36){const L=M.a6road||A6.vroad||(M.idx>36?volcRoad():null);if(L&&vis(L[L.length-1].x,L[L.length-1].y,1600)){ctx.lineCap='round';ctx.lineJoin='round';a6pathLine(L,60,'rgba(20,16,14,.5)');a6pathLine(L,44,'#5a524c');ctx.setLineDash([12,16]);a6pathLine(L,2,'rgba(255,255,255,.35)');ctx.setLineDash([]);ctx.lineCap='butt'}}
  const F=M.a6F;if(F&&vis(F.x,F.y,Math.max(F.w,F.h)+160))a6drawFloor(F);
+ /* a finished lab stays where it is until you've left it behind and it's off screen */
+ for(let i=A6LING.length-1;i>=0;i--){const g=A6LING[i],G=g.F,on=vis(G.x,G.y,Math.max(G.w,G.h)+160);if(on){g.seen=1;a6drawFloor(G);const T=g.T;if(T){ctx.fillStyle='#2a2a30';ctx.fillRect(T.x-14,T.y-10,28,20);ctx.fillStyle='#7cfc9a';ctx.fillRect(T.x-10,T.y-6,20,4)}}
+  else if(g.seen&&!vis(G.x,G.y,Math.max(G.w,G.h)+700)){if(g.v)g.v.rm=true;A6LING.splice(i,1)}}
+ if(M.a6lava)for(const l of M.a6lava){if(!vis(l.x,l.y,l.r+20))continue;const f=Math.min(1,l.t/1.2),p=.75+.25*Math.sin(GT*5+l.x);ctx.globalAlpha=f;
+  ctx.fillStyle='rgba(60,20,10,.7)';ctx.beginPath();ctx.arc(l.x,l.y,l.r*1.1,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,'+Math.round(90+50*p)+',30,.85)';ctx.beginPath();ctx.arc(l.x,l.y,l.r*.85,0,TAU);ctx.fill();
+  ctx.fillStyle='rgba(255,230,120,'+(.5*p)+')';ctx.beginPath();ctx.arc(l.x+4,l.y-3,l.r*.4,0,TAU);ctx.fill();ctx.globalAlpha=1}
+ if(M.a6trash)for(const q of M.a6trash){if(!vis(q.x,q.y,40))continue;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a);if(q.hit)ctx.globalAlpha=.75;
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(-12,-9,26,20);
+  if(q.k==='bin'){ctx.fillStyle='#3a6a3a';ctx.fillRect(-9,-9,18,18);ctx.fillStyle='#2a4a2a';ctx.fillRect(-9,-9,18,4)}
+  else if(q.k==='tyres'){for(const o of[-6,6]){ctx.fillStyle='#1a1a1a';ctx.beginPath();ctx.arc(o,0,7,0,TAU);ctx.fill();ctx.fillStyle='#444';ctx.beginPath();ctx.arc(o,0,3,0,TAU);ctx.fill()}}
+  else if(q.k==='boxes'){ctx.fillStyle='#b08a52';ctx.fillRect(-11,-8,12,12);ctx.fillRect(1,-4,10,10);ctx.strokeStyle='#7a5a32';ctx.lineWidth=1;ctx.strokeRect(-11,-8,12,12);ctx.strokeRect(1,-4,10,10)}
+  else if(q.k==='couch'){ctx.fillStyle='#7a3a3a';ctx.fillRect(-14,-7,28,14);ctx.fillStyle='#5a2a2a';ctx.fillRect(-14,-7,28,4);ctx.fillRect(-14,-7,4,14);ctx.fillRect(10,-7,4,14)}
+  else{ctx.fillStyle='#8a4a2a';ctx.beginPath();ctx.arc(0,0,9,0,TAU);ctx.fill();ctx.strokeStyle='#5a2a1a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,6,0,TAU);ctx.stroke()}
+  ctx.restore();ctx.globalAlpha=1}
  if(M.a6rocks)for(const r of M.a6rocks){if(r.t>0){const f=1-r.t/r.T;ctx.fillStyle='rgba(0,0,0,'+(.15+.35*f)+')';ctx.beginPath();ctx.arc(r.x,r.y,r.r*(.4+.6*f),0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,90,54,'+(.5+.4*Math.sin(GT*12))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,TAU);ctx.stroke();
    const h=r.t*260;ctx.fillStyle='#4a3a30';ctx.beginPath();ctx.arc(r.x+h*.3,r.y-h,r.r*.55,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,120,40,.6)';ctx.beginPath();ctx.arc(r.x+h*.3,r.y-h,r.r*.3,0,TAU);ctx.fill()}
   else{ctx.fillStyle='#3a302a';ctx.beginPath();ctx.arc(r.x,r.y,r.r*.5,0,TAU);ctx.fill()}}
