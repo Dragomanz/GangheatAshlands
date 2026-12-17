@@ -216,15 +216,15 @@ MIS.push(
    {k:'talk',npc:1,nx:gp.x+30,ny:gp.y+18,look:LOOKS.Kessler,lines:[['Kessler',"Rifles. In my wagons. Loaded by my men.",'angry'],['Monty',"So you didn't know. Or you didn't want to know.",''],
     ['Kessler',"Silas IS the Iron Crown. If I turn on him, he buries Goldstone. I'm sorry, lads.",'worried'],['Dez',"He's legging it for the pit road!"],['Monty',"Then I'll take the big one.",'smirk']]},
    {k:'car',ref:1,txt:'Get in the mine truck',enter(){const a=Math.atan2(gp.y-C.y,gp.x-C.x),q=nearestLand(C.x+Math.cos(a)*(C.ro+60),C.y+Math.sin(a)*(C.ro+60),300);M.ref=spawnCarRef('truck',q,a+PI/2,'#f2c12e');M.ref.hp=M.ref.max=420;M.act.refName='the mine truck';M.a6pit=C}},
-   {k:'fn',ref:1,hold:1,time:150,enter(s){const C2=pitC();M.a6pit=C2;s.C=C2;s.L=pitLoop();s.segs=[];for(let k=0;k<12;k++)s.segs.push({a0:k/12*TAU,st:0,t:0});M.a6segs=s.segs;s.cr=4;s.pv=0;
+   {k:'fn',ref:1,hold:1,time:180,enter(s){const C2=pitC();M.a6pit=C2;s.C=C2;s.L=pitLoop();s.segs=[];for(let k=0;k<12;k++)s.segs.push({a0:k/12*TAU,st:0,t:0});M.a6segs=s.segs;s.cr=4;s.pv=0;
      const st=s.L[0];const k=mkCar('ute',st.x,st.y,Math.atan2(s.L[1].y-st.y,s.L[1].x-st.x),'kess','#5a4a3a');k.keep=true;k.mis=true;k.hp=k.max=150;k.ai=null;k.pi=1;s.hitT=-9;s.kc=k;(M.refs=M.refs||[]).push(k);M.a6kess=k;
      bigMsg('THE PIT','Batter Kessler\'s ute. Stay off the cracks','#ffc93c',2.6)},
     tgt(){return this.kc?{x:this.kc.x,y:this.kc.y}:null},
     upd(s,dt){M.timer-=dt;if(M.timer<=0)return'Kessler escaped the pit';const c=M.ref,C2=s.C,k=s.kc;if(!c||c.dead)return'The mine truck was wrecked';
      if(!k.stopped){const L=s.L,w=L[k.pi%L.length];if(hyp(w.x-k.x,w.y-k.y)<120)k.pi=(k.pi+1)%L.length;
-      const aw=Math.atan2(w.y-k.y,w.x-k.x),sp=TY.ute.max*.55*DIFF.race,bl=Math.min(1,dt*2.2);k.a+=ad(k.a,aw)*Math.min(1,dt*4);k.vx+=(Math.cos(k.a)*sp-k.vx)*bl;k.vy+=(Math.sin(k.a)*sp-k.vy)*bl;k.thr=0;k.steer=0;k.hand=false;
-      if(P.car===c&&hyp(c.x-k.x,c.y-k.y)<58&&GT-s.hitT>.6){const rel=hyp(c.vx-k.vx,c.vy-k.vy);if(rel>45){s.hitT=GT;k.hp-=8+rel*.09;sfx('crash',1);shake=Math.max(shake||0,6);for(let q=0;q<8;q++)part((c.x+k.x)/2,(c.y+k.y)/2,R(-120,120),R(-120,120),R(.2,.5),R(3,6),'#ffd166','spark')}}
-      if(k.hp<=k.max*.38||k.dead){k.stopped=1;k.ai=null;k.thr=0;k.driver=null;bigMsg('HE\'S STOPPED','Kessler is done running','#7cfc9a',2)}}
+      const aw=Math.atan2(w.y-k.y,w.x-k.x),sp=TY.ute.max*.48*DIFF.race,bl=Math.min(1,dt*2.2);k.a+=ad(k.a,aw)*Math.min(1,dt*4);k.vx+=(Math.cos(k.a)*sp-k.vx)*bl;k.vy+=(Math.sin(k.a)*sp-k.vy)*bl;k.thr=0;k.steer=0;k.hand=false;
+      if(P.car===c&&hyp(c.x-k.x,c.y-k.y)<62&&GT-s.hitT>.45){const rel=hyp(c.vx-k.vx,c.vy-k.vy);if(rel>35){s.hitT=GT;k.hp-=16+rel*.12;sfx('crash',1);shake=Math.max(shake||0,6);for(let q=0;q<8;q++)part((c.x+k.x)/2,(c.y+k.y)/2,R(-120,120),R(-120,120),R(.2,.5),R(3,6),'#ffd166','spark')}}
+      if(k.hp<=k.max*.5||k.dead){k.stopped=1;k.ai=null;k.thr=0;k.driver=null;bigMsg('HE\'S STOPPED','Kessler is done running','#7cfc9a',2)}}
      else{k.thr=0;k.steer=0;k.hand=true}
      if(P.car===c){const fx=Math.cos(c.a),fy=Math.sin(c.a),fv=c.vx*fx+c.vy*fy;if((keys.KeyS||keys.ArrowDown)&&s.pv>30&&fv<s.pv-110*dt){const nv=s.pv-110*dt,rx=-fy,ry=fx,vr=c.vx*rx+c.vy*ry;c.vx=fx*nv+rx*vr;c.vy=fy*nv+ry*vr}s.pv=c.vx*fx+c.vy*fy}
      const tp=P.car||P,d=hyp(tp.x-C2.x,tp.y-C2.y),a=(Math.atan2(tp.y-C2.y,tp.x-C2.x)+TAU)%TAU;
