@@ -2951,8 +2951,8 @@ function vaultDoor(){const F=vaultF();return{x:F.x,y:F.y+F.h/2+34}}
 /* ---------- playing as Monty ---------- */
 const A6ME={on:0};
 function a6asMonty(){if(A6ME.on||typeof MONTY==='undefined'||!MONTY||MONTY.rm)return;if(A5ME.n==='Monty'){A6ME.on=2;return}
- for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Monty';MONTY.kname='DEZ';A6ME.on=1;toast('You are Monty for this one','#ffc93c')}
-function a6asDez(){if(A6ME.on===1&&typeof MONTY!=='undefined'&&MONTY&&!MONTY.rm&&A5ME.n==='Monty'){for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Dez';MONTY.kname='MONTY'}A6ME.on=0}
+ a7fixLook();for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Monty';MONTY.kname='DEZ';A6ME.on=1;toast('You are Monty for this one','#ffc93c')}
+function a6asDez(){if(A6ME.on===1&&typeof MONTY!=='undefined'&&MONTY&&!MONTY.rm&&A5ME.n==='Monty'){a7fixLook();for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Dez';MONTY.kname='MONTY'}A6ME.on=0}
 
 /* a friend who keeps up with you on foot */
 function a6follow(p,dt){if(p.st==='down')return;const d=hyp(P.x-p.x,P.y-p.y);if(d>30){a3walk(p,P,d>140?180:d>70?140:90,dt,26)}else{p.vx=p.vy=0}}
@@ -7702,9 +7702,12 @@ function a5montyTick(dt){const want=a5montyOn()&&P.alive;
  if(MONTY&&P.room&&!MONTY.inCar){MONTY.x=P.x+26;MONTY.y=P.y+18}}
 /* Y swaps who you are: Dez and Monty trade places and clothes */
 const A5ME={n:'Dez'};
+/* Dez's own look, for swaps: the player object never stored a skin colour, so a swap used to hand Monty an empty one and crash the drawing */
+const A7DEZ={shirt:'#5b6838',hair:'#24170f',hs:'buzz',skin:'#e0ac69'};
+function a7fixLook(){for(const k in A7DEZ)if(P[k]==null)P[k]=A7DEZ[k];if(typeof MONTY!=='undefined'&&MONTY&&LOOKS&&LOOKS.Monty)for(const k in A7DEZ)if(MONTY[k]==null)MONTY[k]=A5ME.n==='Dez'?LOOKS.Monty[k]:A7DEZ[k]}
 addEventListener('keydown',e=>{if(e.code!=='KeyY'||e.repeat||state!=='play'||!MONTY||MONTY.rm||P.car||P.room||!P.alive||TALK.on||CUT.on)return;
  const m=MONTY,px=P.x,py=P.y,pa=P.a;P.x=m.x;P.y=m.y;P.a=m.a;m.x=px;m.y=py;m.a=pa;
- for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=m[k];m[k]=v}A5ME.n=A5ME.n==='Dez'?'Monty':'Dez';m.kname=A5ME.n==='Dez'?'MONTY':'DEZ';
+ a7fixLook();for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=m[k];m[k]=v}A5ME.n=A5ME.n==='Dez'?'Monty':'Dez';m.kname=A5ME.n==='Dez'?'MONTY':'DEZ';
  cam.x=P.x;cam.y=P.y;sfx('blip');toast('You are '+A5ME.n+' now. Press Y to swap back','#ffc93c')});
 
 /* ---------- the Wrenhold ferry, any time after the crossing ---------- */
@@ -8979,6 +8982,8 @@ function a7prep(lines){if(!lines||lines._a7)return;
 function a7mini(){return typeof M!=='undefined'&&M&&!!(M.a6dial||M.minigame)}
 {const _a=attack;attack=function(){if(a7mini())return;return _a.apply(this,arguments)}}
 {const _d=driveBy;driveBy=function(){if(a7mini())return;return _d.apply(this,arguments)}}
+/* safety net: a missing colour should never stop the whole frame from drawing */
+{const _sh=shade;shade=function(h,p){return _sh(typeof h==='string'?h:'#888888',p)}}
 
 </script>
 </body>

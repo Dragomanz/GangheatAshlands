@@ -75,8 +75,8 @@ function vaultDoor(){const F=vaultF();return{x:F.x,y:F.y+F.h/2+34}}
 /* ---------- playing as Monty ---------- */
 const A6ME={on:0};
 function a6asMonty(){if(A6ME.on||typeof MONTY==='undefined'||!MONTY||MONTY.rm)return;if(A5ME.n==='Monty'){A6ME.on=2;return}
- for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Monty';MONTY.kname='DEZ';A6ME.on=1;toast('You are Monty for this one','#ffc93c')}
-function a6asDez(){if(A6ME.on===1&&typeof MONTY!=='undefined'&&MONTY&&!MONTY.rm&&A5ME.n==='Monty'){for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Dez';MONTY.kname='MONTY'}A6ME.on=0}
+ a7fixLook();for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Monty';MONTY.kname='DEZ';A6ME.on=1;toast('You are Monty for this one','#ffc93c')}
+function a6asDez(){if(A6ME.on===1&&typeof MONTY!=='undefined'&&MONTY&&!MONTY.rm&&A5ME.n==='Monty'){a7fixLook();for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Dez';MONTY.kname='MONTY'}A6ME.on=0}
 
 /* a friend who keeps up with you on foot */
 function a6follow(p,dt){if(p.st==='down')return;const d=hyp(P.x-p.x,P.y-p.y);if(d>30){a3walk(p,P,d>140?180:d>70?140:90,dt,26)}else{p.vx=p.vy=0}}

@@ -47,9 +47,12 @@ function a5montyTick(dt){const want=a5montyOn()&&P.alive;
  if(MONTY&&P.room&&!MONTY.inCar){MONTY.x=P.x+26;MONTY.y=P.y+18}}
 /* Y swaps who you are: Dez and Monty trade places and clothes */
 const A5ME={n:'Dez'};
+/* Dez's own look, for swaps: the player object never stored a skin colour, so a swap used to hand Monty an empty one and crash the drawing */
+const A7DEZ={shirt:'#5b6838',hair:'#24170f',hs:'buzz',skin:'#e0ac69'};
+function a7fixLook(){for(const k in A7DEZ)if(P[k]==null)P[k]=A7DEZ[k];if(typeof MONTY!=='undefined'&&MONTY&&LOOKS&&LOOKS.Monty)for(const k in A7DEZ)if(MONTY[k]==null)MONTY[k]=A5ME.n==='Dez'?LOOKS.Monty[k]:A7DEZ[k]}
 addEventListener('keydown',e=>{if(e.code!=='KeyY'||e.repeat||state!=='play'||!MONTY||MONTY.rm||P.car||P.room||!P.alive||TALK.on||CUT.on)return;
  const m=MONTY,px=P.x,py=P.y,pa=P.a;P.x=m.x;P.y=m.y;P.a=m.a;m.x=px;m.y=py;m.a=pa;
- for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=m[k];m[k]=v}A5ME.n=A5ME.n==='Dez'?'Monty':'Dez';m.kname=A5ME.n==='Dez'?'MONTY':'DEZ';
+ a7fixLook();for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=m[k];m[k]=v}A5ME.n=A5ME.n==='Dez'?'Monty':'Dez';m.kname=A5ME.n==='Dez'?'MONTY':'DEZ';
  cam.x=P.x;cam.y=P.y;sfx('blip');toast('You are '+A5ME.n+' now. Press Y to swap back','#ffc93c')});
 
 /* ---------- the Wrenhold ferry, any time after the crossing ---------- */

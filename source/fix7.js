@@ -72,3 +72,5 @@ function a7prep(lines){if(!lines||lines._a7)return;
 function a7mini(){return typeof M!=='undefined'&&M&&!!(M.a6dial||M.minigame)}
 {const _a=attack;attack=function(){if(a7mini())return;return _a.apply(this,arguments)}}
 {const _d=driveBy;driveBy=function(){if(a7mini())return;return _d.apply(this,arguments)}}
+/* safety net: a missing colour should never stop the whole frame from drawing */
+{const _sh=shade;shade=function(h,p){return _sh(typeof h==='string'?h:'#888888',p)}}
