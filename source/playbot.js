@@ -77,6 +77,8 @@ function steerCar(c,w,o,remain,r){const A=PB.A,N=A.nav,sp=c.spd||0,asp=Math.abs(
  v=Math.min(v,70+Math.max(0,remain-r)*1.15);if(o.cap)v=Math.min(v,o.cap/.4);if(o.vcap!=null)v=Math.min(v,o.vcap);
  if(sp>v+45||(sp>60&&Math.abs(df)>1.9)){keys.KeyS=true;if(Math.abs(df)>.08)keys[df>0?'KeyD':'KeyA']=true;if(Math.abs(df)>1.1&&sp>160)keys.KeyX=true}
  else if(sp>v+8){if(Math.abs(df)>.06)keys[df>0?'KeyD':'KeyA']=true}
+ /* target behind: turn round driving forward. The stick reverses toward anything behind the car and keeps reversing all the way there */
+ else if(Math.abs(df)>1.6){keys.KeyW=true;keys[df>0?'KeyD':'KeyA']=true}
  else stick(Math.cos(ta),Math.sin(ta),clamp((v-sp)/90+.3,.25,1));
  /* stuck: hardly moving while trying to go */
  if(asp<18&&v>40){N.slow=(N.slow||0)+A.dt;if(N.slow>1.3){N.slow=0;N.us=1;N.usd=(N.usd||1)*-1;N.stucks=(N.stucks||0)+1;if(N.stucks>=2&&!TY[c.t].boat){/* stuck again: pick a clear spot off to one side and drive round */const ga=Math.atan2(w.y-c.y,w.x-c.x);let best=null;for(const sd of [N.usd,-N.usd])for(const dist of [170,260]){const a2=ga+sd*1.35,q={x:c.x+Math.cos(a2)*dist,y:c.y+Math.sin(a2)*dist};let ok=!hitWorld(q.x,q.y,16)&&!(typeof inWaterAt==='function'&&inWaterAt(q.x,q.y));if(ok)for(let t=.25;t<1;t+=.25)if(hitWorld(c.x+(q.x-c.x)*t,c.y+(q.y-c.y)*t,12)){ok=false;break}if(ok&&!best)best=q}if(best)N.det={x:best.x,y:best.y,until:GT+4.5}}}}else N.slow=0}
