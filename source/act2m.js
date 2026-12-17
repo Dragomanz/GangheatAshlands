@@ -113,15 +113,22 @@ MIS.push(
   steps:()=>{const w=jWorkshop(),rt=spinePts(WKAC,[.8])[0],wr=roadNear(w,600);return[
    a2talk(w,'Jarrah',[['Jarrah',"My spare rig broke down up the Red Spine, and there's a dust storm on the way.",'worried'],['Jarrah',"She runs hot. Keep her under seventy or the engine cooks.",''],
     ['Jarrah',"You won't see a thing out there. Stay on the bitumen and follow the road home.",'worried'],['Dez',"Rusty, you're navigating."],['Rusty',"Woof!"]]),
-   {k:'go',...rt,r:170,txt:'Drive north up the Red Spine to the broken road train'},
-   {k:'car',ref:1,enter(){M.ref=spawnCarRef('truck',{x:rt.x,y:rt.y},rt.a+PI/2,'#2b6cb0');M.ref.hp*=1.2;M.ref.max=M.ref.hp;M.dust=1;WX.target=.2;bigMsg('DUST STORM','No map. Stay on the road','#d9a066',2.4)},txt:"Get in Jarrah's road train"},
-   {k:'fn',enter(s){M.dust=1;M.noMap=1;s.heat=0;s.off=0},tgt(){return wr},
-    upd(s,dt){M.dust=1;M.noMap=1;if(P.car!==M.ref)return false;const k=kmh(P.car);
+   /* the storm rolls in while you drive out. Too slow and it catches you, and it hurts until you're in the cab */
+   {k:'fn',enter(s){const L=a2roadLen(P,rt);s.lim=Math.round((L/A2STORM_V+15)*DIFF.time);s.el=0;M.dust=1;M.dustK=.12;M.a2storm={hit:0};WX.target=.2;
+     bigMsg('A DUST STORM IS COMING','Get to the road train before it hits','#d9a066',2.4)},tgt(){return rt},
+    upd(s,dt){s.el+=dt;const f=clamp(s.el/s.lim,0,1);M.dust=1;M.dustK=M.a2storm&&M.a2storm.hit?1:.12+.78*f*f;
+     if(s.el>=s.lim&&!M.a2storm.hit){M.a2storm.hit=1;M.dustK=1;shake=Math.max(shake||0,8);sfx('crash',.5);bigMsg('THE STORM HITS','Get in the road train. The dust is choking you','#d9a066',2.6)}
+     return hyp(P.x-rt.x,P.y-rt.y)<170},
+    txtf(){const h=M.a2storm&&M.a2storm.hit;return'Drive north up the Red Spine to the broken road train · '+(h?'THE STORM IS HERE':'storm in '+Math.max(0,Math.ceil((this.lim||0)-(this.el||0)))+'s')}},
+   {k:'car',ref:1,enter(){M.ref=spawnCarRef('truck',{x:rt.x,y:rt.y},rt.a+PI/2,'#2b6cb0');M.ref.hp*=1.2;M.ref.max=M.ref.hp;M.dust=1;WX.target=.2;if(!(M.a2storm&&M.a2storm.hit))bigMsg('DUST STORM','No map. Stay on the road','#d9a066',2.4)},txt:"Get in Jarrah's road train"},
+   {k:'fn',home:1,enter(s){M.dust=1;M.dustK=1;M.noMap=1;M.a2storm=null;s.heat=0;s.off=0;s.el=0;const T=a2roadLen(rt,wr)/A2HOME_V;s.rate=M.ref.max*.2/Math.max(20,T-15)},tgt(){return wr},
+    upd(s,dt){M.dust=1;M.dustK=1;M.noMap=1;if(P.car!==M.ref)return false;const k=kmh(P.car);
+     s.el+=dt;if(s.el>15){if(!s.grit){s.grit=1;toast('The grit is getting into the engine. Keep moving','#d9a066')}M.ref.hp-=s.rate*dt;if(Math.random()<dt*2)part(P.car.x,P.car.y,R(-30,30),R(-30,30),.8,R(4,7),'#b98a5a','dust');if(M.ref.hp<=0){ignite(M.ref);return'The storm wrecked the road train'}}
      if(k>66)s.heat+=(k-66)*.9*dt;else s.heat=Math.max(0,s.heat-7*dt);if(s.heat>=100){explode(P.car);return'The engine blew'}if(s.heat>70&&Math.random()<dt*6)part(P.car.x,P.car.y,R(-20,20),R(-40,-10),1,R(6,10),'#dddddd','smoke');
      if(!nearRoad(P.x,P.y,30)&&k>3){s.off+=dt;if(s.off>10)return'You left the road for too long'}else s.off=Math.max(0,s.off-dt*2);
      return hyp(P.x-wr.x,P.y-wr.y)<200&&k<40},
-    txtf(){if(P.car!==M.ref)return"Get back in Jarrah's road train";return"Bring the road train home to Jarrah's workshop · engine "+Math.round(this.heat||0)+'%'+((this.off||0)>1?' · OFF ROAD '+Math.ceil(10-this.off)+'s':'')},
-    done(){M.dust=0;M.noMap=0}},
+    txtf(){if(P.car!==M.ref)return"Get back in Jarrah's road train";return"Bring the road train home to Jarrah's workshop · engine "+Math.round(this.heat||0)+'% · truck '+Math.max(0,Math.round(M.ref?M.ref.hp/M.ref.max*100:0))+'%'+((this.off||0)>1?' · OFF ROAD '+Math.ceil(10-this.off)+'s':'')},
+    done(){M.dust=0;M.dustK=0;M.noMap=0}},
    a2talk(w,'Jarrah',[['Jarrah',"You brought her home in that? I couldn't see my own hand.",'shock'],['Jarrah',"I owe you one. Two, actually.",'smile']])]}},
  /* ---------------- 13 · JARRAH ---------------- */
  {n:'Sentinel Run',who:'Jarrah',C:GMN,pay:1800,g:jWorkshop,gn:"Jarrah's workshop in Redwell",outro:'Tony is calling',

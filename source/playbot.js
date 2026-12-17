@@ -164,7 +164,7 @@ const STRAT={
   const t=s.torch.filter(p=>alive(p)&&p.st==='idle');const r=(M.xp||[]).filter(p=>alive(p)&&p.rival&&p.mis&&hyp(p.x-bar.x,p.y-bar.y)<300);
   const tn=t.length?nearest(t,bar):null,cl=peds.filter(p=>alive(p)&&!p.npc&&(p.rival||p.gang)&&!p.torch0&&D(p,P)<45&&!t.includes(p));I.foes=tn&&(D(tn,bar)<170||!cl.length)?[tn]:cl.length?[nearest(cl,P)]:r;I.engage=900;I.to=bar;I.r=40},
  'Down the Hole'(s,I){if(s.k!=='fn'||!s.list)return;I.fight='fists';I.veh='foot';I.foes=s.list.filter(alive);I.engage=9e3},
- 'Dust Storm'(s,I){if(s.k==='fn'){I.veh='ref';I.cap=58;I.r=120;I.stop=true;I.fight='none'}},
+ 'Dust Storm'(s,I){if(s.k==='fn'&&s.home){I.veh='ref';I.cap=58;I.r=120;I.stop=true;I.fight='none'}},
  'Get Out of Town'(s,I){if(s.k!=='lose')return;const A=PB.A,town=cMid(PSO),cp=cars.filter(c=>c.chase&&!c.dead&&D(c,P)<1200);if(!A.flee||D(A.flee,P)<300||GT>A.fleeT){A.flee=fleePt([...cp,town,town,town]);A.fleeT=GT+30}if(A.flee){I.to=A.flee;I.r=150}},
  'Sentinel Run'(s,I){if(s.k==='fn'&&s.men){I.fight='none';I.veh=D(s.at,P)<700?'foot':'any';I.to=standOff(s.at,300);I.r=40;I.stop=true;I.still=true}},
  'Static'(s,I){if(s.k!=='fn'||!s.list)return;I.veh='foot';I.to={x:s.at.x,y:s.at.y+30};I.r=40;I.foes=s.list.filter(alive).filter(p=>hyp(p.x-s.at.x,p.y-s.at.y)<520&&(hyp(p.x-s.at.x,p.y-s.at.y)<120||los(P.x,P.y,p.x,p.y)));I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,s.at)},

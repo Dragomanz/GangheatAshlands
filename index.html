@@ -2089,15 +2089,22 @@ MIS.push(
   steps:()=>{const w=jWorkshop(),rt=spinePts(WKAC,[.8])[0],wr=roadNear(w,600);return[
    a2talk(w,'Jarrah',[['Jarrah',"My spare rig broke down up the Red Spine, and there's a dust storm on the way.",'worried'],['Jarrah',"She runs hot. Keep her under seventy or the engine cooks.",''],
     ['Jarrah',"You won't see a thing out there. Stay on the bitumen and follow the road home.",'worried'],['Dez',"Rusty, you're navigating."],['Rusty',"Woof!"]]),
-   {k:'go',...rt,r:170,txt:'Drive north up the Red Spine to the broken road train'},
-   {k:'car',ref:1,enter(){M.ref=spawnCarRef('truck',{x:rt.x,y:rt.y},rt.a+PI/2,'#2b6cb0');M.ref.hp*=1.2;M.ref.max=M.ref.hp;M.dust=1;WX.target=.2;bigMsg('DUST STORM','No map. Stay on the road','#d9a066',2.4)},txt:"Get in Jarrah's road train"},
-   {k:'fn',enter(s){M.dust=1;M.noMap=1;s.heat=0;s.off=0},tgt(){return wr},
-    upd(s,dt){M.dust=1;M.noMap=1;if(P.car!==M.ref)return false;const k=kmh(P.car);
+   /* the storm rolls in while you drive out. Too slow and it catches you, and it hurts until you're in the cab */
+   {k:'fn',enter(s){const L=a2roadLen(P,rt);s.lim=Math.round((L/A2STORM_V+15)*DIFF.time);s.el=0;M.dust=1;M.dustK=.12;M.a2storm={hit:0};WX.target=.2;
+     bigMsg('A DUST STORM IS COMING','Get to the road train before it hits','#d9a066',2.4)},tgt(){return rt},
+    upd(s,dt){s.el+=dt;const f=clamp(s.el/s.lim,0,1);M.dust=1;M.dustK=M.a2storm&&M.a2storm.hit?1:.12+.78*f*f;
+     if(s.el>=s.lim&&!M.a2storm.hit){M.a2storm.hit=1;M.dustK=1;shake=Math.max(shake||0,8);sfx('crash',.5);bigMsg('THE STORM HITS','Get in the road train. The dust is choking you','#d9a066',2.6)}
+     return hyp(P.x-rt.x,P.y-rt.y)<170},
+    txtf(){const h=M.a2storm&&M.a2storm.hit;return'Drive north up the Red Spine to the broken road train · '+(h?'THE STORM IS HERE':'storm in '+Math.max(0,Math.ceil((this.lim||0)-(this.el||0)))+'s')}},
+   {k:'car',ref:1,enter(){M.ref=spawnCarRef('truck',{x:rt.x,y:rt.y},rt.a+PI/2,'#2b6cb0');M.ref.hp*=1.2;M.ref.max=M.ref.hp;M.dust=1;WX.target=.2;if(!(M.a2storm&&M.a2storm.hit))bigMsg('DUST STORM','No map. Stay on the road','#d9a066',2.4)},txt:"Get in Jarrah's road train"},
+   {k:'fn',home:1,enter(s){M.dust=1;M.dustK=1;M.noMap=1;M.a2storm=null;s.heat=0;s.off=0;s.el=0;const T=a2roadLen(rt,wr)/A2HOME_V;s.rate=M.ref.max*.2/Math.max(20,T-15)},tgt(){return wr},
+    upd(s,dt){M.dust=1;M.dustK=1;M.noMap=1;if(P.car!==M.ref)return false;const k=kmh(P.car);
+     s.el+=dt;if(s.el>15){if(!s.grit){s.grit=1;toast('The grit is getting into the engine. Keep moving','#d9a066')}M.ref.hp-=s.rate*dt;if(Math.random()<dt*2)part(P.car.x,P.car.y,R(-30,30),R(-30,30),.8,R(4,7),'#b98a5a','dust');if(M.ref.hp<=0){ignite(M.ref);return'The storm wrecked the road train'}}
      if(k>66)s.heat+=(k-66)*.9*dt;else s.heat=Math.max(0,s.heat-7*dt);if(s.heat>=100){explode(P.car);return'The engine blew'}if(s.heat>70&&Math.random()<dt*6)part(P.car.x,P.car.y,R(-20,20),R(-40,-10),1,R(6,10),'#dddddd','smoke');
      if(!nearRoad(P.x,P.y,30)&&k>3){s.off+=dt;if(s.off>10)return'You left the road for too long'}else s.off=Math.max(0,s.off-dt*2);
      return hyp(P.x-wr.x,P.y-wr.y)<200&&k<40},
-    txtf(){if(P.car!==M.ref)return"Get back in Jarrah's road train";return"Bring the road train home to Jarrah's workshop · engine "+Math.round(this.heat||0)+'%'+((this.off||0)>1?' · OFF ROAD '+Math.ceil(10-this.off)+'s':'')},
-    done(){M.dust=0;M.noMap=0}},
+    txtf(){if(P.car!==M.ref)return"Get back in Jarrah's road train";return"Bring the road train home to Jarrah's workshop · engine "+Math.round(this.heat||0)+'% · truck '+Math.max(0,Math.round(M.ref?M.ref.hp/M.ref.max*100:0))+'%'+((this.off||0)>1?' · OFF ROAD '+Math.ceil(10-this.off)+'s':'')},
+    done(){M.dust=0;M.dustK=0;M.noMap=0}},
    a2talk(w,'Jarrah',[['Jarrah',"You brought her home in that? I couldn't see my own hand.",'shock'],['Jarrah',"I owe you one. Two, actually.",'smile']])]}},
  /* ---------------- 13 · JARRAH ---------------- */
  {n:'Sentinel Run',who:'Jarrah',C:GMN,pay:1800,g:jWorkshop,gn:"Jarrah's workshop in Redwell",outro:'Tony is calling',
@@ -7508,14 +7515,46 @@ function xGround(){if(state!=='play')return;
   const tx=s.x+L/2+60,ty=s.y-90;ctx.fillStyle='#5a5048';ctx.fillRect(tx-18,ty-18,36,36);ctx.fillStyle='#9fd0ff';ctx.fillRect(tx-14,ty-14,28,12);label('REDWELL AIRSTRIP',s.x,s.y+52,12,'#ffd8a0')}}}
 
 /* ---------- screen effects: the torch in the mine, and the dust storm ---------- */
-function xScreen(){if(state!=='play'||P.room)return;if(!M.dark&&!M.dust)return;
+/* the dark torch view fades in and out over about a second instead of snapping (Down the Hole, the lights-out heist, the prison blackout) */
+let A2DK=0,A2DKt=0,A2DKr=0;
+function xScreen(){const now=performance.now(),dts=Math.min(.1,Math.max(0,(now-(A2DKt||now))/1000));A2DKt=now;
+ if(state!=='play'){A2DK=0;return}const want=M.dark?1:0;A2DK=want>A2DK?Math.min(1,A2DK+dts):want<A2DK?Math.max(0,A2DK-dts):A2DK;
+ if(P.room)return;if(A2DK<=0&&!M.dust)return;
  const sx=(P.x*WMX.a+WMX.e)/DPR,sy=(P.y*WMX.a+WMX.f)/DPR,z=WMX.a/DPR;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
- if(M.dark){const st=M.steps&&M.steps[M.si],full=st&&st.time?st.time*DIFF.time*TIMER_K:120,f=M.timer!=null?clamp(M.timer/full,0,1):1,fl=Math.random()<.04&&f<.3?.5:1,r=(70+150*f)*z*fl;
-  const g=ctx.createRadialGradient(sx,sy,r*.25,sx,sy,r);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(3,3,6,.97)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='rgba(255,220,140,.06)';ctx.beginPath();ctx.arc(sx,sy,r*.7,0,TAU);ctx.fill()}
- if(M.dust){const r=200*z,g=ctx.createRadialGradient(sx,sy,r*.35,sx,sy,r*1.8);g.addColorStop(0,'rgba(170,110,60,.25)');g.addColorStop(1,'rgba(150,95,50,.93)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle='rgba(230,190,140,.35)';ctx.lineWidth=1.5;for(let k=0;k<60;k++){const x=((k*137+GT*520)%(W+200))-100,y=(k*71%H)+Math.sin(GT*2+k)*12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-36,y+5);ctx.stroke()}}
+ if(A2DK>0){let r=A2DKr||220*z;if(M.dark){const st=M.steps&&M.steps[M.si],full=st&&st.time?st.time*DIFF.time*TIMER_K:120,f=M.timer!=null?clamp(M.timer/full,0,1):1,fl=Math.random()<.04&&f<.3?.5:1;r=(70+150*f)*z*fl;A2DKr=r}
+  const e=A2DK*A2DK*(3-2*A2DK),rr=r+(1-e)*Math.max(W,H);
+  const g=ctx.createRadialGradient(sx,sy,rr*.25,sx,sy,rr);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(3,3,6,'+(.97*e).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,220,140,'+(.06*e).toFixed(3)+')';ctx.beginPath();ctx.arc(sx,sy,rr*.7,0,TAU);ctx.fill()}
+ if(M.dust){const k=M.dustK==null||M.dustK===0?1:M.dustK,r=(200+(1-k)*700)*z,g=ctx.createRadialGradient(sx,sy,r*.35,sx,sy,r*1.8);g.addColorStop(0,'rgba(170,110,60,'+(.25*k).toFixed(3)+')');g.addColorStop(1,'rgba(150,95,50,'+(.93*k).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(230,190,140,'+(.35*Math.min(1,k*1.3)).toFixed(3)+')';ctx.lineWidth=1.5;for(let k2=0,nk=Math.round(20+40*k);k2<nk;k2++){const x=((k2*137+GT*520)%(W+200))-100,y=(k2*71%H)+Math.sin(GT*2+k2)*12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-36,y+5);ctx.stroke()}}
  ctx.restore()}
+
+/* Dust Storm: road distance, a fair pace out (about 70 km/h with corners) and home (under Jarrah's 66 km/h limit) */
+const A2STORM_V=170,A2HOME_V=135;
+function a2roadLen(a,b){try{const ids=roadRoute([a,b]);let L=hyp(a.x-NODES[ids[0]].x,a.y-NODES[ids[0]].y);for(let i=1;i<ids.length;i++)L+=hyp(NODES[ids[i]].x-NODES[ids[i-1]].x,NODES[ids[i]].y-NODES[ids[i-1]].y);return L+hyp(b.x-NODES[ids[ids.length-1]].x,b.y-NODES[ids[ids.length-1]].y)}catch(e){return hyp(a.x-b.x,a.y-b.y)*1.3}}
+{const _u=xUpd;xUpd=function(dt){_u(dt);const S=M.a2storm;if(!S||!S.hit||state!=='play'||!P.alive||TALK.on||CUT.on||(CHT&&CHT.god))return;if(M.ref&&P.car===M.ref)return;
+ P.hp-=2.5*dt*(DIFF.dmg||1);S.t=(S.t||0)+dt;if(S.t>1.2){S.t=0;P.hurt=Math.max(P.hurt||0,.18)}if(P.hp<=0){P.hp=0;die('wasted')}}}
+{const _cl=cleanup;cleanup=function(){M.a2storm=null;M.dustK=0;return _cl.apply(this,arguments)}}
+/* Night missions: the sky never snaps. Between missions you roam while the clock runs on; once it's dark the giver phones.
+   Waiting at the giver's spot speeds the clock right up, so the wait there is only a few seconds. */
+function a2tod(){return(((GT-DAYOFF)/360+.32)%1+1)%1}
+function a2nightOf(m){if(!m||m.auto||typeof m.start!=='function')return null;if(m._nf===undefined){const q=/nightFall\(\s*([\d.]+)/.exec(String(m.start));m._nf=q?+q[1]:null}return m._nf}
+function a2nightReady(f){const d=((f-a2tod()+1.5)%1)-.5;return d<=.02&&d>=-.2}
+let A2NF=null,A2NW=null;
+nightFall=function(f,now){f=f||.97;const d=((f-a2tod()+1.5)%1)-.5;if(now){DAYOFF-=d*360;A2NF=null;return}
+ if(Math.abs(d)<.03){A2NF=null;return}A2NF={rem:d*360,rate:Math.abs(d*360)/4}};
+{const _up=update;update=function(rdt){_up(rdt);if(A2NF&&state==='play'){const st=Math.sign(A2NF.rem)*Math.min(Math.abs(A2NF.rem),A2NF.rate*rdt);DAYOFF-=st;A2NF.rem-=st;if(Math.abs(A2NF.rem)<1e-3)A2NF=null}}}
+function a2nightGate(dt){if(M.act||M.idx>=MIS.length||!P.alive)return false;const m=MIS[M.idx],f=a2nightOf(m);if(f==null){A2NW=null;return false}
+ if(!A2NW||A2NW.i!==M.idx){if(a2nightReady(f)){A2NW={i:M.idx,ok:1};return false}const gap=((f-a2tod())%1+1)%1;A2NW={i:M.idx,rate:Math.max(0,gap*360/60-1),tt:3.5}}
+ if(A2NW.ok)return false;
+ if(A2NW.tt>0){A2NW.tt-=dt;if(A2NW.tt<=0)toast(m.who+' wants this one done after dark. Roam till you get the call','#9fd0ff')}
+ if(TALK.on||CUT.on)return true;
+ const g=giverPt(m),d=hyp(P.x-g.x,P.y-g.y),near=d<(P.car?60:45);let x=A2NW.rate;
+ if(near){const gap=((f-a2tod())%1+1)%1;x=Math.max(x,gap*360/5,25);if(!A2NW.wt){A2NW.wt=1;toast('Waiting here for dark','#9fd0ff')}}else if(d>110)A2NW.wt=0;
+ DAYOFF-=x*dt;
+ if(a2nightReady(f)){A2NW.ok=1;A2NF=null;if(!near)callSay([[m.who,"It's dark now. Come and see me, I've got work for you."]]);else M.cool=false;return false}
+ return true}
+{const _mu=missionUpd;missionUpd=function(dt){if(a2nightGate(dt))return;return _mu(dt)}}
 </script>
 <script>
 /* ================= ACT 3 SYSTEMS: Tilly, Dolly, the casino floor, the cameras, the cash cage, Tilly's phone trick, and the Act 3 ending ================= */
@@ -8556,7 +8595,7 @@ const STRAT={
   const t=s.torch.filter(p=>alive(p)&&p.st==='idle');const r=(M.xp||[]).filter(p=>alive(p)&&p.rival&&p.mis&&hyp(p.x-bar.x,p.y-bar.y)<300);
   const tn=t.length?nearest(t,bar):null,cl=peds.filter(p=>alive(p)&&!p.npc&&(p.rival||p.gang)&&!p.torch0&&D(p,P)<45&&!t.includes(p));I.foes=tn&&(D(tn,bar)<170||!cl.length)?[tn]:cl.length?[nearest(cl,P)]:r;I.engage=900;I.to=bar;I.r=40},
  'Down the Hole'(s,I){if(s.k!=='fn'||!s.list)return;I.fight='fists';I.veh='foot';I.foes=s.list.filter(alive);I.engage=9e3},
- 'Dust Storm'(s,I){if(s.k==='fn'){I.veh='ref';I.cap=58;I.r=120;I.stop=true;I.fight='none'}},
+ 'Dust Storm'(s,I){if(s.k==='fn'&&s.home){I.veh='ref';I.cap=58;I.r=120;I.stop=true;I.fight='none'}},
  'Get Out of Town'(s,I){if(s.k!=='lose')return;const A=PB.A,town=cMid(PSO),cp=cars.filter(c=>c.chase&&!c.dead&&D(c,P)<1200);if(!A.flee||D(A.flee,P)<300||GT>A.fleeT){A.flee=fleePt([...cp,town,town,town]);A.fleeT=GT+30}if(A.flee){I.to=A.flee;I.r=150}},
  'Sentinel Run'(s,I){if(s.k==='fn'&&s.men){I.fight='none';I.veh=D(s.at,P)<700?'foot':'any';I.to=standOff(s.at,300);I.r=40;I.stop=true;I.still=true}},
  'Static'(s,I){if(s.k!=='fn'||!s.list)return;I.veh='foot';I.to={x:s.at.x,y:s.at.y+30};I.r=40;I.foes=s.list.filter(alive).filter(p=>hyp(p.x-s.at.x,p.y-s.at.y)<520&&(hyp(p.x-s.at.x,p.y-s.at.y)<120||los(P.x,P.y,p.x,p.y)));I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,s.at)},

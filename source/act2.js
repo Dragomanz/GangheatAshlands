@@ -44,11 +44,43 @@ function xGround(){if(state!=='play')return;
   const tx=s.x+L/2+60,ty=s.y-90;ctx.fillStyle='#5a5048';ctx.fillRect(tx-18,ty-18,36,36);ctx.fillStyle='#9fd0ff';ctx.fillRect(tx-14,ty-14,28,12);label('REDWELL AIRSTRIP',s.x,s.y+52,12,'#ffd8a0')}}}
 
 /* ---------- screen effects: the torch in the mine, and the dust storm ---------- */
-function xScreen(){if(state!=='play'||P.room)return;if(!M.dark&&!M.dust)return;
+/* the dark torch view fades in and out over about a second instead of snapping (Down the Hole, the lights-out heist, the prison blackout) */
+let A2DK=0,A2DKt=0,A2DKr=0;
+function xScreen(){const now=performance.now(),dts=Math.min(.1,Math.max(0,(now-(A2DKt||now))/1000));A2DKt=now;
+ if(state!=='play'){A2DK=0;return}const want=M.dark?1:0;A2DK=want>A2DK?Math.min(1,A2DK+dts):want<A2DK?Math.max(0,A2DK-dts):A2DK;
+ if(P.room)return;if(A2DK<=0&&!M.dust)return;
  const sx=(P.x*WMX.a+WMX.e)/DPR,sy=(P.y*WMX.a+WMX.f)/DPR,z=WMX.a/DPR;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
- if(M.dark){const st=M.steps&&M.steps[M.si],full=st&&st.time?st.time*DIFF.time*TIMER_K:120,f=M.timer!=null?clamp(M.timer/full,0,1):1,fl=Math.random()<.04&&f<.3?.5:1,r=(70+150*f)*z*fl;
-  const g=ctx.createRadialGradient(sx,sy,r*.25,sx,sy,r);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(3,3,6,.97)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='rgba(255,220,140,.06)';ctx.beginPath();ctx.arc(sx,sy,r*.7,0,TAU);ctx.fill()}
- if(M.dust){const r=200*z,g=ctx.createRadialGradient(sx,sy,r*.35,sx,sy,r*1.8);g.addColorStop(0,'rgba(170,110,60,.25)');g.addColorStop(1,'rgba(150,95,50,.93)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle='rgba(230,190,140,.35)';ctx.lineWidth=1.5;for(let k=0;k<60;k++){const x=((k*137+GT*520)%(W+200))-100,y=(k*71%H)+Math.sin(GT*2+k)*12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-36,y+5);ctx.stroke()}}
+ if(A2DK>0){let r=A2DKr||220*z;if(M.dark){const st=M.steps&&M.steps[M.si],full=st&&st.time?st.time*DIFF.time*TIMER_K:120,f=M.timer!=null?clamp(M.timer/full,0,1):1,fl=Math.random()<.04&&f<.3?.5:1;r=(70+150*f)*z*fl;A2DKr=r}
+  const e=A2DK*A2DK*(3-2*A2DK),rr=r+(1-e)*Math.max(W,H);
+  const g=ctx.createRadialGradient(sx,sy,rr*.25,sx,sy,rr);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(3,3,6,'+(.97*e).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,220,140,'+(.06*e).toFixed(3)+')';ctx.beginPath();ctx.arc(sx,sy,rr*.7,0,TAU);ctx.fill()}
+ if(M.dust){const k=M.dustK==null||M.dustK===0?1:M.dustK,r=(200+(1-k)*700)*z,g=ctx.createRadialGradient(sx,sy,r*.35,sx,sy,r*1.8);g.addColorStop(0,'rgba(170,110,60,'+(.25*k).toFixed(3)+')');g.addColorStop(1,'rgba(150,95,50,'+(.93*k).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(230,190,140,'+(.35*Math.min(1,k*1.3)).toFixed(3)+')';ctx.lineWidth=1.5;for(let k2=0,nk=Math.round(20+40*k);k2<nk;k2++){const x=((k2*137+GT*520)%(W+200))-100,y=(k2*71%H)+Math.sin(GT*2+k2)*12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-36,y+5);ctx.stroke()}}
  ctx.restore()}
+
+/* Dust Storm: road distance, a fair pace out (about 70 km/h with corners) and home (under Jarrah's 66 km/h limit) */
+const A2STORM_V=170,A2HOME_V=135;
+function a2roadLen(a,b){try{const ids=roadRoute([a,b]);let L=hyp(a.x-NODES[ids[0]].x,a.y-NODES[ids[0]].y);for(let i=1;i<ids.length;i++)L+=hyp(NODES[ids[i]].x-NODES[ids[i-1]].x,NODES[ids[i]].y-NODES[ids[i-1]].y);return L+hyp(b.x-NODES[ids[ids.length-1]].x,b.y-NODES[ids[ids.length-1]].y)}catch(e){return hyp(a.x-b.x,a.y-b.y)*1.3}}
+{const _u=xUpd;xUpd=function(dt){_u(dt);const S=M.a2storm;if(!S||!S.hit||state!=='play'||!P.alive||TALK.on||CUT.on||(CHT&&CHT.god))return;if(M.ref&&P.car===M.ref)return;
+ P.hp-=2.5*dt*(DIFF.dmg||1);S.t=(S.t||0)+dt;if(S.t>1.2){S.t=0;P.hurt=Math.max(P.hurt||0,.18)}if(P.hp<=0){P.hp=0;die('wasted')}}}
+{const _cl=cleanup;cleanup=function(){M.a2storm=null;M.dustK=0;return _cl.apply(this,arguments)}}
+/* Night missions: the sky never snaps. Between missions you roam while the clock runs on; once it's dark the giver phones.
+   Waiting at the giver's spot speeds the clock right up, so the wait there is only a few seconds. */
+function a2tod(){return(((GT-DAYOFF)/360+.32)%1+1)%1}
+function a2nightOf(m){if(!m||m.auto||typeof m.start!=='function')return null;if(m._nf===undefined){const q=/nightFall\(\s*([\d.]+)/.exec(String(m.start));m._nf=q?+q[1]:null}return m._nf}
+function a2nightReady(f){const d=((f-a2tod()+1.5)%1)-.5;return d<=.02&&d>=-.2}
+let A2NF=null,A2NW=null;
+nightFall=function(f,now){f=f||.97;const d=((f-a2tod()+1.5)%1)-.5;if(now){DAYOFF-=d*360;A2NF=null;return}
+ if(Math.abs(d)<.03){A2NF=null;return}A2NF={rem:d*360,rate:Math.abs(d*360)/4}};
+{const _up=update;update=function(rdt){_up(rdt);if(A2NF&&state==='play'){const st=Math.sign(A2NF.rem)*Math.min(Math.abs(A2NF.rem),A2NF.rate*rdt);DAYOFF-=st;A2NF.rem-=st;if(Math.abs(A2NF.rem)<1e-3)A2NF=null}}}
+function a2nightGate(dt){if(M.act||M.idx>=MIS.length||!P.alive)return false;const m=MIS[M.idx],f=a2nightOf(m);if(f==null){A2NW=null;return false}
+ if(!A2NW||A2NW.i!==M.idx){if(a2nightReady(f)){A2NW={i:M.idx,ok:1};return false}const gap=((f-a2tod())%1+1)%1;A2NW={i:M.idx,rate:Math.max(0,gap*360/60-1),tt:3.5}}
+ if(A2NW.ok)return false;
+ if(A2NW.tt>0){A2NW.tt-=dt;if(A2NW.tt<=0)toast(m.who+' wants this one done after dark. Roam till you get the call','#9fd0ff')}
+ if(TALK.on||CUT.on)return true;
+ const g=giverPt(m),d=hyp(P.x-g.x,P.y-g.y),near=d<(P.car?60:45);let x=A2NW.rate;
+ if(near){const gap=((f-a2tod())%1+1)%1;x=Math.max(x,gap*360/5,25);if(!A2NW.wt){A2NW.wt=1;toast('Waiting here for dark','#9fd0ff')}}else if(d>110)A2NW.wt=0;
+ DAYOFF-=x*dt;
+ if(a2nightReady(f)){A2NW.ok=1;A2NF=null;if(!near)callSay([[m.who,"It's dark now. Come and see me, I've got work for you."]]);else M.cool=false;return false}
+ return true}
+{const _mu=missionUpd;missionUpd=function(dt){if(a2nightGate(dt))return;return _mu(dt)}}
