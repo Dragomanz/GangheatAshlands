@@ -3322,7 +3322,7 @@ function a7live(list){return(list||[]).filter(p=>p&&p.st!=='down'&&!p.rm)}
 function a7put(x,y,a){if(P.car){P.car.driver=null;P.car.thr=0;P.car=null}P.x=x;P.y=y;P.vx=P.vy=0;if(a!=null)P.a=a;cam.x=x;cam.y=y;
  if(typeof MONTY!=='undefined'&&MONTY&&!MONTY.rm&&!MONTY.inCar){MONTY.x=x+26;MONTY.y=y+20}}
 /* a gunman in a room: Silas's men and Pratt's riot squad */
-function a7man(r,o){const x=r.x+R(r.w*.35,r.w-60),y=r.y+R(80,r.h-80);return xTrack(mkPed(x,y,{gang:true,st:'gchase',armed:true,keep:true,mis:true,hp:28*DIFF.eHp,...SILAS5,...(o||{})}))}
+function a7man(r,o){let x=0,y=0;for(let t=0;t<20;t++){x=r.x+R(r.w*.35,r.w-60);y=r.y+R(80,r.h-80);if(!hitWorld(x,y,14))break}return xTrack(mkPed(x,y,{gang:true,st:'gchase',armed:true,keep:true,mis:true,hp:28*DIFF.eHp,...SILAS5,...(o||{})}))}
 /* Monty takes over when Dez goes down, once per part of the tower */
 function a7takeover(s,where){if(s.swap){P.hp=Math.max(P.hp,25);failMission('Dez and Monty both went down '+where);return true}
  s.swap=1;if(typeof MONTY!=='undefined'&&MONTY&&!MONTY.rm){const m=MONTY,px=P.x,py=P.y;P.x=m.x;P.y=m.y;m.x=px;m.y=py;a7fixLook();for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=m[k];m[k]=v}A5ME.n=A5ME.n==='Dez'?'Monty':'Dez';m.kname=A5ME.n==='Dez'?'MONTY':'DEZ'}
@@ -3415,10 +3415,10 @@ MIS.push(
         toast('A truck is stopped. Clear its guards','#ffc93c')}}
       else{c.vx=c.vy=0;c.spd=0;if(!cv.clear&&!a7live(cv.guards).length){cv.clear=1;toast('Truck clear! '+(s.trucks.filter(t=>t.cv.clear).length)+' of 6','#7cfc9a')}}
       if(cv.clear)cleared++}
-     return cleared>=6},
+     a7allies(s,dt);return cleared>=6},
     txtf(){const t=this.trucks||[],n=t.filter(c=>c.cv.clear).length,run=t.filter(c=>!c.cv.stop);let lead=0;for(const c of run)lead=Math.max(lead,c.cv.d);
      return'Stop the convoy · '+n+' of 6 trucks cleared'+(run.length?' · lead truck '+Math.max(0,(this.len-lead)/1000).toFixed(1)+' km from Marrin Bay · shoot the tyres':' · clear the guards')},
-    done(){M.a7conv=null;for(const c of this.trucks||[]){c.keep=false;c.mis=false}}},
+    done(){M.a7conv=null;M.a7ally=null;for(const c of this.trucks||[]){c.keep=false;c.mis=false}for(const a of this.allies||[]){a.c.rm=true;const i=cars.indexOf(a.c);if(i>=0)cars.splice(i,1)}}},
    {k:'talk',lines:[['Calloway',"(on the radio) Six trucks. Forty million dollars, give or take. Ledgers, money, and a ship's captain who's talking already.",'smile'],
     ['Calloway',"(on the radio) It sticks now, Halloran. All of it. But Silas has gone back to Port Solano. To Viper Tower.",''],
     ['Dez',"Then that's where it ends."],['Calloway',"(on the radio) My officers can hold the lobby. Getting to the top is your problem. Talk to Dolly. She has boats.",'']]}]}},
@@ -3478,8 +3478,10 @@ MIS.push(
     tgt(){return this.T?{x:this.T.x,y:this.T.y}:null},
     upd(s,dt){const f=fistRules();if(f)return f;if(!a7in(R7.roof,P.x,P.y,40))a7put(R7.roof.cx,R7.roof.cy);return s.T.st==='down'},
     txtf(){return'Knock Turbo down. Fists only'+downsTxt()},done(){M.fists=0}},
-   {k:'talk',lines:[['Turbo',"Alright. Alright. You win. You always did.",'sad'],['Dez',"Go home, Turbo. Tell Calloway everything you know about him, and nobody touches your mum's house."],
-    ['Turbo',"...Yeah. Yeah, I will. He's downstairs in the penthouse. Six of his best with him.",''],['Monty',"Windows are rattling. The whole tower's shaking.",'worried']],done(){const s=M.steps[M.si-1];if(s&&s.T)s.T.rm=true}},
+   {k:'talk',lines:[['Turbo',"Alright. Alright. You win. You always did.",'sad'],['Turbo',"Go on, then. Finish it. Or hand me to the copper on the stairs. I'd deserve it.",'sad']]},
+   {k:'choice',prompt:"Turbo is on the floor of the roof, done. Your best mate, before all this.",opts:[{id:'a7spare',label:'Let him go',sub:'He tells Calloway everything, and walks free'},{id:'a7leave',label:'Leave him for Calloway',sub:'He goes down with Silas'}]},
+   {k:'fn',enter(s){s.on=0},upd(s,dt){if(!s.on){s.on=1;const L=P.a7turbo==='leave'?A7TURBO_LEAVE:A7TURBO_SPARE;TALK.on=true;TALK.lines=L;TALK.i=0;TALK.t=0;TALK.cine=null;TALK.ct=0;return false}return!TALK.on},txtf(){return''},
+    done(){for(const q of M.xp||[])if(q.name==='Turbo')q.rm=true}},
    {k:'fn',fight:1,hold:1,enter(s){s.t=0;s.ready=0;M.fists=0;const gw=[2,3,1].find(n=>P.own&&P.own[n]&&P.ammo[n]>0);if(gw)P.w=gw;a7fade(()=>{const r=R7.pent;a7put(r.x+90,r.y+r.h-80,-PI/2);a7pentSet(s);s.ready=1})},
     tgt(){if(!this.ready)return null;const l=a7live(this.list);if(l.length){let b=l[0],bd=1e9;for(const p of l){const d=hyp(p.x-P.x,p.y-P.y);if(d<bd){bd=d;b=p}}return{x:b.x,y:b.y}}return this.silas?{x:this.silas.x,y:this.silas.y}:null},
     upd(s,dt){heat=0;if(!s.ready||s7busy())return false;s.t+=dt;const r=R7.pent,S=s.silas;if(!a7in(r,P.x,P.y,40))a7put(r.cx,r.cy);
@@ -3493,7 +3495,22 @@ MIS.push(
     ['Silas',"So here's my offer. Everything. The tower, the crews, the whole country. You've beaten me. Take my chair.",'smirk'],
     ['Monty',"Dez. Calloway's on the stairs. Don't you dare.",'worried']]},
    {k:'choice',prompt:"Silas Varga is on his knees, with Mount Caldor glowing behind him. He offers you everything.",opts:[{id:'a7hand',label:'Hand him over',sub:'Give Silas to DI Calloway'},{id:'a7take',label:'Take his place',sub:'The tower, the crews, the whole country'}]},
-   {k:'fn',enter(s){s.on=0},upd(s,dt){if(!s.on){s.on=1;const L=P.a7end==='take'?A7END_B:A7END_A;TALK.on=true;TALK.lines=L;TALK.i=0;TALK.t=0;TALK.cine=null;TALK.ct=0;return false}return!TALK.on},txtf(){return''}}]}});
+   {k:'fn',enter(s){s.ph=0},upd(s,dt){const take=P.a7end==='take';
+     if(s.ph===0){s.ph=1;a7talk(take?A7END_B:A7END_A,take?'offer':'arrest');return false}
+     if(s.ph===1&&!TALK.on){s.ph=2;s.t=0;a7fade(()=>{s.ph=3})}
+     if(s.ph===3){s.ph=4;a7talk(take?A7EPI_B:(P.a7turbo==='leave'?A7EPI_A2:A7EPI_A),take?'endB':'endA');return false}
+     return s.ph===4&&!TALK.on},txtf(){return''}}]}});
+function a7talk(L,cine){TALK.on=true;TALK.lines=L;TALK.i=0;TALK.t=0;TALK.cine=cine||null;TALK.ct=0;M.talkDone=false}
+const A7TURBO_SPARE=[['Dez',"Go home, Turbo. Tell Calloway everything you know about Silas, and nobody touches your mum's house."],['Turbo',"...Yeah. Yeah, I will. Thanks, mate.",'sad'],
+ ['Turbo',"He's downstairs in the penthouse. Six of his best with him.",''],['Monty',"Windows are rattling. The whole tower's shaking.",'worried']];
+const A7TURBO_LEAVE=[['Dez',"You made your choice when you stood with him. Calloway can have you."],['Turbo',"...Fair enough. Fair enough.",'sad'],
+ ['Turbo',"He's downstairs in the penthouse. Six of his best with him.",''],['Monty',"Windows are rattling. The whole tower's shaking.",'worried']];
+const A7EPI_A=[['Nan',"Radio says the mountain's finally going quiet, love.",'smile'],['Dez',"So is everything else, Nan."],
+ ['Monty',"Turbo gave Calloway the lot. Every name. He's down the gym already, teaching kids to box.",'smile'],['Monty',"Told you. Beers tomorrow.",'smile'],['Nan',"Not in my shop, you don't. Tea. Both of you.",'smirk']];
+const A7EPI_A2=[['Nan',"Radio says the mountain's finally going quiet, love.",'smile'],['Dez',"So is everything else, Nan."],
+ ['Monty',"Silas and Turbo, same court, same day. Calloway's grinning about it.",''],['Monty',"Told you. Beers tomorrow.",'smile'],['Nan',"Not in my shop, you don't. Tea. Both of you.",'smirk']];
+const A7EPI_B=[['Dez',"Every crew in the Ashlands pays me now. Dolly. Kessler. Even Tony.",''],['Dez',"Monty flew home to New Zealand. He won't take my calls.",'sad'],
+ ['Dez',"Look at it out there, Rusty. Still burning.",'sad'],['Dez',"...The phone again. Let it ring.",'']];
 const A7END_A=[['Calloway',"Silas Varga, you're under arrest. Mind the glass on your way out.",'smile'],['Silas',"You'll be sorry, Halloran. Every one of you.",'angry'],
  ['Dez',"Not today."],['Monty',"Beers tomorrow, mate. Nan's shop. I'm buying.",'smile']];
 const A7END_B=[['Dez',"Deal."],['Silas',"I knew you'd see sense. Now, about the...",'smirk'],['Dez',"I said I'd take your chair. I didn't say you could keep it."],
@@ -3518,13 +3535,25 @@ function a7next(s){a7fade(()=>{s.sec++;s.open=0;s.swap=0;s.list=[];const r=R7.f[
 /* the roof: a helipad and Silas's helicopter */
 function a7roofSet(){M.a7roof=1}
 function a7pentSet(s){const r=R7.pent;M.a7pent=s;R7.pent.exit={x:r.x+r.w-40,y:r.y+70};s.list=[];
- for(let k=0;k<Math.max(4,Math.round(6*DIFF.eN));k++){const x=r.x+r.w*.35+(k%3)*170+R(-30,30),y=r.y+160+Math.floor(k/3)*220+R(-30,30);s.list.push(xTrack(mkPed(x,y,{guard:true,armed:true,st:'gchase',keep:true,mis:true,hp:30*DIFF.eHp,...SILAS5})))}
+ for(let k=0;k<Math.max(4,Math.round(6*DIFF.eN));k++){let x=0,y=0;for(let t=0;t<20;t++){x=r.x+r.w*.35+(k%3)*170+R(-30,30);y=r.y+240+Math.floor(k/3)*200+R(-30,30);if(!hitWorld(x,y,14))break}s.list.push(xTrack(mkPed(x,y,{guard:true,armed:true,st:'gchase',keep:true,mis:true,hp:30*DIFF.eHp,...SILAS5})))}
  s.silas=xTrack(mkPed(r.x+r.w*.7,r.y+120,{gang:true,boss:true,armed:true,st:'idle',keep:true,mis:true,hp:120*DIFF.eHp,max:120*DIFF.eHp,name:'SILAS',...SILAS5,rng:340,xu:a3gunU}));
  shake=Math.max(shake||0,12);sfx('crash',1);for(let k=0;k<40;k++)part(r.x+R(0,r.w),r.y+10,R(-80,80),R(40,220),R(.5,1.1),R(2,5),'#d8e6f0','spark');
  bigMsg('THE WINDOWS BLOW IN','Silas and his last six bodyguards','#d7263d',2.4)}
 function a7silasRun(p,dt){if(p.st==='down')return;const ex=R7.pent.exit;a3walk(p,ex,70,dt,0)}
 /* back to Dez once the tower is done */
 function t7asDez(){if(A5ME.n==='Monty'&&typeof MONTY!=='undefined'&&MONTY&&!MONTY.rm){a7fixLook();for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Dez';MONTY.kname='MONTY'}}
+
+/* the crews on Dez's side in the convoy chase: once you've stopped a truck, Jarrah's road train, Kessler's mine truck and Cutter's Dust Riders join in */
+const A7ALLY=[['Jarrah','truck','#c2452d',"(on the radio) Road train coming through! Mind your paint, Dez.",'JARRAH'],['Kessler','truck','#f2c12e',"(on the radio) My lads have one boxed in. Go and get the guards.",'KESSLER'],['Cutter','bike','#2a2420',"(on the radio) Dust Riders on the left! We'll take the tyres off this one.",'CUTTER']];
+function a7allies(s,dt){if(!s.allies){if(!s.trucks.some(c=>c.cv.stop))return;s.allies=[];s.at=6;M.a7ally=s.allies;callSay([['Calloway',"(on the radio) You've got friends out here, Halloran. Half the desert just turned up.",'smile']],.5)}
+ for(const a of s.allies){if(a.tg&&(a.tg.cv.stop||a.tg.dead)){a.tg=null;a.t=0}
+  if(!a.tg){a.cd-=dt;const run=s.trucks.filter(c=>!c.cv.stop);if(a.cd<=0&&run.length){a.tg=run[run.length-1];a.t=0;a.cd=R(14,20)}}
+  const want=a.tg?a.tg.cv.d-(a.t>2.5?36:160):a.d+s.v*.9*dt;a.d+=clamp(want-a.d,-s.v*1.6*dt,s.v*1.6*dt);if(a.tg)a.t+=dt;
+  const q=a7along(s.L,Math.max(0,a.d)),px=-Math.sin(q.a),py=Math.cos(q.a);a.c.x=q.x+px*a.sd*26;a.c.y=q.y+py*a.sd*26;a.c.a=q.a;a.c.vx=Math.cos(q.a)*s.v;a.c.vy=Math.sin(q.a)*s.v;
+  if(a.tg&&a.t>4.5&&Math.abs(a.tg.cv.d-a.d)<80){a.tg.hp=Math.min(a.tg.hp,a.tg.max*.5);a.tg=null;a.t=0;sfx('crash',vol(a.c.x,a.c.y));for(let k=0;k<10;k++)part(a.c.x,a.c.y,R(-100,100),R(-100,100),R(.2,.5),R(3,6),'#ffd166','spark')}}
+ s.at-=dt;if(s.at>0||s.allies.length>=A7ALLY.length)return;const run=s.trucks.filter(c=>!c.cv.stop);if(!run.length)return;s.at=R(16,22);
+ const[who,t,col,line,tag]=A7ALLY[s.allies.length],tg=run[run.length-1],q=a7along(s.L,tg.cv.d-300);const c=mkCar(t,q.x,q.y,q.a,null,col);c.keep=true;c.mis=true;c.hp=c.max=9999;c.ally=tag;
+ s.allies.push({c,tg,t:0,d:tg.cv.d-300,cd:R(14,20),sd:s.allies.length%2?1:-1});callSay([[who,line,'smirk']])}
 function openBrief(){const m=MIS[M.idx];menu='brief';paused=true;$('#bWho').textContent=m.who+' · '+m.C.n+' · Mission '+(M.idx+1)+' of '+MIS.length;$('#bName').textContent=m.n;$('#bText').textContent=m.brief;$('#bPay').textContent='Pays $'+m.pay.toLocaleString();showOv('#brief',true);$('#bGo').focus({preventScroll:true})}
 function closeBrief(){menu=null;paused=false;$('#brief').hidden=true}
 function startMission(){closeBrief();if(JOB)endJob('Shift cancelled: you took a mission');const m=MIS[M.idx];M.act=m;M.si=0;M.timer=null;M.ref=null;M.refs=null;M.gangs=null;M.hostiles=0;M.tail=null;M.bought=false;M.lastJump=-1;M.racers=null;M.mtrain=null;M.got=null;M.snapT=0;M.best=0;M.runTo=null;M.talkDone=false;M.cutDone=false;
@@ -9677,20 +9706,21 @@ function a7fadeTick(dt){if(!A7F.ph)return;A7F.t+=Math.min(.1,dt);
    roam:['FREE ROAM','The whole map is open. The phone keeps ringing']}
   :{place:"NAN'S SHOP",sub:'The Old Wharf, Port Solano · the morning after',
    L:[[1.2,6.2,'Vale got three busloads off the mountain, and Fred flew her and Hollis out of the ash.'],[6.2,11.4,"Six armoured trucks never reached Marrin Bay. Calloway has Silas's money."],[11.4,16.6,'Dolly took the harbour back, and Dez and Monty fought up eighty-eight floors.'],
-    [16.6,21.8,'Dez handed Silas Varga to Calloway. With the ledgers and the convoy money, the charges stuck.'],[21.8,27.2,'Tony got his tower and his city back, and the crews run themselves now. Turbo gave evidence and walked free.'],[27.2,34.6,"Dez, Monty, Fred, Mia, Tony and Nan share a table. The TV shows the volcano cooling. Monty raises his beer: \"Told you. Beers tomorrow.\""]],
+    [16.6,21.8,'Dez handed Silas Varga to Calloway. With the ledgers and the convoy money, the charges stuck.'],[21.8,27.2,'Tony got his tower and his city back, and the crews run themselves now. '+(P.a7turbo==='leave'?'Turbo went to court beside Silas.':'Turbo gave evidence and walked free.')],[27.2,34.6,"Dez, Monty, Fred, Mia, Tony and Nan share a table. The TV shows the volcano cooling. Monty raises his beer: \"Told you. Beers tomorrow.\""]],
    arms:[[g('Port Solano'),'#ffc93c',-.6],[g('Mount Caldor'),'#ff5a36',.5],[g('Viper Tower'),'#d7263d',-1.4],['THE CREWS','#7cfc9a',1.6],['SILAS: GUILTY','#9fb7d6',-.9]],
    who:'Gangheat: Ashlands · the end',h1:'Act 7',h1s:'Ashfall',blurb:"You got Caldor Springs out, held the salt flats, stopped Silas's money, took the harbour and fought to the top of Viper Tower. Then you handed Silas over. Beers tomorrow.",
    roam:['FREE ROAM','The whole map is open. Thanks for playing']}}
  const T=_E(SGK);if(END.act===6)T.roam=['ACT 7: ASHFALL','Meet Prof. Vale at Caldor Springs'];return T}}
 /* the final choice: hand Silas over, or take his place */
-{const _cp=choicePick;choicePick=function(id){if(id!=='a7hand'&&id!=='a7take')return _cp.apply(this,arguments);const el=document.getElementById('choice');if(el)el.hidden=true;menu=null;paused=false;
+{const _cp=choicePick;choicePick=function(id){if(!['a7hand','a7take','a7spare','a7leave'].includes(id))return _cp.apply(this,arguments);const el=document.getElementById('choice');if(el)el.hidden=true;menu=null;paused=false;
+ if(id==='a7spare'||id==='a7leave'){P.a7turbo=id==='a7leave'?'leave':'spare';M.choiceDone=true;sfx('blip');return}
  P.a7end=id==='a7take'?'take':'hand';try{localStorage.setItem('gh_ash_a7end',P.a7end)}catch(e){}M.choiceDone=true;sfx(id==='a7take'?'star':'pass');save()}}
 function a7endKind(){if(P.a7end)return P.a7end;try{return localStorage.getItem('gh_ash_a7end')||''}catch(e){return''}}
 /* after taking Silas's chair, Monty has gone home */
 {const _mo=a5montyOn;a5montyOn=function(){if(M.idx>=MIS.length&&!M.act&&a7endKind()==='take')return false;return _mo.apply(this,arguments)}}
 /* going down in Viper Tower: the other one takes over, once per part of the tower */
 {const _d=die;die=function(kind){if(P.alive&&kind==='wasted'&&M.act&&M.a7save){if(M.a7save())return}return _d.apply(this,arguments)}}
-{const _cl=cleanup;cleanup=function(){if(M.act&&(M.act.n==='Floor by Floor'||M.act.n==='The Big Boss')&&!(typeof A6ME!=='undefined'&&A6ME.on))try{t7asDez()}catch(e){}for(const k of['a7lava','a7pools','a7conv','a7dolly','a7tower','a7save','a7roof','a7pent','a7ashK','a7fast'])M[k]=null;return _cl.apply(this,arguments)}}
+{const _cl=cleanup;cleanup=function(){if(M.act&&(M.act.n==='Floor by Floor'||M.act.n==='The Big Boss')&&!(typeof A6ME!=='undefined'&&A6ME.on))try{t7asDez()}catch(e){}for(const k of['a7lava','a7pools','a7conv','a7dolly','a7tower','a7save','a7roof','a7pent','a7ashK','a7fast','a7ally'])M[k]=null;return _cl.apply(this,arguments)}}
 
 /* ---------- the tower's rooms count as indoors, with no weather ---------- */
 {const _in=inside;inside=function(){return _in()||(state==='play'&&!!t7room(P.x,P.y))}}
@@ -9700,7 +9730,7 @@ function a7endKind(){if(P.a7end)return P.a7end;try{return localStorage.getItem('
 
 /* ---------- drawn on the ground ---------- */
 function a7drawFloor(r,k){const t=M.a7tower;ctx.fillStyle='#2e333b';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.fillStyle='rgba(255,255,255,.035)';for(let x=r.x;x<r.x+r.w;x+=40)ctx.fillRect(x,r.y,1,r.h);for(let y=r.y;y<r.y+r.h;y+=40)ctx.fillRect(r.x,y,r.w,1);
- ctx.fillStyle='#4a4e58';for(let q=0;q<6;q++){const x=r.x+180+(q%3)*220,y=r.y+150+Math.floor(q/3)*220;ctx.fillRect(x,y,110,46);ctx.fillStyle='#22262c';ctx.fillRect(x+40,y+50,30,24);ctx.fillStyle='#4a4e58'}
+ ctx.fillStyle='#22262c';for(let q=0;q<6;q++){const x=r.x+180+(q%3)*220,y=r.y+150+Math.floor(q/3)*220;ctx.fillRect(x+40,y+52,30,22)}
  ctx.strokeStyle='#14171c';ctx.lineWidth=10;ctx.strokeRect(r.x+5,r.y+5,r.w-10,r.h-10);
  const st=a7stairs(r),open=t&&t.sec===k&&t.open;ctx.fillStyle='#1a1c20';ctx.fillRect(st.x-50,st.y-44,100,88);for(let i=0;i<6;i++){ctx.fillStyle=i%2?'#3a3e46':'#4a4e56';ctx.fillRect(st.x-44,st.y-40+i*14,88,12)}
  ctx.strokeStyle=open?'rgba(124,252,154,'+(.5+.4*Math.sin(GT*5))+')':'rgba(255,90,90,.6)';ctx.lineWidth=3;ctx.strokeRect(st.x-50,st.y-44,100,88);label(open?'STAIRS':'STAIRS · CLEAR THE FLOOR',st.x,st.y-58,11,open?'#7cfc9a':'#ff8a7a');
@@ -9718,7 +9748,7 @@ function a7drawPent(r){ctx.fillStyle='#2a1e1a';ctx.fillRect(r.x,r.y,r.w,r.h);ctx
  ctx.fillStyle='#5a1420';ctx.fillRect(r.x+r.w*.3,r.y+200,r.w*.5,r.h-300);ctx.strokeStyle='#c9a227';ctx.lineWidth=3;ctx.strokeRect(r.x+r.w*.3+10,r.y+210,r.w*.5-20,r.h-320);
  const g=ctx.createLinearGradient(0,r.y,0,r.y+180);g.addColorStop(0,'rgba(255,80,30,.35)');g.addColorStop(1,'rgba(255,80,30,0)');ctx.fillStyle=g;ctx.fillRect(r.x,r.y,r.w,180);
  const blown=!!M.a7pent;for(let x=r.x+10;x<r.x+r.w-10;x+=60){ctx.fillStyle=blown?'rgba(160,190,210,.25)':'rgba(160,200,230,.55)';ctx.fillRect(x,r.y+4,54,14);if(blown){ctx.strokeStyle='rgba(230,240,255,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+8,r.y+4);ctx.lineTo(x+30,r.y+18);ctx.moveTo(x+44,r.y+4);ctx.lineTo(x+20,r.y+18);ctx.stroke()}}
- ctx.fillStyle='#4a2a1a';ctx.fillRect(r.x+r.w*.62,r.y+150,170,60);ctx.fillStyle='#2a1a10';ctx.fillRect(r.x+r.w*.62+60,r.y+100,50,40);
+ ctx.fillStyle='#2a1a10';ctx.fillRect(r.x+r.w*.62+60,r.y+100,50,40);
  const ex=R7.pent.exit;ctx.fillStyle='#14171c';ctx.fillRect(ex.x-30,ex.y-50,60,100);ctx.strokeStyle='rgba(255,90,90,'+(.5+.4*Math.sin(GT*6))+')';ctx.lineWidth=3;ctx.strokeRect(ex.x-30,ex.y-50,60,100);label('ROOF STAIRS',ex.x-10,ex.y+66,11,'#ff8a7a');
  ctx.strokeStyle='#14171c';ctx.lineWidth=12;ctx.strokeRect(r.x+6,r.y+6,r.w-12,r.h-12);label("VIPER TOWER · SILAS'S PENTHOUSE",r.cx,r.y+r.h-24,13,'#d7263d')}
 {const _xg=xGround;xGround=function(){_xg();if(state!=='play'&&state!=='paused'&&state!=='ending')return;
@@ -9730,6 +9760,7 @@ function a7drawPent(r){ctx.fillStyle='#2a1e1a';ctx.fillRect(r.x,r.y,r.w,r.h);ctx
   const e=pts[pts.length-1];ctx.fillStyle='rgba(255,220,120,.5)';ctx.beginPath();ctx.arc(e.x,e.y,70+8*Math.sin(GT*5),0,TAU);ctx.fill();label('LAVA',e.x,e.y-110,12,'#ffb02e')}
  if(M.a7pools)for(const l of M.a7pools){if(!vis(l.x,l.y,l.r+20))continue;const p=.75+.25*Math.sin(GT*5+l.x);ctx.fillStyle='rgba(60,20,10,.7)';ctx.beginPath();ctx.arc(l.x,l.y,l.r*1.1,0,TAU);ctx.fill();
   ctx.fillStyle='rgba(255,'+Math.round(90+50*p)+',30,.85)';ctx.beginPath();ctx.arc(l.x,l.y,l.r*.85,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,230,120,'+(.5*p)+')';ctx.beginPath();ctx.arc(l.x+4,l.y-3,l.r*.4,0,TAU);ctx.fill()}
+ if(M.a7ally)for(const a of M.a7ally){const c=a.c;if(vis(c.x,c.y,60))label(c.ally,c.x,c.y-40,10,'#7cfc9a')}
  if(M.a7conv)for(const c of M.a7conv){if(c.cv&&!c.cv.stop&&vis(c.x,c.y,60))label('CONVOY',c.x,c.y-40,10,'#ffc93c')}
  const D=M.a7dolly;if(D&&!D.dead&&vis(D.x,D.y,60)){label('DOLLY',D.x,D.y-36,10,'#ff5a7a');ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(D.x-24,D.y-28,48,5);ctx.fillStyle='#ff5a7a';ctx.fillRect(D.x-24,D.y-28,48*clamp(D.hp/D.max,0,1),5)}}}
 
@@ -9745,6 +9776,22 @@ Object.assign(SCENES,{
 for(const[mn,start,key]of[['The Convoy',"Dez Halloran. I've been one step",'calloway'],['The Big Boss','Enough. Enough!','offer']]){const m=MIS.find(q=>q.n===mn);if(!m)continue;const f=m.steps;
  m.steps=function(){const arr=f.apply(this,arguments);for(const s of arr)if(s&&s.k==='talk'&&s.lines&&s.lines[0]&&String(s.lines[0][1]).startsWith(start)){s.cine=key;break}return arr};
  if(window.ASH_CINES&&window.ASH_CINES.push)window.ASH_CINES.push([mn,start,key])}
+
+/* the endings as cutscenes: the arrest, Nan's shop the morning after, and the top floor alone */
+Object.assign(SCENES,{
+ arrest:{set:'penthouse',cast:['Calloway','Silas','Dez'],key:1,rim:'#9fb7d6',tint:'rgba(20,30,60,.2)',keyc:'#cfe0ff',title:['VIPER TOWER','The penthouse · glass on the floor'],bokeh:['#5ab0ff','#ff5a36']},
+ endA:{set:'shop',cast:['Nan','Dez','Monty'],key:-1,rim:'#ffd59a',tint:'rgba(255,190,120,.05)',keyc:'#fff0d6',title:["NAN'S SHOP",'The Old Wharf · the morning after'],bokeh:['#ff9a3c','#ffd27a']},
+ endB:{set:'penthouse',cast:['Dez','Rusty'],key:1,rim:'#ff5a36',tint:'rgba(120,20,10,.26)',keyc:'#ffc0a0',title:['VIPER TOWER','The top floor · alone'],bokeh:['#ff5a36','#ffd27a']}});
+/* desks on the tower floors: solid, so you can take cover behind them */
+let T7DESK=false;
+function t7desks(){if(T7DESK)return;T7DESK=true;for(const r of R7.f)for(let q=0;q<6;q++){const x=r.x+180+(q%3)*220,y=r.y+150+Math.floor(q/3)*220,b=addB(x,y,110,46,.02,'#4a4e58','t7desk','');b.indoor=1}
+ const r=R7.pent,b=addB(r.x+r.w*.62,r.y+150,170,60,.02,'#4a2a1a','t7pdesk','');b.indoor=1}
+{const _u=update;update=function(dt){const r=_u(dt);if(!T7DESK&&state==='play')try{t7desks()}catch(e){}return r}}
+{const _di=drawIndoor;drawIndoor=function(b){const d=b.deco;
+ if(d==='t7desk'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(b.x+4,b.y+5,b.w,b.h);ctx.fillStyle='#4a4e58';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#5a606c';ctx.fillRect(b.x+3,b.y+3,b.w-6,b.h-6);
+  ctx.fillStyle='#1a1c22';ctx.fillRect(b.x+12,b.y+8,30,20);ctx.fillStyle='#5ab0ff';ctx.fillRect(b.x+14,b.y+10,26,14);ctx.fillStyle='#e8e2d6';ctx.fillRect(b.x+60,b.y+12,24,16);return}
+ if(d==='t7pdesk'){ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(b.x+5,b.y+6,b.w,b.h);ctx.fillStyle='#4a2a1a';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#5a3422';ctx.fillRect(b.x+4,b.y+4,b.w-8,b.h-8);ctx.fillStyle='#c9a227';ctx.fillRect(b.x+20,b.y+20,14,10);return}
+ return _di(b)}}
 
 </script>
 </body>
