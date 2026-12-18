@@ -203,9 +203,23 @@ MIS.push(
      return r.d-T.d<70},
     txtf(){const T=this.T;if(!T)return'';const km=Math.max(0,(T.d-(this.gold||0))/1000),left=(this.list||[]).filter(p=>p.st!=='down').length;
      return'Run along the wagons to the engine · Goldstone in '+km.toFixed(1)+' km'+(left?' · '+left+" of Silas's men":'')+' · keep to the middle'},
-    done(){M.a6stop=1}},
-   {k:'talk',lines:[['Dez',"Brake's on! She's slowing."],['Jarrah',"(on the radio) Look under the ore, wagon twelve. Tell me I'm wrong.",''],
-    ['Dez',"Crates. Rifles, and enough cash to buy a town. Silas's cargo, going out through Goldstone.",'angry'],['Jarrah',"(on the radio) Kessler's men load those wagons. Let's see him call this paper.",'smirk']],
+    done(){}},
+   /* Eddy's note: the brake's been cut and the line ahead is torn up, so get off before she derails */
+   {k:'fn',jump:1,enter(s){const T=M.mtrain;s.T=T;s.gold=goldD();T.v=Math.max(T.v,290);const room=(T.d-s.gold-150)/T.v;s.lim=Math.round(clamp(10*DIFF.time,4,Math.max(4,room)));s.dd=Math.max(s.gold+50,T.d-T.v*s.lim);s.el=0;s.edge=0;
+     if(M.a6ride)M.a6ride.v=0;bigMsg('THE BRAKE IS CUT','Run to the edge of the wagon and jump','#ff5a36',2.6);sfx('fail');shake=Math.max(shake||0,6);
+     callSay([['Jarrah',"(on the radio) Dez, the line's torn up past the bend! She's coming off the rails. Jump!",'worried']])},
+    tgt(){const r=M.a6ride;return r?a6trainPt(r.d,(r.v<0?-1:1)*90):(this.dd!=null?a6trainPt(this.dd,0):null)},
+    upd(s,dt){const T=s.T,r=M.a6ride;s.el+=dt;
+     if(r){if(Math.abs(r.v)>=12.5)s.edge+=dt;else s.edge=0;
+      if(s.edge>.25){const side=r.v<0?-1:1,q=a6trainPt(r.d,side*70),l=nearestLand(q.x,q.y,200);M.a6ride=null;P.x=l.x;P.y=l.y;P.vx=P.vy=0;s.off=1;if(typeof hurt==='function')hurt(4);sfx('crash',.5);shake=Math.max(shake||0,5);
+       for(let k=0;k<10;k++)part(P.x,P.y,R(-80,80),R(-80,80),R(.3,.7),R(3,6),'#8a7a60','spark');toast('You jumped clear','#7cfc9a')}}
+     else if(!s.off)return'You fell off the train';
+     if(T.d<=s.dd||s.el>=s.lim+3){if(M.a6ride)return'You went down with the train';a6derail(T);return true}
+     if(T.d<=s.gold)return'The train reached Goldstone';return false},
+    txtf(){const left=Math.max(0,Math.ceil((this.lim||0)-(this.el||0)));return M.a6ride?'Jump off! Run to the edge of the wagon · derails in '+left+'s':'Get clear of the tracks'},
+    done(){}},
+   {k:'talk',lines:[['Dez',"She's off the rails. That was too close."],['Jarrah',"(on the radio) Get in the wreck, wagon twelve. Tell me I'm wrong.",''],
+    ['Dez',"Crates spilled everywhere. Rifles, and enough cash to buy a town. Silas's cargo, going out through Goldstone.",'angry'],['Jarrah',"(on the radio) Kessler's men load those wagons. Let's see him call this paper.",'smirk']],
     done(){const r=M.a6ride;M.a6ride=null;if(r){const q=a6trainPt(r.d,r.v>=0?60:-60),l=nearestLand(q.x,q.y,200);P.x=l.x;P.y=l.y;P.vx=P.vy=0}}}]}},
 
  /* ---------------- 41 · KESSLER ---------------- */
@@ -332,13 +346,25 @@ MIS.push(
      else if(!near){s.chk=null;s.p=0}
      return s.moles.every(m=>m.out&&(m.st==='down'||m.rm))},
     txtf(){const n=(this.moles||[]).filter(m=>!(m.out&&m.st==='down')).length;return(this.p>0?'Checking...':'Stand close to a crew member to check them')+" · Silas's men left "+n+' · tension '+Math.round(this.tension||0)+'%'},
-    done(){for(const p of(this.crew||[]).concat(this.boss||[]))p.rm=true;M.a6table=null;M.a6tension=null;M.a6F=null}},
-   {k:'talk',lines:[['Vale',"(on the phone) Dez, it's Vale. Every seismograph in the observatory just went off the scale.",'worried'],['Vale',"(on the phone) Not weeks. Days. Maybe less. Mount Caldor is going to blow.",'worried'],
+    done(){for(const p of(this.crew||[]))p.rm=true;M.a6tension=null;a6meetScene(this.tb,this.boss)}},
+   {k:'talk',done(){a6meetEnd()},lines:[['Vale',"(on the phone) Dez, it's Vale. Every seismograph in the observatory just went off the scale.",'worried'],['Vale',"(on the phone) Not weeks. Days. Maybe less. Mount Caldor is going to blow.",'worried'],
     ['Dolly',"Silas robbed every one of us, and now he means to run while the mountain burns.",'angry'],['Kessler',"My miners are with you.",''],['Croc',"My boats too.",'smirk'],['Rook',"I warned you he'd come for Port Solano. Now we come for him.",''],
     ['Hollis',"The crews are yours, Dez. Every one of them.",''],['Dez',"Then we finish this before the mountain does."]]}]}}
 );
 /* crew at the bosses' table: they mill about; Silas's men keep glancing at the table */
 function a6crewU(p,dt){if(p.st==='down')return;if(p.out)return;a3wander(p,dt);if(p.mole&&(p.pause>0||Math.sin(GT*1.7+p.x)>.2)){p.a+=ad(p.a,Math.atan2(p.tb.y-p.y,p.tb.x-p.x))*Math.min(1,dt*3)}}
+
+/* Eddy's note: a simple closing shot of everyone at the bosses' table, all in frame */
+function a6meetScene(tb,boss){if(!tb)return;const keep=(boss||[]).filter(p=>p&&!p.rm);for(const p of keep){p.st='idle';p.seated=1;p.vx=p.vy=0;p.a=Math.atan2(tb.y-p.y,tb.x-p.x)}
+ const h=xTrack(mkPed(tb.x,tb.y-70,{npc:true,keep:true,shopkeep:1,kname:'HOLLIS',st:'idle',seated:1,...LOOKS.Hollis,a:PI/2}));
+ if(P.car){P.car.driver=null;P.car=null}P.x=tb.x;P.y=tb.y+70;P.vx=P.vy=0;P.a=-PI/2;
+ M.a6meet={x:tb.x,y:tb.y,w:260,h:230,peds:keep.concat([h]),t:GT}}
+function a6meetEnd(){const m=M.a6meet;if(m)for(const p of m.peds)p.rm=true;M.a6meet=null;M.a6table=null;M.a6F=null}
+
+/* the ore train leaves the rails: it stops dead, wagons burn and smoke */
+function a6derail(T){if(!T||T.derailed)return;T.derailed=1;T.v=0;M.a6stop=1;shake=Math.max(shake||0,16);sfx('boom');
+ try{const cs=trainCars(T);for(let i=0;i<cs.length;i++){const w=cs[i];if(!w)continue;if(i===0||i===3)try{boom(w.x,w.y)}catch(e){}if(i<6||i%4===0){for(let k=0;k<14;k++)part(w.x+R(-20,20),w.y+R(-20,20),R(-120,120),R(-120,120),R(.5,1.3),R(5,10),pick(['#ffd23f','#ff8a2b','#5a5048']),k<8?'fire':'spark')}}}catch(e){}
+ bigMsg('DERAILED','The ore train is off the rails','#ff9f1c',2.2)}
 
 /* ---------- Dec 16 notes from Eddy's tracker ---------- */
 /* Buried Reports: tremors, lava pools, an Iron Crown ute up the road, trucks of men at the lab, an eruption at the end */

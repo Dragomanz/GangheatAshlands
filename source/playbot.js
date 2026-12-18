@@ -205,7 +205,7 @@ const STRAT={
  'The Books'(s,I){if(s.k==='fn'&&s.cps){I.veh='car';I.fight='none';I.stop=false;I.r=60;if((s.i||0)>=5){I.r=40;I.stop=true}else if(P.car&&stars()===0)I.custom=booksBot}},
  'Iron Crown'(s,I){if(s.k==='fn'&&s.safe){I.veh='foot';I.fight='none';I.custom=safeBot}
   if(s.k==='fn'&&s.list){I.veh='any';I.r=60;I.stop=false;I.engage=160}},
- 'Ore Train'(s,I){if(s.k==='fn'&&s.T&&!s.list){I.veh='foot';I.fight='none';I.custom=boardBot}if(s.k==='fn'&&s.list){I.veh='foot';I.custom=rideBot}},
+ 'Ore Train'(s,I){if(s.k==='fn'&&s.jump){I.veh='foot';I.fight='none';I.custom=jumpBot;return}if(s.k==='fn'&&s.T&&!s.list){I.veh='foot';I.fight='none';I.custom=boardBot}if(s.k==='fn'&&s.list){I.veh='foot';I.custom=rideBot}},
  'The Pit'(s,I){if(s.k==='fn'&&s.segs){I.veh='ref';I.custom=pitBot}},
  'Croc Country'(s,I){if(s.k==='fn'&&s.L){I.veh='ref';I.fight='none';I.custom=raceBot}},
  'Monsoon'(s,I){if(s.k==='fn'&&s.fred){I.veh='foot';const f=s.fred;I.foes=(s.list||[]).filter(alive).filter(p=>D(p,f)<460||D(p,P)<300);I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,f);if(!I.foes.length){I.to=s.pl;I.r=20;I.stop=true}}
@@ -216,6 +216,7 @@ function safeBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40),t=s.safe,d=D
  if(d>18){if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,6,{watch,walk:d<40});return}
  if(!M.a6dial)return;const w=.32-s.dial*.05,sp=(1.4+s.dial*.55)*(DIFF.eAcc||1),lead=s.ndl+s.dir*sp*.05;if(Math.abs(ad(lead,s.win))<w*.55&&GT>(PB.A.dialT||0)){keys.Space=true;PB.A.dialT=GT+.4}}
 /* the ore train: wait on the gantry for the back wagons */
+function jumpBot(s,I){const r=M.a6ride;if(!r)return;const q=a6trainPt(r.d,90);navFoot(q,3,{})}
 function boardBot(s,I){const g=gantryPt();if(D(g,P)>6)navFoot(g,3,{sprint:D(g,P)>60})}
 /* on the train: shoot whoever is in reach, keep walking to the engine */
 function rideBot(s,I){const A=PB.A,T=s.T,goal=a6trainPt(T.d+10,0);const foes=(s.list||[]).filter(alive).filter(p=>D(p,P)<320&&los(P.x,P.y,p.x,p.y));const f=nearest(foes);

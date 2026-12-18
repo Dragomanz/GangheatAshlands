@@ -108,6 +108,6 @@ const R2=(k,m)=>6+h2(k,3,3)*m;
   if(M.a5fT>0){ctx.strokeStyle='#9fd0ff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(q.x,q.y,32,-PI/2,-PI/2+TAU*clamp(M.a5fT/1.5,0,1));ctx.stroke()}}}}}
 
 /* the fog on the way to the lighthouse */
-{const _xs=xScreen;xScreen=function(){_xs();if(state!=='play'||P.room||!M.a5fog)return;const sx=(P.x*WMX.a+WMX.e)/DPR,sy=(P.y*WMX.a+WMX.f)/DPR,z=WMX.a/DPR,r=230*z;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
- const g=ctx.createRadialGradient(sx,sy,r*.3,sx,sy,r*1.6);g.addColorStop(0,'rgba(200,208,214,0)');g.addColorStop(1,'rgba(196,204,210,.94)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- const L=lampPt(),lx=(L.x*WMX.a+WMX.e)/DPR,ly=(L.y*WMX.a+WMX.f)/DPR,on=(Math.sin(GT*1.6)+1)/2;ctx.fillStyle='rgba(255,248,200,'+(.12+.25*on)+')';ctx.beginPath();ctx.arc(lx,ly,60*z+40,0,TAU);ctx.fill();ctx.restore()}}
+{const _xs=xScreen;xScreen=function(){_xs();const fk=a7smooth(a7ease('a5fog',M.a5fog?1:0,1.5));if(state!=='play'||P.room||fk<=0)return;const sx=(P.x*WMX.a+WMX.e)/DPR,sy=(P.y*WMX.a+WMX.f)/DPR,z=WMX.a/DPR,r=230*z+(1-fk)*Math.max(W,H);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
+ const g=ctx.createRadialGradient(sx,sy,r*.3,sx,sy,r*1.6);g.addColorStop(0,'rgba(200,208,214,0)');g.addColorStop(1,'rgba(196,204,210,'+(.94*fk).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const L=lampPt(),lx=(L.x*WMX.a+WMX.e)/DPR,ly=(L.y*WMX.a+WMX.f)/DPR,on=(Math.sin(GT*1.6)+1)/2;ctx.fillStyle='rgba(255,248,200,'+((.12+.25*on)*fk).toFixed(3)+')';ctx.beginPath();ctx.arc(lx,ly,60*z+40,0,TAU);ctx.fill();ctx.restore()}}

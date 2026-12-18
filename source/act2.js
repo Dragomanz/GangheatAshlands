@@ -45,16 +45,20 @@ function xGround(){if(state!=='play')return;
 
 /* ---------- screen effects: the torch in the mine, and the dust storm ---------- */
 /* the dark torch view fades in and out over about a second instead of snapping (Down the Hole, the lights-out heist, the prison blackout) */
-let A2DK=0,A2DKt=0,A2DKr=0;
+let A2DK=0,A2DKt=0,A2DKr=0,A2DU=0,A2DUk=1;
+/* one shared easing helper: a level that moves toward want over sec seconds of real time */
+const A7EZ={};function a7ease(key,want,sec){const now=performance.now(),o=A7EZ[key]||(A7EZ[key]={v:0,t:now});const dts=Math.min(.1,Math.max(0,(now-o.t)/1000));o.t=now;if(state!=='play'){o.v=0;return 0}const st=dts/(sec||1);o.v=want>o.v?Math.min(want,o.v+st):Math.max(want,o.v-st);return o.v}
+function a7smooth(v){return v*v*(3-2*v)}
 function xScreen(){const now=performance.now(),dts=Math.min(.1,Math.max(0,(now-(A2DKt||now))/1000));A2DKt=now;
  if(state!=='play'){A2DK=0;return}const want=M.dark?1:0;A2DK=want>A2DK?Math.min(1,A2DK+dts):want<A2DK?Math.max(0,A2DK-dts):A2DK;
- if(P.room)return;if(A2DK<=0&&!M.dust)return;
+ const dw=M.dust?1:0;A2DU=dw>A2DU?Math.min(1,A2DU+dts):dw<A2DU?Math.max(0,A2DU-dts*.5):A2DU;if(M.dust)A2DUk=M.dustK==null||M.dustK===0?1:M.dustK;
+ if(P.room)return;if(A2DK<=0&&A2DU<=0)return;
  const sx=(P.x*WMX.a+WMX.e)/DPR,sy=(P.y*WMX.a+WMX.f)/DPR,z=WMX.a/DPR;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
  if(A2DK>0){let r=A2DKr||220*z;if(M.dark){const st=M.steps&&M.steps[M.si],full=st&&st.time?st.time*DIFF.time*TIMER_K:120,f=M.timer!=null?clamp(M.timer/full,0,1):1,fl=Math.random()<.04&&f<.3?.5:1;r=(70+150*f)*z*fl;A2DKr=r}
   const e=A2DK*A2DK*(3-2*A2DK),rr=r+(1-e)*Math.max(W,H);
   const g=ctx.createRadialGradient(sx,sy,rr*.25,sx,sy,rr);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(3,3,6,'+(.97*e).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.fillStyle='rgba(255,220,140,'+(.06*e).toFixed(3)+')';ctx.beginPath();ctx.arc(sx,sy,rr*.7,0,TAU);ctx.fill()}
- if(M.dust){const k=M.dustK==null||M.dustK===0?1:M.dustK,r=(200+(1-k)*700)*z,g=ctx.createRadialGradient(sx,sy,r*.35,sx,sy,r*1.8);g.addColorStop(0,'rgba(170,110,60,'+(.25*k).toFixed(3)+')');g.addColorStop(1,'rgba(150,95,50,'+(.93*k).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(A2DU>0){const k=A2DUk*a7smooth(A2DU),r=(200+(1-k)*700)*z,g=ctx.createRadialGradient(sx,sy,r*.35,sx,sy,r*1.8);g.addColorStop(0,'rgba(170,110,60,'+(.25*k).toFixed(3)+')');g.addColorStop(1,'rgba(150,95,50,'+(.93*k).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.strokeStyle='rgba(230,190,140,'+(.35*Math.min(1,k*1.3)).toFixed(3)+')';ctx.lineWidth=1.5;for(let k2=0,nk=Math.round(20+40*k);k2<nk;k2++){const x=((k2*137+GT*520)%(W+200))-100,y=(k2*71%H)+Math.sin(GT*2+k2)*12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-36,y+5);ctx.stroke()}}
  ctx.restore()}
 

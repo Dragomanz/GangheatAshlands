@@ -105,8 +105,9 @@ function a6pathLine(L,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath()
 /* ---------- on the screen: ash, the night race, the safe dial, the tension meter ---------- */
 {const _xs=xScreen;xScreen=function(){_xs();if(state!=='play'||P.room)return;const toS=(x,y)=>[(x*WMX.a+WMX.e)/DPR,(y*WMX.a+WMX.f)/DPR],z=WMX.a/DPR;
  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
- if(M.a6ash){ctx.fillStyle='rgba(90,80,74,.28)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(200,196,190,.55)';for(let k=0;k<70;k++){const x=(h2(k,1,9)*W+GT*(20+k%7*6))%W,y=(h2(k,2,9)*H+GT*(40+k%5*12))%H;ctx.fillRect(x,y,2,2)}}
- if(M.a6night){const[sx,sy]=toS(P.x,P.y),r=260*z;const g=ctx.createRadialGradient(sx,sy,r*.25,sx,sy,r*1.4);g.addColorStop(0,'rgba(4,8,16,0)');g.addColorStop(1,'rgba(4,8,16,.9)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const ashK=a7smooth(a7ease('a6ash',M.a6ash?1:0,1.2)),nightK=a7smooth(a7ease('a6night',M.a6night?1:0,1.2));
+ if(ashK>0){ctx.fillStyle='rgba(90,80,74,'+(.28*ashK).toFixed(3)+')';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(200,196,190,'+(.55*ashK).toFixed(3)+')';for(let k=0;k<70;k++){const x=(h2(k,1,9)*W+GT*(20+k%7*6))%W,y=(h2(k,2,9)*H+GT*(40+k%5*12))%H;ctx.fillRect(x,y,2,2)}}
+ if(nightK>0){const[sx,sy]=toS(P.x,P.y),r=260*z+(1-nightK)*Math.max(W,H);const g=ctx.createRadialGradient(sx,sy,r*.25,sx,sy,r*1.4);g.addColorStop(0,'rgba(4,8,16,0)');g.addColorStop(1,'rgba(4,8,16,'+(.9*nightK).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   const L=M.a6buoys;if(L)for(let i=Math.max(1,M.a6bi||1);i<Math.min(L.length,(M.a6bi||1)+3);i++){const[bx,by]=toS(L[i].x,L[i].y),f=i===M.a6bi?1:.5;const gg=ctx.createRadialGradient(bx,by,0,bx,by,40*z+16);gg.addColorStop(0,'rgba(255,159,28,'+(.7*f)+')');gg.addColorStop(1,'rgba(255,159,28,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(bx,by,40*z+16,0,TAU);ctx.fill()}
   if(M.a6racers)for(const c of M.a6racers){if(c.dead)continue;const[cx,cy]=toS(c.x,c.y);ctx.fillStyle='rgba(255,240,200,.5)';ctx.beginPath();ctx.arc(cx,cy,4,0,TAU);ctx.fill()}}
  if(M.a6flash>0){ctx.fillStyle='rgba(230,240,255,'+(M.a6flash*1.6)+')';ctx.fillRect(0,0,W,H)}
@@ -117,3 +118,11 @@ function a6pathLine(L,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath()
  ctx.restore()}}
 /* Mount Caldor is warm: no frostbite on the volcano's slopes */
 {const _ca=coldAt;coldAt=function(x,y){if(typeof VOLC!=='undefined'&&hyp(x-VOLC.x,y-VOLC.y)<2800)return 0;return _ca(x,y)}}
+/* the closing shot at the bosses' table (Show the Books): camera frames the table, names fade in, letterbox bars */
+{const _gc=ggCam;ggCam=function(dt,base){const m=M.a6meet;if(!m||P.car)return _gc(dt,base);return[m.x,m.y+10,Math.min(base*2.3,W/(m.w+140),H/(m.h+200))]}}
+{const _cl=cleanup;cleanup=function(){const m=M.a6meet;if(m)for(const p of m.peds)p.rm=true;M.a6meet=null;return _cl.apply(this,arguments)}}
+{const _xg=xGround;xGround=function(){_xg();const m=M.a6meet;if(!m||state!=='play')return;const a=clamp((GT-m.t)/1.2,0,1);if(a<=0)return;
+ for(const p of m.peds){if(p.rm)continue;label(p.kname||p.name||'',p.x,p.y-30,10,'rgba(255,224,138,'+a.toFixed(2)+')')}label('DEZ',P.x,P.y-30,10,'rgba(255,201,60,'+a.toFixed(2)+')')}}
+{const _xs=xScreen;xScreen=function(){_xs();const k=a7smooth(a7ease('a6meet',M.a6meet?1:0,1));if(k<=0||state!=='play')return;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#000';const bh=H*.09*k;ctx.fillRect(0,0,W,bh);ctx.fillRect(0,H-bh,W,bh);ctx.restore()}}
+/* riding the ore train: don't open station or shop menus as the wagons roll past them */
+{const _z=zonesUpd;zonesUpd=function(dt){if(M.a6ride)return;return _z(dt)}}

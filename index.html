@@ -3086,9 +3086,23 @@ MIS.push(
      return r.d-T.d<70},
     txtf(){const T=this.T;if(!T)return'';const km=Math.max(0,(T.d-(this.gold||0))/1000),left=(this.list||[]).filter(p=>p.st!=='down').length;
      return'Run along the wagons to the engine · Goldstone in '+km.toFixed(1)+' km'+(left?' · '+left+" of Silas's men":'')+' · keep to the middle'},
-    done(){M.a6stop=1}},
-   {k:'talk',lines:[['Dez',"Brake's on! She's slowing."],['Jarrah',"(on the radio) Look under the ore, wagon twelve. Tell me I'm wrong.",''],
-    ['Dez',"Crates. Rifles, and enough cash to buy a town. Silas's cargo, going out through Goldstone.",'angry'],['Jarrah',"(on the radio) Kessler's men load those wagons. Let's see him call this paper.",'smirk']],
+    done(){}},
+   /* Eddy's note: the brake's been cut and the line ahead is torn up, so get off before she derails */
+   {k:'fn',jump:1,enter(s){const T=M.mtrain;s.T=T;s.gold=goldD();T.v=Math.max(T.v,290);const room=(T.d-s.gold-150)/T.v;s.lim=Math.round(clamp(10*DIFF.time,4,Math.max(4,room)));s.dd=Math.max(s.gold+50,T.d-T.v*s.lim);s.el=0;s.edge=0;
+     if(M.a6ride)M.a6ride.v=0;bigMsg('THE BRAKE IS CUT','Run to the edge of the wagon and jump','#ff5a36',2.6);sfx('fail');shake=Math.max(shake||0,6);
+     callSay([['Jarrah',"(on the radio) Dez, the line's torn up past the bend! She's coming off the rails. Jump!",'worried']])},
+    tgt(){const r=M.a6ride;return r?a6trainPt(r.d,(r.v<0?-1:1)*90):(this.dd!=null?a6trainPt(this.dd,0):null)},
+    upd(s,dt){const T=s.T,r=M.a6ride;s.el+=dt;
+     if(r){if(Math.abs(r.v)>=12.5)s.edge+=dt;else s.edge=0;
+      if(s.edge>.25){const side=r.v<0?-1:1,q=a6trainPt(r.d,side*70),l=nearestLand(q.x,q.y,200);M.a6ride=null;P.x=l.x;P.y=l.y;P.vx=P.vy=0;s.off=1;if(typeof hurt==='function')hurt(4);sfx('crash',.5);shake=Math.max(shake||0,5);
+       for(let k=0;k<10;k++)part(P.x,P.y,R(-80,80),R(-80,80),R(.3,.7),R(3,6),'#8a7a60','spark');toast('You jumped clear','#7cfc9a')}}
+     else if(!s.off)return'You fell off the train';
+     if(T.d<=s.dd||s.el>=s.lim+3){if(M.a6ride)return'You went down with the train';a6derail(T);return true}
+     if(T.d<=s.gold)return'The train reached Goldstone';return false},
+    txtf(){const left=Math.max(0,Math.ceil((this.lim||0)-(this.el||0)));return M.a6ride?'Jump off! Run to the edge of the wagon · derails in '+left+'s':'Get clear of the tracks'},
+    done(){}},
+   {k:'talk',lines:[['Dez',"She's off the rails. That was too close."],['Jarrah',"(on the radio) Get in the wreck, wagon twelve. Tell me I'm wrong.",''],
+    ['Dez',"Crates spilled everywhere. Rifles, and enough cash to buy a town. Silas's cargo, going out through Goldstone.",'angry'],['Jarrah',"(on the radio) Kessler's men load those wagons. Let's see him call this paper.",'smirk']],
     done(){const r=M.a6ride;M.a6ride=null;if(r){const q=a6trainPt(r.d,r.v>=0?60:-60),l=nearestLand(q.x,q.y,200);P.x=l.x;P.y=l.y;P.vx=P.vy=0}}}]}},
 
  /* ---------------- 41 · KESSLER ---------------- */
@@ -3215,13 +3229,25 @@ MIS.push(
      else if(!near){s.chk=null;s.p=0}
      return s.moles.every(m=>m.out&&(m.st==='down'||m.rm))},
     txtf(){const n=(this.moles||[]).filter(m=>!(m.out&&m.st==='down')).length;return(this.p>0?'Checking...':'Stand close to a crew member to check them')+" · Silas's men left "+n+' · tension '+Math.round(this.tension||0)+'%'},
-    done(){for(const p of(this.crew||[]).concat(this.boss||[]))p.rm=true;M.a6table=null;M.a6tension=null;M.a6F=null}},
-   {k:'talk',lines:[['Vale',"(on the phone) Dez, it's Vale. Every seismograph in the observatory just went off the scale.",'worried'],['Vale',"(on the phone) Not weeks. Days. Maybe less. Mount Caldor is going to blow.",'worried'],
+    done(){for(const p of(this.crew||[]))p.rm=true;M.a6tension=null;a6meetScene(this.tb,this.boss)}},
+   {k:'talk',done(){a6meetEnd()},lines:[['Vale',"(on the phone) Dez, it's Vale. Every seismograph in the observatory just went off the scale.",'worried'],['Vale',"(on the phone) Not weeks. Days. Maybe less. Mount Caldor is going to blow.",'worried'],
     ['Dolly',"Silas robbed every one of us, and now he means to run while the mountain burns.",'angry'],['Kessler',"My miners are with you.",''],['Croc',"My boats too.",'smirk'],['Rook',"I warned you he'd come for Port Solano. Now we come for him.",''],
     ['Hollis',"The crews are yours, Dez. Every one of them.",''],['Dez',"Then we finish this before the mountain does."]]}]}}
 );
 /* crew at the bosses' table: they mill about; Silas's men keep glancing at the table */
 function a6crewU(p,dt){if(p.st==='down')return;if(p.out)return;a3wander(p,dt);if(p.mole&&(p.pause>0||Math.sin(GT*1.7+p.x)>.2)){p.a+=ad(p.a,Math.atan2(p.tb.y-p.y,p.tb.x-p.x))*Math.min(1,dt*3)}}
+
+/* Eddy's note: a simple closing shot of everyone at the bosses' table, all in frame */
+function a6meetScene(tb,boss){if(!tb)return;const keep=(boss||[]).filter(p=>p&&!p.rm);for(const p of keep){p.st='idle';p.seated=1;p.vx=p.vy=0;p.a=Math.atan2(tb.y-p.y,tb.x-p.x)}
+ const h=xTrack(mkPed(tb.x,tb.y-70,{npc:true,keep:true,shopkeep:1,kname:'HOLLIS',st:'idle',seated:1,...LOOKS.Hollis,a:PI/2}));
+ if(P.car){P.car.driver=null;P.car=null}P.x=tb.x;P.y=tb.y+70;P.vx=P.vy=0;P.a=-PI/2;
+ M.a6meet={x:tb.x,y:tb.y,w:260,h:230,peds:keep.concat([h]),t:GT}}
+function a6meetEnd(){const m=M.a6meet;if(m)for(const p of m.peds)p.rm=true;M.a6meet=null;M.a6table=null;M.a6F=null}
+
+/* the ore train leaves the rails: it stops dead, wagons burn and smoke */
+function a6derail(T){if(!T||T.derailed)return;T.derailed=1;T.v=0;M.a6stop=1;shake=Math.max(shake||0,16);sfx('boom');
+ try{const cs=trainCars(T);for(let i=0;i<cs.length;i++){const w=cs[i];if(!w)continue;if(i===0||i===3)try{boom(w.x,w.y)}catch(e){}if(i<6||i%4===0){for(let k=0;k<14;k++)part(w.x+R(-20,20),w.y+R(-20,20),R(-120,120),R(-120,120),R(.5,1.3),R(5,10),pick(['#ffd23f','#ff8a2b','#5a5048']),k<8?'fire':'spark')}}}catch(e){}
+ bigMsg('DERAILED','The ore train is off the rails','#ff9f1c',2.2)}
 
 /* ---------- Dec 16 notes from Eddy's tracker ---------- */
 /* Buried Reports: tremors, lava pools, an Iron Crown ute up the road, trucks of men at the lab, an eruption at the end */
@@ -7516,16 +7542,20 @@ function xGround(){if(state!=='play')return;
 
 /* ---------- screen effects: the torch in the mine, and the dust storm ---------- */
 /* the dark torch view fades in and out over about a second instead of snapping (Down the Hole, the lights-out heist, the prison blackout) */
-let A2DK=0,A2DKt=0,A2DKr=0;
+let A2DK=0,A2DKt=0,A2DKr=0,A2DU=0,A2DUk=1;
+/* one shared easing helper: a level that moves toward want over sec seconds of real time */
+const A7EZ={};function a7ease(key,want,sec){const now=performance.now(),o=A7EZ[key]||(A7EZ[key]={v:0,t:now});const dts=Math.min(.1,Math.max(0,(now-o.t)/1000));o.t=now;if(state!=='play'){o.v=0;return 0}const st=dts/(sec||1);o.v=want>o.v?Math.min(want,o.v+st):Math.max(want,o.v-st);return o.v}
+function a7smooth(v){return v*v*(3-2*v)}
 function xScreen(){const now=performance.now(),dts=Math.min(.1,Math.max(0,(now-(A2DKt||now))/1000));A2DKt=now;
  if(state!=='play'){A2DK=0;return}const want=M.dark?1:0;A2DK=want>A2DK?Math.min(1,A2DK+dts):want<A2DK?Math.max(0,A2DK-dts):A2DK;
- if(P.room)return;if(A2DK<=0&&!M.dust)return;
+ const dw=M.dust?1:0;A2DU=dw>A2DU?Math.min(1,A2DU+dts):dw<A2DU?Math.max(0,A2DU-dts*.5):A2DU;if(M.dust)A2DUk=M.dustK==null||M.dustK===0?1:M.dustK;
+ if(P.room)return;if(A2DK<=0&&A2DU<=0)return;
  const sx=(P.x*WMX.a+WMX.e)/DPR,sy=(P.y*WMX.a+WMX.f)/DPR,z=WMX.a/DPR;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
  if(A2DK>0){let r=A2DKr||220*z;if(M.dark){const st=M.steps&&M.steps[M.si],full=st&&st.time?st.time*DIFF.time*TIMER_K:120,f=M.timer!=null?clamp(M.timer/full,0,1):1,fl=Math.random()<.04&&f<.3?.5:1;r=(70+150*f)*z*fl;A2DKr=r}
   const e=A2DK*A2DK*(3-2*A2DK),rr=r+(1-e)*Math.max(W,H);
   const g=ctx.createRadialGradient(sx,sy,rr*.25,sx,sy,rr);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(3,3,6,'+(.97*e).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.fillStyle='rgba(255,220,140,'+(.06*e).toFixed(3)+')';ctx.beginPath();ctx.arc(sx,sy,rr*.7,0,TAU);ctx.fill()}
- if(M.dust){const k=M.dustK==null||M.dustK===0?1:M.dustK,r=(200+(1-k)*700)*z,g=ctx.createRadialGradient(sx,sy,r*.35,sx,sy,r*1.8);g.addColorStop(0,'rgba(170,110,60,'+(.25*k).toFixed(3)+')');g.addColorStop(1,'rgba(150,95,50,'+(.93*k).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(A2DU>0){const k=A2DUk*a7smooth(A2DU),r=(200+(1-k)*700)*z,g=ctx.createRadialGradient(sx,sy,r*.35,sx,sy,r*1.8);g.addColorStop(0,'rgba(170,110,60,'+(.25*k).toFixed(3)+')');g.addColorStop(1,'rgba(150,95,50,'+(.93*k).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.strokeStyle='rgba(230,190,140,'+(.35*Math.min(1,k*1.3)).toFixed(3)+')';ctx.lineWidth=1.5;for(let k2=0,nk=Math.round(20+40*k);k2<nk;k2++){const x=((k2*137+GT*520)%(W+200))-100,y=(k2*71%H)+Math.sin(GT*2+k2)*12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-36,y+5);ctx.stroke()}}
  ctx.restore()}
 
@@ -7802,9 +7832,9 @@ const R2=(k,m)=>6+h2(k,3,3)*m;
   if(M.a5fT>0){ctx.strokeStyle='#9fd0ff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(q.x,q.y,32,-PI/2,-PI/2+TAU*clamp(M.a5fT/1.5,0,1));ctx.stroke()}}}}}
 
 /* the fog on the way to the lighthouse */
-{const _xs=xScreen;xScreen=function(){_xs();if(state!=='play'||P.room||!M.a5fog)return;const sx=(P.x*WMX.a+WMX.e)/DPR,sy=(P.y*WMX.a+WMX.f)/DPR,z=WMX.a/DPR,r=230*z;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
- const g=ctx.createRadialGradient(sx,sy,r*.3,sx,sy,r*1.6);g.addColorStop(0,'rgba(200,208,214,0)');g.addColorStop(1,'rgba(196,204,210,.94)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- const L=lampPt(),lx=(L.x*WMX.a+WMX.e)/DPR,ly=(L.y*WMX.a+WMX.f)/DPR,on=(Math.sin(GT*1.6)+1)/2;ctx.fillStyle='rgba(255,248,200,'+(.12+.25*on)+')';ctx.beginPath();ctx.arc(lx,ly,60*z+40,0,TAU);ctx.fill();ctx.restore()}}
+{const _xs=xScreen;xScreen=function(){_xs();const fk=a7smooth(a7ease('a5fog',M.a5fog?1:0,1.5));if(state!=='play'||P.room||fk<=0)return;const sx=(P.x*WMX.a+WMX.e)/DPR,sy=(P.y*WMX.a+WMX.f)/DPR,z=WMX.a/DPR,r=230*z+(1-fk)*Math.max(W,H);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
+ const g=ctx.createRadialGradient(sx,sy,r*.3,sx,sy,r*1.6);g.addColorStop(0,'rgba(200,208,214,0)');g.addColorStop(1,'rgba(196,204,210,'+(.94*fk).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const L=lampPt(),lx=(L.x*WMX.a+WMX.e)/DPR,ly=(L.y*WMX.a+WMX.f)/DPR,on=(Math.sin(GT*1.6)+1)/2;ctx.fillStyle='rgba(255,248,200,'+((.12+.25*on)*fk).toFixed(3)+')';ctx.beginPath();ctx.arc(lx,ly,60*z+40,0,TAU);ctx.fill();ctx.restore()}}
 
 </script>
 <script>
@@ -7915,8 +7945,9 @@ function a6pathLine(L,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath()
 /* ---------- on the screen: ash, the night race, the safe dial, the tension meter ---------- */
 {const _xs=xScreen;xScreen=function(){_xs();if(state!=='play'||P.room)return;const toS=(x,y)=>[(x*WMX.a+WMX.e)/DPR,(y*WMX.a+WMX.f)/DPR],z=WMX.a/DPR;
  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
- if(M.a6ash){ctx.fillStyle='rgba(90,80,74,.28)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(200,196,190,.55)';for(let k=0;k<70;k++){const x=(h2(k,1,9)*W+GT*(20+k%7*6))%W,y=(h2(k,2,9)*H+GT*(40+k%5*12))%H;ctx.fillRect(x,y,2,2)}}
- if(M.a6night){const[sx,sy]=toS(P.x,P.y),r=260*z;const g=ctx.createRadialGradient(sx,sy,r*.25,sx,sy,r*1.4);g.addColorStop(0,'rgba(4,8,16,0)');g.addColorStop(1,'rgba(4,8,16,.9)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const ashK=a7smooth(a7ease('a6ash',M.a6ash?1:0,1.2)),nightK=a7smooth(a7ease('a6night',M.a6night?1:0,1.2));
+ if(ashK>0){ctx.fillStyle='rgba(90,80,74,'+(.28*ashK).toFixed(3)+')';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(200,196,190,'+(.55*ashK).toFixed(3)+')';for(let k=0;k<70;k++){const x=(h2(k,1,9)*W+GT*(20+k%7*6))%W,y=(h2(k,2,9)*H+GT*(40+k%5*12))%H;ctx.fillRect(x,y,2,2)}}
+ if(nightK>0){const[sx,sy]=toS(P.x,P.y),r=260*z+(1-nightK)*Math.max(W,H);const g=ctx.createRadialGradient(sx,sy,r*.25,sx,sy,r*1.4);g.addColorStop(0,'rgba(4,8,16,0)');g.addColorStop(1,'rgba(4,8,16,'+(.9*nightK).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   const L=M.a6buoys;if(L)for(let i=Math.max(1,M.a6bi||1);i<Math.min(L.length,(M.a6bi||1)+3);i++){const[bx,by]=toS(L[i].x,L[i].y),f=i===M.a6bi?1:.5;const gg=ctx.createRadialGradient(bx,by,0,bx,by,40*z+16);gg.addColorStop(0,'rgba(255,159,28,'+(.7*f)+')');gg.addColorStop(1,'rgba(255,159,28,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(bx,by,40*z+16,0,TAU);ctx.fill()}
   if(M.a6racers)for(const c of M.a6racers){if(c.dead)continue;const[cx,cy]=toS(c.x,c.y);ctx.fillStyle='rgba(255,240,200,.5)';ctx.beginPath();ctx.arc(cx,cy,4,0,TAU);ctx.fill()}}
  if(M.a6flash>0){ctx.fillStyle='rgba(230,240,255,'+(M.a6flash*1.6)+')';ctx.fillRect(0,0,W,H)}
@@ -7927,6 +7958,14 @@ function a6pathLine(L,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath()
  ctx.restore()}}
 /* Mount Caldor is warm: no frostbite on the volcano's slopes */
 {const _ca=coldAt;coldAt=function(x,y){if(typeof VOLC!=='undefined'&&hyp(x-VOLC.x,y-VOLC.y)<2800)return 0;return _ca(x,y)}}
+/* the closing shot at the bosses' table (Show the Books): camera frames the table, names fade in, letterbox bars */
+{const _gc=ggCam;ggCam=function(dt,base){const m=M.a6meet;if(!m||P.car)return _gc(dt,base);return[m.x,m.y+10,Math.min(base*2.3,W/(m.w+140),H/(m.h+200))]}}
+{const _cl=cleanup;cleanup=function(){const m=M.a6meet;if(m)for(const p of m.peds)p.rm=true;M.a6meet=null;return _cl.apply(this,arguments)}}
+{const _xg=xGround;xGround=function(){_xg();const m=M.a6meet;if(!m||state!=='play')return;const a=clamp((GT-m.t)/1.2,0,1);if(a<=0)return;
+ for(const p of m.peds){if(p.rm)continue;label(p.kname||p.name||'',p.x,p.y-30,10,'rgba(255,224,138,'+a.toFixed(2)+')')}label('DEZ',P.x,P.y-30,10,'rgba(255,201,60,'+a.toFixed(2)+')')}}
+{const _xs=xScreen;xScreen=function(){_xs();const k=a7smooth(a7ease('a6meet',M.a6meet?1:0,1));if(k<=0||state!=='play')return;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#000';const bh=H*.09*k;ctx.fillRect(0,0,W,bh);ctx.fillRect(0,H-bh,W,bh);ctx.restore()}}
+/* riding the ore train: don't open station or shop menus as the wagons roll past them */
+{const _z=zonesUpd;zonesUpd=function(dt){if(M.a6ride)return;return _z(dt)}}
 
 </script>
 <script>
@@ -8636,7 +8675,7 @@ const STRAT={
  'The Books'(s,I){if(s.k==='fn'&&s.cps){I.veh='car';I.fight='none';I.stop=false;I.r=60;if((s.i||0)>=5){I.r=40;I.stop=true}else if(P.car&&stars()===0)I.custom=booksBot}},
  'Iron Crown'(s,I){if(s.k==='fn'&&s.safe){I.veh='foot';I.fight='none';I.custom=safeBot}
   if(s.k==='fn'&&s.list){I.veh='any';I.r=60;I.stop=false;I.engage=160}},
- 'Ore Train'(s,I){if(s.k==='fn'&&s.T&&!s.list){I.veh='foot';I.fight='none';I.custom=boardBot}if(s.k==='fn'&&s.list){I.veh='foot';I.custom=rideBot}},
+ 'Ore Train'(s,I){if(s.k==='fn'&&s.jump){I.veh='foot';I.fight='none';I.custom=jumpBot;return}if(s.k==='fn'&&s.T&&!s.list){I.veh='foot';I.fight='none';I.custom=boardBot}if(s.k==='fn'&&s.list){I.veh='foot';I.custom=rideBot}},
  'The Pit'(s,I){if(s.k==='fn'&&s.segs){I.veh='ref';I.custom=pitBot}},
  'Croc Country'(s,I){if(s.k==='fn'&&s.L){I.veh='ref';I.fight='none';I.custom=raceBot}},
  'Monsoon'(s,I){if(s.k==='fn'&&s.fred){I.veh='foot';const f=s.fred;I.foes=(s.list||[]).filter(alive).filter(p=>D(p,f)<460||D(p,P)<300);I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,f);if(!I.foes.length){I.to=s.pl;I.r=20;I.stop=true}}
@@ -8647,6 +8686,7 @@ function safeBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40),t=s.safe,d=D
  if(d>18){if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,6,{watch,walk:d<40});return}
  if(!M.a6dial)return;const w=.32-s.dial*.05,sp=(1.4+s.dial*.55)*(DIFF.eAcc||1),lead=s.ndl+s.dir*sp*.05;if(Math.abs(ad(lead,s.win))<w*.55&&GT>(PB.A.dialT||0)){keys.Space=true;PB.A.dialT=GT+.4}}
 /* the ore train: wait on the gantry for the back wagons */
+function jumpBot(s,I){const r=M.a6ride;if(!r)return;const q=a6trainPt(r.d,90);navFoot(q,3,{})}
 function boardBot(s,I){const g=gantryPt();if(D(g,P)>6)navFoot(g,3,{sprint:D(g,P)>60})}
 /* on the train: shoot whoever is in reach, keep walking to the engine */
 function rideBot(s,I){const A=PB.A,T=s.T,goal=a6trainPt(T.d+10,0);const foes=(s.list||[]).filter(alive).filter(p=>D(p,P)<320&&los(P.x,P.y,p.x,p.y));const f=nearest(foes);
