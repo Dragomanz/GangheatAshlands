@@ -30,7 +30,7 @@ function a7fadeTick(dt){if(!A7F.ph)return;A7F.t+=Math.min(.1,dt);
 /* ---------- the act break before Act 7, and the two endings ---------- */
 {const _pm=passMission;passMission=function(){const wasFinal=M.act&&M.idx===MIS.length-1;const r=_pm.apply(this,arguments);if(!wasFinal&&state!=='ending'&&M.idx===ACT_BREAK6)startEnding();return r}}
 {const _se=startEnding;startEnding=function(){if(M.idx>=MIS.length){if(P.car){P.car.driver=null;P.car=null}
-  if(P.a7end==='take'){const r=R7.pent;P.x=r.cx;P.y=r.y+90}else{const n=NAN();P.x=n.x;P.y=n.y+40}cam.x=P.x;cam.y=P.y;if(typeof a6asDez==='function')a6asDez()}
+  if(P.a7end==='take'){const r=R7.pent;P.x=r.cx-120;P.y=r.cy+120}else{const n=NAN();P.x=n.x;P.y=n.y+40}cam.x=P.x;cam.y=P.y;if(typeof a6asDez==='function')a6asDez()}
  const r=_se.apply(this,arguments);if(M.idx>ACT_BREAK6)END.act=7;return r}}
 {const _E=ENDTX;ENDTX=function(SGK){const g=SGK||(n=>n.toUpperCase());
  if(END.act===7){const take=P.a7end==='take';
@@ -69,7 +69,7 @@ function a7drawFloor(r,k){const t=M.a7tower;ctx.fillStyle='#2e333b';ctx.fillRect
  ctx.fillStyle='#22262c';for(let q=0;q<6;q++){const x=r.x+180+(q%3)*220,y=r.y+150+Math.floor(q/3)*220;ctx.fillRect(x+40,y+52,30,22)}
  ctx.strokeStyle='#14171c';ctx.lineWidth=10;ctx.strokeRect(r.x+5,r.y+5,r.w-10,r.h-10);
  const st=a7stairs(r),open=t&&t.sec===k&&t.open;ctx.fillStyle='#1a1c20';ctx.fillRect(st.x-50,st.y-44,100,88);for(let i=0;i<6;i++){ctx.fillStyle=i%2?'#3a3e46':'#4a4e56';ctx.fillRect(st.x-44,st.y-40+i*14,88,12)}
- ctx.strokeStyle=open?'rgba(124,252,154,'+(.5+.4*Math.sin(GT*5))+')':'rgba(255,90,90,.6)';ctx.lineWidth=3;ctx.strokeRect(st.x-50,st.y-44,100,88);label(open?'STAIRS':'STAIRS · CLEAR THE FLOOR',st.x,st.y-58,11,open?'#7cfc9a':'#ff8a7a');
+ ctx.strokeStyle=open?'rgba(124,252,154,'+(.5+.4*Math.sin(GT*5))+')':'rgba(255,90,90,.6)';ctx.lineWidth=3;ctx.strokeRect(st.x-50,st.y-44,100,88);label(open?'STAIRS':'STAIRS · CLEAR THE FLOOR',st.x-75,st.y+62,11,open?'#7cfc9a':'#ff8a7a');
  label('VIPER TOWER · '+['FLOORS 1 TO 22','FLOORS 23 TO 44','FLOORS 45 TO 66','FLOORS 67 TO 88'][k],r.cx,r.y+r.h-24,13,'#ffc93c')}
 function a7drawRoof(r){ctx.fillStyle='#4e525a';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.fillStyle='rgba(0,0,0,.12)';for(let q=0;q<30;q++)ctx.fillRect(r.x+h2(q,1,5)*r.w,r.y+h2(q,2,5)*r.h,30,3);
  ctx.strokeStyle='#2a2c30';ctx.lineWidth=14;ctx.strokeRect(r.x+7,r.y+7,r.w-14,r.h-14);
@@ -128,3 +128,6 @@ function t7desks(){if(T7DESK)return;T7DESK=true;for(const r of R7.f)for(let q=0;
   ctx.fillStyle='#1a1c22';ctx.fillRect(b.x+12,b.y+8,30,20);ctx.fillStyle='#5ab0ff';ctx.fillRect(b.x+14,b.y+10,26,14);ctx.fillStyle='#e8e2d6';ctx.fillRect(b.x+60,b.y+12,24,16);return}
  if(d==='t7pdesk'){ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(b.x+5,b.y+6,b.w,b.h);ctx.fillStyle='#4a2a1a';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#5a3422';ctx.fillRect(b.x+4,b.y+4,b.w-8,b.h-8);ctx.fillStyle='#c9a227';ctx.fillRect(b.x+20,b.y+20,14,10);return}
  return _di(b)}}
+/* in the tower, only the room you're in is shown: everything around it is black, so the other floors can't be seen */
+{const _da=eggsDrawAir;eggsDrawAir=function(){const out=_da.apply(this,arguments);try{if(state==='play'||state==='paused'||state==='ending'){const r=t7room(P.x,P.y);if(r){const m=12,B=4000;
+ ctx.save();ctx.fillStyle='#000';ctx.beginPath();ctx.rect(r.x-B,r.y-B,r.w+2*B,r.h+2*B);ctx.rect(r.x-m,r.y-m,r.w+2*m,r.h+2*m);ctx.fill('evenodd');ctx.restore()}}}catch(e){}return out}}
