@@ -18,6 +18,8 @@ if missions and os.path.exists('/home/user/eng/act2m.js'):
                 missions += open('/home/user/eng/act5m.js', encoding='utf-8').read().rstrip('\n').split('\n')
                 if os.path.exists('/home/user/eng/act6m.js'):
                     missions += open('/home/user/eng/act6m.js', encoding='utf-8').read().rstrip('\n').split('\n')
+                    if os.path.exists('/home/user/eng/act7m.js'):
+                        missions += open('/home/user/eng/act7m.js', encoding='utf-8').read().rstrip('\n').split('\n')
 act2 = open('/home/user/eng/act2.js', encoding='utf-8').read().rstrip('\n') if os.path.exists('/home/user/eng/act2.js') else ''
 extra = open('/home/user/eng/extra.js', encoding='utf-8').read().rstrip('\n') if os.path.exists('/home/user/eng/extra.js') else ''
 look = open('/home/user/eng/look.js', encoding='utf-8').read().rstrip('\n') if os.path.exists('/home/user/eng/look.js') else ''
@@ -533,6 +535,9 @@ rep("</body>", "<script>\n" + open('/home/user/eng/playbot.js', encoding='utf-8'
 if os.path.exists('/home/user/eng/fix7.js'):
     rep("</body>", "<script>\n" + open('/home/user/eng/fix7.js', encoding='utf-8').read() + "\n</script>\n</body>")
 
+if os.path.exists('/home/user/eng/act7.js'):
+    rep("</body>", "<script>\n" + open('/home/user/eng/act7.js', encoding='utf-8').read() + "\n</script>\n</body>")
+    rep("<span>v0.7 · Act 6</span>", "<span>v0.8 · Act 7</span>")
 rep("'Counter: buy · Door: leave'", "'Counter: buy · Door or E: leave'")
 html = html.replace('Bungee', 'Anton').replace('Rubik', 'Barlow')
 open(OUT, 'w', encoding='utf-8').write(html)
