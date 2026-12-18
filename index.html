@@ -9207,7 +9207,7 @@ function casShell(b){const a=CAS.a;if(a<.02)return;ctx.save();ctx.globalAlpha=a;
 
 /* ================= Dec 18: the volcano easter egg =================
    Walk up to the crater rim on foot (outside a mission) and press E: Dez jumps in, and instead of the lava
-   he lands in a hidden chamber under the volcano where Charles lives. She talks, patches him up and,
+   he lands in a hidden chamber under the volcano where Charles lives. He talks, patches him up and,
    the first time, gives him a reward. The stone steps at the back go back up to the rim.
    The chamber sits in the dark space beside the shop rooms, so nothing in the open world changes. */
 const VEGG={ph:'',t:0,in:false,from:null,charles:null,ready:true,talking:false,first:false,lastT:0,cd:0};
@@ -9326,6 +9326,71 @@ function vRimDraw(){const r=vRim();if(!vis(r.x,r.y,200))return;ctx.save();ctx.tr
  if(VEGG.ph==='jump'){a=clamp((VEGG.t-.6)/.8,0,1);const o=clamp(1-Math.abs(VEGG.t-.9)/.5,0,1);if(o>0){ctx.fillStyle=`rgba(255,120,30,${o*.45})`;ctx.fillRect(0,0,W,H)}}
  else if(VEGG.ph==='in')a=1-clamp(VEGG.t/.9,0,1);else if(VEGG.ph==='out')a=clamp(VEGG.t/.5,0,1);else if(VEGG.ph==='back')a=1-clamp(VEGG.t/.6,0,1);
  if(a>0){ctx.fillStyle=`rgba(${c},${a})`;ctx.fillRect(0,0,W,H)}}}
+
+/* ===== Dec 18 (later): Charles as in Eddy's other games: a very, very tall man who lurks in the dark
+   and eats off a fork. The cave goes dark, lit only by the lava, the lanterns and Dez's own patch of light. ===== */
+CAST.Charles={ink:1,tag:'#ff7a2a',skin:'#d8c3ab',eye:'#ffb238',brow:'#1a1412',hair:'#1a1412',hs:'slick',top:'jacket',col:'#ff7a2a',jacket:'#1b1b22',jaw:1.08,ph:3.3};
+Object.assign(VCH_LOOK,{shirt:'#1b1b22',hair:'#1a1412',skin:'#d8c3ab',hs:'buzz'});
+VCH_FIRST.splice(0,VCH_FIRST.length,
+ ['Charles',"Took you long enough. Most people just stare at the lava and go home.",'smirk'],
+ ['Dez',"I jumped into a volcano. Why am I not dead? And why are you so TALL?",'shock'],
+ ['Charles',"The lava's only on top. And I've always been this tall. Mind your neck looking up.",'smile'],
+ ['Charles',"I'm Charles. I live down here in the dark, mostly eating.",'smirk'],
+ ['Dez',"Eating what?",''],
+ ['Charles',"Meatballs. Always on a fork. Fingers are for people with no manners.",'smile'],
+ ['Charles',"No rent, no neighbours, and the cops won't follow you down here.",'smile'],
+ ['Charles',"Every fool brave enough to jump gets a gift. Here. You look like you need it.",'smile'],
+ ['Charles',"The steps at the back go up to the rim. Drop in any time.",'smile']);
+VCH_AGAIN.splice(0,VCH_AGAIN.length,
+ [['Charles',"Back again? Have a meatball. There, patched up.",'smile']],
+ [['Charles',"Still alive, Dez? Good. Mind my fork.",'smirk']],
+ [['Charles',"I can see the whole cave from up here. You looked hurt. Better now?",'smile']],
+ [['Charles',"The dark keeps me company. So do the meatballs. Rest a bit.",'']]);
+/* the little ped is only there to stand in for him: draw the giant instead */
+{const _dp=drawPed;drawPed=function(p){if(p&&VEGG.charles&&p===VEGG.charles)return;return _dp.apply(this,arguments)}}
+function chGiant(){const C=VEGG.charles;if(!C||!VEGG.in||!vis(C.x,C.y-300,400))return;const z=WMX.a/DPR||1,top=vy0+26/z,Ht=clamp(C.y-top,240,560),u=Ht,t=GT;
+ const talk=TALK.on&&VEGG.talking,ph=t*1.5,e=talk?0:(1-Math.cos(ph))/2,up=Math.sin(ph)>0,sw=Math.sin(t*.8)*u*.004;
+ ctx.save();ctx.translate(C.x,C.y);ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(u*.02,u*.01,u*.1,u*.03,0,0,TAU);ctx.fill();
+ /* legs and shoes */
+ ctx.strokeStyle='#24242c';ctx.lineWidth=u*.034;ctx.beginPath();ctx.moveTo(-u*.026,-u*.47);ctx.lineTo(-u*.03,-u*.012);ctx.moveTo(u*.026,-u*.47);ctx.lineTo(u*.03,-u*.012);ctx.stroke();
+ ctx.fillStyle='#0d0d10';ctx.beginPath();ctx.ellipse(-u*.04,0,u*.03,u*.012,0,0,TAU);ctx.ellipse(u*.04,0,u*.03,u*.012,0,0,TAU);ctx.fill();
+ ctx.translate(sw,0);
+ /* long coat */
+ ctx.fillStyle='#1b1b22';ctx.beginPath();ctx.moveTo(-u*.066,-u*.82);ctx.lineTo(u*.066,-u*.82);ctx.lineTo(u*.058,-u*.42);ctx.lineTo(-u*.058,-u*.42);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#33333d';ctx.lineWidth=u*.006;ctx.beginPath();ctx.moveTo(0,-u*.81);ctx.lineTo(0,-u*.43);ctx.moveTo(-u*.03,-u*.82);ctx.lineTo(0,-u*.74);ctx.lineTo(u*.03,-u*.82);ctx.stroke();
+ ctx.fillStyle='#ff7a2a';ctx.fillRect(-u*.004,-u*.8,u*.008,u*.05);
+ /* neck and head */
+ ctx.fillStyle='#d8c3ab';ctx.fillRect(-u*.012,-u*.85,u*.024,u*.04);ctx.beginPath();ctx.ellipse(0,-u*.885,u*.036,u*.046,0,0,TAU);ctx.fill();
+ ctx.fillStyle='#1a1412';ctx.beginPath();ctx.ellipse(0,-u*.912,u*.04,u*.026,0,PI,TAU);ctx.fill();ctx.fillRect(-u*.04,-u*.915,u*.01,u*.025);ctx.fillRect(u*.03,-u*.915,u*.01,u*.025);
+ const chew=talk?Math.abs(Math.sin(t*9))*u*.006:(!up&&e>.6?Math.abs(Math.sin(t*12))*u*.005:0);ctx.fillStyle='#5a2a20';ctx.fillRect(-u*.012,-u*.862,u*.024,u*.003+chew);
+ /* left arm holds the plate */
+ const pl={x:-u*.085,y:-u*.6};ctx.strokeStyle='#1b1b22';ctx.lineWidth=u*.022;ctx.beginPath();ctx.moveTo(-u*.062,-u*.8);ctx.lineTo(-u*.09,-u*.68);ctx.lineTo(pl.x+u*.02,pl.y);ctx.stroke();
+ ctx.fillStyle='#e9e2d0';ctx.beginPath();ctx.ellipse(pl.x,pl.y,u*.05,u*.014,0,0,TAU);ctx.fill();ctx.fillStyle='#7a3a1e';for(const[dx,dy]of[[-.02,-.008],[.004,-.01],[.024,-.006]]){circ(pl.x+dx*u,pl.y+dy*u,u*.009)}
+ /* right arm brings the fork from the plate up to his mouth */
+ const hx=lerp(pl.x+u*.03,u*.02,e),hy=lerp(pl.y-u*.02,-u*.835,e),ex=lerp(u*.09,u*.1,e),ey=lerp(-u*.64,-u*.72,e);
+ ctx.strokeStyle='#1b1b22';ctx.beginPath();ctx.moveTo(u*.062,-u*.8);ctx.lineTo(ex,ey);ctx.lineTo(hx,hy);ctx.stroke();ctx.fillStyle='#d8c3ab';circ(hx,hy,u*.012);
+ const fa=lerp(-PI*.85,-PI*.62,e),fl=u*.07,fx=hx+Math.cos(fa)*fl,fy=hy+Math.sin(fa)*fl;ctx.strokeStyle='#c8ccd4';ctx.lineWidth=u*.006;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(fx,fy);
+ const nx=-Math.sin(fa),ny=Math.cos(fa);for(let k=-1.5;k<=1.5;k++){const bx=fx+nx*k*u*.006,by=fy+ny*k*u*.006;ctx.moveTo(bx,by);ctx.lineTo(bx+Math.cos(fa)*u*.022,by+Math.sin(fa)*u*.022)}ctx.stroke();
+ if(talk||up||e<.5){ctx.fillStyle='#7a3a1e';circ(fx+Math.cos(fa)*u*.018,fy+Math.sin(fa)*u*.018,u*.011)}
+ ctx.restore();VEGG.eye={x:C.x+sw,y:C.y-u*.89,d:u*.015,r:u*.006}}
+{const _da=eggsDrawAir;eggsDrawAir=function(){try{if(state==='play'||state==='paused')chGiant()}catch(e){}return _da.apply(this,arguments)}}
+/* the dark: a layer with holes cut for each light */
+let VDK=null;
+function chDark(){if(!VEGG.in||!VEGG.eye&&!VEGG.charles)return;const a=WMX.a/DPR||1,S=(x,y)=>[(WMX.a*x+WMX.e)/DPR,(WMX.a*y+WMX.f)/DPR];
+ if(!VDK){VDK=document.createElement('canvas')}if(VDK.width!==W||VDK.height!==H){VDK.width=W;VDK.height=H}const g=VDK.getContext('2d');if(!g)return;
+ g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.fillStyle='rgba(4,2,6,.82)';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';
+ const hole=(x,y,r,s)=>{const[p,q]=S(x,y),R2=r*a;const gr=g.createRadialGradient(p,q,0,p,q,R2);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(.55,`rgba(0,0,0,${s*.6})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(p-R2,q-R2,R2*2,R2*2)};
+ const fl=.92+.08*Math.sin(GT*7)*Math.sin(GT*3.1);
+ hole(P.x,P.y,190,fl);
+ for(let i=0;i<7;i++)hole(VCH.x+80+i*(VCH.w-160)/6,VCH.y+84,130,.75);
+ for(const x of[VCH.cx-120,VCH.cx+180])hole(x,VCH.y+330,120,.6);
+ hole(VCH.cx,VCH.exitY-20,90,.5);
+ if(VEGG.charles)hole(VEGG.charles.x,VEGG.charles.y-150,230,.28);
+ ctx.drawImage(VDK,0,0,W,H);
+ /* his eyes catch the lava light */
+ const E=VEGG.eye;if(E){const k=.7+.3*Math.sin(GT*2.3);for(const s of[-1,1]){const[p,q]=S(E.x+s*E.d,E.y);ctx.fillStyle=`rgba(255,178,56,${.25*k})`;ctx.beginPath();ctx.arc(p,q,Math.max(3,E.r*a*3),0,TAU);ctx.fill();ctx.fillStyle=`rgba(255,220,140,${k})`;ctx.beginPath();ctx.arc(p,q,Math.max(1.2,E.r*a),0,TAU);ctx.fill()}}}
+{const _es=eggsScreen;eggsScreen=function(){if(state==='play'||state==='paused')try{chDark()}catch(e){}return _es.apply(this,arguments)}}
 
 </script>
 </body>
