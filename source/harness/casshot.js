@@ -1,0 +1,6 @@
+const fs=require('fs');const{makeRec}=require('./rec.js');const R=require('./run.js');const out='/tmp/casshot';fs.mkdirSync(out,{recursive:true});R.sb.__makeRec=makeRec;
+R.run(`__NULL=true;startGame(false);(function(){let T=1000;globalThis.__fr=n=>{for(let i=0;i<n;i++){const q=__raf.splice(0);T+=16;for(const f of q)try{f(T)}catch(e){}}};__fr(5);if(M.act)cleanup();M.idx=20;menu=null;paused=false;TALK.on=false;CUT.on=false;if(typeof closeBrief==='function')closeBrief();const c=casinoPt();P.x=c.x;P.y=c.y;P.car=null;__fr(40)})()`);
+function shot(name,setup){R.run(setup);R.sb.__g=makeRec({width:1100,height:760});R.run(`(function(){const o=ctx;ctx=__g;W=1100;H=760;try{render()}catch(e){console.log('render err',e.message)}ctx=o})()`);fs.writeFileSync(out+'/'+name+'.json',JSON.stringify({w:1100,h:760,bg:'#000',ops:R.sb.__g.ops,clips:R.sb.__g.clips}))}
+shot('outside',`(function(){const F=CAS.R.F;P.x=F.x;P.y=CAS.R.y1+260;__fr(80);CAS.a=1;cam.x=P.x;cam.y=P.y-260;cam.z=.75})()`);
+shot('inside',`(function(){const F=CAS.R.F;P.x=F.x;P.y=F.y-120;__fr(80);CAS.a=0;cam.x=P.x;cam.y=F.y-200;cam.z=.85})()`);
+shot('night',`(function(){const F=CAS.R.F;P.x=F.x-200;P.y=CAS.R.y1+200;__fr(10);CAS.a=1;dark=.8;cam.x=F.x;cam.y=F.y-150;cam.z=.7})()`);

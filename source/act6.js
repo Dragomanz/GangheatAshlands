@@ -125,4 +125,27 @@ function a6pathLine(L,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath()
  for(const p of m.peds){if(p.rm)continue;label(p.kname||p.name||'',p.x,p.y-30,10,'rgba(255,224,138,'+a.toFixed(2)+')')}label('DEZ',P.x,P.y-30,10,'rgba(255,201,60,'+a.toFixed(2)+')')}}
 {const _xs=xScreen;xScreen=function(){_xs();const k=a7smooth(a7ease('a6meet',M.a6meet?1:0,1));if(k<=0||state!=='play')return;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#000';const bh=H*.09*k;ctx.fillRect(0,0,W,bh);ctx.fillRect(0,H-bh,W,bh);ctx.restore()}}
 /* riding the ore train: don't open station or shop menus as the wagons roll past them */
-{const _z=zonesUpd;zonesUpd=function(dt){if(M.a6ride)return;return _z(dt)}}
+{const _z=zonesUpd;zonesUpd=function(dt){if(M.a6ride&&M.act)return;return _z(dt)}}
+
+/* ---------- shops: you can always get out ----------
+   The door at the bottom works even if something else in the frame went wrong, E leaves from anywhere in the room,
+   you can't bounce straight back in through the door you just used, and if you ever end up standing in a shop room
+   without being "in" the shop, you're put back outside the last shop door you used. */
+const A7SHOP={last:null,out:null,exitT:-9};
+function a7inRoomRect(x,y){for(const k in SHOP_ROOMS){const r=SHOP_ROOMS[k];if(x>r.x-30&&x<r.x+r.w+30&&y>r.y-30&&y<r.y+r.h+60)return r}return null}
+function a7putOutside(z){if(!z)return false;const d=z.door||{x:z.x+z.w/2,y:z.y+z.h/2};P.room={k:z.shop,from:z,ret:{x:d.x,y:d.y},a:P.a};exitShop();return true}
+{const _es=enterShop;enterShop=function(z){if(GT-A7SHOP.exitT<1.2&&A7SHOP.last===z)return;_es(z);if(P.room)A7SHOP.last=z}}
+{const _ex=exitShop;exitShop=function(){if(!P.room)return;A7SHOP.last=P.room.from;_ex();A7SHOP.exitT=GT}}
+{const _ee=enterExit;enterExit=function(){if(P.room&&state==='play'&&!menu&&P.alive){exitShop();return}return _ee.apply(this,arguments)}}
+function a7roomGuard(){if(state!=='play'||!P.alive||CUT.on)return;
+ if(P.room){const r=SHOP_ROOMS[P.room.k];if(!r){roomClear();return}
+  /* something moved you out of the room without telling the shop: let go of it */
+  if(P.x<r.x-200||P.x>r.x+r.w+200||P.y<r.y-200||P.y>r.y+r.h+260){roomClear();return}
+  /* the doorway always lets you out */
+  const cx=r.x+r.w/2;if(!menu&&P.y>r.y+r.h-26&&Math.abs(P.x-cx)<60)exitShop();return}
+ const rr=a7inRoomRect(P.x,P.y);
+ if(rr){if(a7putOutside(A7SHOP.last&&A7SHOP.last.shop===rr.k?A7SHOP.last:null))return;
+  let best=null,bd=1e18;const o=A7SHOP.out||{x:P.x,y:P.y};for(const z of ZONES){if(z.t!=='enter'||z.shop!==rr.k)continue;const d=(z.x-o.x)**2+(z.y-o.y)**2;if(d<bd){bd=d;best=z}}
+  if(!a7putOutside(best)&&A7SHOP.out){P.x=A7SHOP.out.x;P.y=A7SHOP.out.y}return}
+ if(!P.car)A7SHOP.out={x:P.x,y:P.y}}
+{const _u=update;update=function(dt){try{return _u(dt)}finally{try{a7roomGuard()}catch(e){}}}}

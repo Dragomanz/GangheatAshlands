@@ -533,6 +533,7 @@ rep("</body>", "<script>\n" + open('/home/user/eng/playbot.js', encoding='utf-8'
 if os.path.exists('/home/user/eng/fix7.js'):
     rep("</body>", "<script>\n" + open('/home/user/eng/fix7.js', encoding='utf-8').read() + "\n</script>\n</body>")
 
+rep("'Counter: buy · Door: leave'", "'Counter: buy · Door or E: leave'")
 html = html.replace('Bungee', 'Anton').replace('Rubik', 'Barlow')
 open(OUT, 'w', encoding='utf-8').write(html)
 print('ok', len(html))

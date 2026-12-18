@@ -4834,7 +4834,7 @@ function hud(){
  if(P.zone&&P.zone.war){ctx.font='600 14px Barlow';ctx.textAlign='center';otext('TURF WAR · '+P.zone.name+' · '+P.zone.kos+'/8 · '+Math.ceil(P.zone.t)+'s',W/2,oy,'#ff7a00',4);oy+=22}
  // minimap
  const cx=P.x,cy=P.y,span=clamp(2600+(P.car?Math.abs(P.car.spd)*5:0),2600,4400),sc=S/span;
- const tg=objTarget();if(P.room){ctx.fillStyle='rgba(16,14,24,.88)';rrect(ctx,mxp,myp,S,S,14);ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='14px Anton, sans-serif';otext(ZNAME[P.room.k]||'Shop',mxp+S/2,myp+S*.38,'#ffc93c',4);ctx.font='600 12px Barlow, sans-serif';otext(P.room.from.C?P.room.from.C.n:(P.room.from.T?P.room.from.T.n:''),mxp+S/2,myp+S*.52,'#fff',3);otext('Counter: buy · Door: leave',mxp+S/2,myp+S*.7,'#cfc8d8',3)}
+ const tg=objTarget();if(P.room){ctx.fillStyle='rgba(16,14,24,.88)';rrect(ctx,mxp,myp,S,S,14);ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.stroke();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='14px Anton, sans-serif';otext(ZNAME[P.room.k]||'Shop',mxp+S/2,myp+S*.38,'#ffc93c',4);ctx.font='600 12px Barlow, sans-serif';otext(P.room.from.C?P.room.from.C.n:(P.room.from.T?P.room.from.T.n:''),mxp+S/2,myp+S*.52,'#fff',3);otext('Counter: buy · Door or E: leave',mxp+S/2,myp+S*.7,'#cfc8d8',3)}
  else if(M.noMap){ctx.save();rrect(ctx,mxp,myp,S,S,14);ctx.fillStyle='#7a5432';ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.stroke();ctx.restore();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='14px Anton, sans-serif';otext('DUST STORM',mxp+S/2,myp+S*.44,'#ffd8a0',4);ctx.font='600 12px Barlow, sans-serif';otext('No map. Follow the road',mxp+S/2,myp+S*.6,'#fff',3)}
  else{
  ctx.save();rrect(ctx,mxp,myp,S,S,14);ctx.fillStyle='#0b3a55';ctx.fill();ctx.clip();
@@ -7965,7 +7965,30 @@ function a6pathLine(L,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath()
  for(const p of m.peds){if(p.rm)continue;label(p.kname||p.name||'',p.x,p.y-30,10,'rgba(255,224,138,'+a.toFixed(2)+')')}label('DEZ',P.x,P.y-30,10,'rgba(255,201,60,'+a.toFixed(2)+')')}}
 {const _xs=xScreen;xScreen=function(){_xs();const k=a7smooth(a7ease('a6meet',M.a6meet?1:0,1));if(k<=0||state!=='play')return;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#000';const bh=H*.09*k;ctx.fillRect(0,0,W,bh);ctx.fillRect(0,H-bh,W,bh);ctx.restore()}}
 /* riding the ore train: don't open station or shop menus as the wagons roll past them */
-{const _z=zonesUpd;zonesUpd=function(dt){if(M.a6ride)return;return _z(dt)}}
+{const _z=zonesUpd;zonesUpd=function(dt){if(M.a6ride&&M.act)return;return _z(dt)}}
+
+/* ---------- shops: you can always get out ----------
+   The door at the bottom works even if something else in the frame went wrong, E leaves from anywhere in the room,
+   you can't bounce straight back in through the door you just used, and if you ever end up standing in a shop room
+   without being "in" the shop, you're put back outside the last shop door you used. */
+const A7SHOP={last:null,out:null,exitT:-9};
+function a7inRoomRect(x,y){for(const k in SHOP_ROOMS){const r=SHOP_ROOMS[k];if(x>r.x-30&&x<r.x+r.w+30&&y>r.y-30&&y<r.y+r.h+60)return r}return null}
+function a7putOutside(z){if(!z)return false;const d=z.door||{x:z.x+z.w/2,y:z.y+z.h/2};P.room={k:z.shop,from:z,ret:{x:d.x,y:d.y},a:P.a};exitShop();return true}
+{const _es=enterShop;enterShop=function(z){if(GT-A7SHOP.exitT<1.2&&A7SHOP.last===z)return;_es(z);if(P.room)A7SHOP.last=z}}
+{const _ex=exitShop;exitShop=function(){if(!P.room)return;A7SHOP.last=P.room.from;_ex();A7SHOP.exitT=GT}}
+{const _ee=enterExit;enterExit=function(){if(P.room&&state==='play'&&!menu&&P.alive){exitShop();return}return _ee.apply(this,arguments)}}
+function a7roomGuard(){if(state!=='play'||!P.alive||CUT.on)return;
+ if(P.room){const r=SHOP_ROOMS[P.room.k];if(!r){roomClear();return}
+  /* something moved you out of the room without telling the shop: let go of it */
+  if(P.x<r.x-200||P.x>r.x+r.w+200||P.y<r.y-200||P.y>r.y+r.h+260){roomClear();return}
+  /* the doorway always lets you out */
+  const cx=r.x+r.w/2;if(!menu&&P.y>r.y+r.h-26&&Math.abs(P.x-cx)<60)exitShop();return}
+ const rr=a7inRoomRect(P.x,P.y);
+ if(rr){if(a7putOutside(A7SHOP.last&&A7SHOP.last.shop===rr.k?A7SHOP.last:null))return;
+  let best=null,bd=1e18;const o=A7SHOP.out||{x:P.x,y:P.y};for(const z of ZONES){if(z.t!=='enter'||z.shop!==rr.k)continue;const d=(z.x-o.x)**2+(z.y-o.y)**2;if(d<bd){bd=d;best=z}}
+  if(!a7putOutside(best)&&A7SHOP.out){P.x=A7SHOP.out.x;P.y=A7SHOP.out.y}return}
+ if(!P.car)A7SHOP.out={x:P.x,y:P.y}}
+{const _u=update;update=function(dt){try{return _u(dt)}finally{try{a7roomGuard()}catch(e){}}}}
 
 </script>
 <script>
@@ -9065,6 +9088,122 @@ function a7mini(){return typeof M!=='undefined'&&M&&!!(M.a6dial||M.minigame)}
 {const _d=driveBy;driveBy=function(){if(a7mini())return;return _d.apply(this,arguments)}}
 /* safety net: a missing colour should never stop the whole frame from drawing */
 {const _sh=shade;shade=function(h,p){return _sh(typeof h==='string'?h:'#888888',p)}}
+
+/* ================= Dec 18: the Crown Casino is a real building =================
+   A big landmark on the Casino Strip, built around the mission floor that House Rules, Bridge Job and Cash Cage use.
+   Solid walls, a wide front door (the "kitchen door" in Cash Cage is the same door) and a staff door on the east side.
+   From outside it is one tall block with a gold crown on the roof; step in and the roof and walls fade so you see the floor.
+   Cars can't drive in. It is built once the camera gets near, after the city blocks around it exist. */
+const CAS={b:null,R:null,a:1,t:0,lastT:0};
+function casIn(x,y,pad){const R=CAS.R;if(!R)return false;pad=pad||0;return x>R.x0-pad&&x<R.x1+pad&&y>R.y0-pad&&y<R.y1+pad}
+function casGridDel(o,x,y,w,h){
+ for(const[G,C,WC]of[[GRID,CELL,GWC],[RGRID,RC,RWC]]){const a=Math.max(0,Math.floor((x-120)/C)),b=Math.floor((x+w+120)/C),c=Math.max(0,Math.floor((y-120)/C)),d=Math.floor((y+h+120)/C);
+  for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){const l=G.get(j*WC+i);if(!l)continue;const n=l.indexOf(o);if(n>=0)l.splice(n,1)}}}
+function casBuild(){if(CAS.b)return;const F=floorPt(),t=22;
+ const R={x0:F.x-325,x1:F.x+325,y0:F.y-560,y1:F.y+F.h/2+t+6,F,door:50,staff:[F.y-480,F.y-410]};
+ /* clear what stood on the plot: houses, trees, rocks */
+ const over=(x,y,w,h)=>x<R.x1+30&&x+w>R.x0-30&&y<R.y1+30&&y+h>R.y0-30;
+ for(let i=buildings.length-1;i>=0;i--){const b=buildings[i];if(!b.indoor&&over(b.x,b.y,b.w,b.h)){casGridDel(b,b.x,b.y,b.w,b.h);buildings.splice(i,1)}}
+ for(let i=trees.length-1;i>=0;i--){const q=trees[i];if(over(q.x-q.cr,q.y-q.cr,q.cr*2,q.cr*2)){casGridDel(q,q.x-q.cr,q.y-q.cr,q.cr*2,q.cr*2);trees.splice(i,1)}}
+ for(let i=rounds.length-1;i>=0;i--){const q=rounds[i];if(over(q.x-q.r,q.y-q.r,q.r*2,q.r*2)){casGridDel(q,q.x-q.r,q.y-q.r,q.r*2,q.r*2);rounds.splice(i,1)}}
+ const wall=(x,y,w,h,deco,lab)=>{const b=addB(x,y,w,h,.03,'#2a1418',deco||'cwall',lab||'');b.indoor=1;b.cas=1;return b};
+ /* walls: north, west, east (with the staff door), and the front either side of the doorway */
+ wall(R.x0,R.y0,R.x1-R.x0,t);wall(R.x0,R.y0+t,t,R.y1-R.y0-t);
+ wall(R.x1-t,R.y0+t,t,R.staff[0]-R.y0-t);wall(R.x1-t,R.staff[1],t,R.y1-R.staff[1]);
+ wall(R.x0+t,R.y1-t,F.x-R.door-R.x0-t,t);wall(F.x+R.door,R.y1-t,R.x1-t-F.x-R.door,t);
+ /* fittings that you walk around: slot banks in both wings, the bar, the stage, the cashier */
+ for(const sx of[-285,-215,189,259])for(const[a,b]of[[-440,-320],[-260,-110],[-50,96]]){if(sx>0&&a===-50)continue;wall(F.x+sx,F.y+a,26,b-a,'cslot')}
+ wall(F.x+190,F.y+40,100,26,'ccash','CASHIER');
+ wall(F.x-290,F.y-532,120,26,'cbar','BAR');
+ wall(F.x-130,F.y-538,260,52,'cstage','');
+ /* the tall shell you see from the street; drawn only, never solid (the walls above are) */
+ const s={k:'b',cas:1,shell:1,x:R.x0,y:R.y0,w:R.x1-R.x0,h:R.y1-R.y0,hf:.36,roof:'#1d1216',wall:'#5e0f1c',side:'#7a1424',rim:'#c9a227',deco:'cas',label:'',acs:[]};
+ rAdd(s,s.x,s.y,s.w,s.h);CAS.b=s;CAS.R=R}
+/* walk in and the roof lifts away */
+function casTick(){const now=performance.now(),dt=Math.min(.1,Math.max(0,(now-(CAS.lastT||now))/1000));CAS.lastT=now;
+ if(!CAS.b){if(state==='play'&&(CAS.t-=dt)<=0){CAS.t=.5;try{const c=casinoPt();if(hyp(cam.x-c.x,cam.y-c.y)<3200)casBuild()}catch(e){}}return}
+ const inn=state==='play'&&P.alive&&!P.room&&casIn(P.x,P.y,4)&&!(P.car&&!casIn(P.car.x,P.car.y));const want=inn?0:1;
+ CAS.a=want<CAS.a?Math.max(0,CAS.a-dt*3.2):Math.min(1,CAS.a+dt*3.2)}
+{const _u=update;update=function(dt){const r=_u(dt);try{casTick()}catch(e){}return r}}
+{const _in=inside;inside=function(){return _in()||(state==='play'&&!!CAS.R&&casIn(P.x,P.y,-2))}}
+/* cars stop at the front door, and anything that ends up inside is put back out at the kerb */
+{const _cp=carPhys;carPhys=function(c,dt){_cp(c,dt);const R=CAS.R;if(!R)return;const T=TY[c.t];if(!T||T.fly||T.boat)return;
+ if(!casIn(c.x,c.y,26))return;const F=R.F,half=(T.l||40)/2+4;
+ if(Math.abs(c.x-F.x)<R.door+30&&c.y>R.y1-40){if(c.y<R.y1+half){c.y=R.y1+half;if(c.vy<0)c.vy*=-.2}return}
+ if(casIn(c.x,c.y,-4)){c.x=F.x+70;c.y=R.y1+half+30;c.vx=c.vy=0;c.spd=0}}}
+/* the floor inside, and the red carpet out front: drawn with the roads, under people and cars */
+const CAS_SLOT=['#ff4fa3','#4fd1ff','#ffd23f','#7cfc9a','#c9a0ff'];
+function casFloor(){const R=CAS.R;if(!R)return;const F=R.F,x0=R.x0,y0=R.y0,x1=R.x1,y1=R.y1,mx=(x0+x1)/2,my=(y0+y1)/2;if(!vis(mx,my+80,560))return;
+ /* red carpet to the road, with gold posts */
+ ctx.fillStyle='#7a0f1f';ctx.fillRect(F.x-40,y1,80,140);ctx.fillStyle='#c9a227';ctx.fillRect(F.x-40,y1,3,140);ctx.fillRect(F.x+37,y1,3,140);
+ for(let k=0;k<4;k++)for(const sx of[-52,52]){ctx.fillStyle='#c9a227';circ(F.x+sx,y1+22+k*36,4.5)}
+ if(CAS.a>.995)return;
+ const ix0=x0+22,iy0=y0+22,iw=x1-x0-44,ih=y1-y0-44;
+ ctx.fillStyle='#4a0c19';ctx.fillRect(ix0,iy0,iw,ih);
+ ctx.strokeStyle='rgba(255,210,63,.14)';ctx.lineWidth=1;ctx.beginPath();for(let x=ix0+20;x<ix0+iw;x+=40)for(let y=iy0+20;y<iy0+ih;y+=40){ctx.moveTo(x,y-8);ctx.lineTo(x+8,y);ctx.lineTo(x,y+8);ctx.lineTo(x-8,y);ctx.closePath()}ctx.stroke();
+ /* a gold aisle from the door up to the stage, and the high-roller rug */
+ ctx.fillStyle='rgba(201,162,39,.22)';ctx.fillRect(F.x-30,y0+86,60,F.y-F.h/2-y0-86);
+ ctx.fillStyle='#3a0a14';ctx.fillRect(F.x-170,F.y-440,340,230);ctx.strokeStyle='#c9a227';ctx.lineWidth=3;ctx.strokeRect(F.x-170,F.y-440,340,230);
+ /* the mission floor's tables are always there now */
+ if(!M.a3F){const tb=[[-70,-20],[70,-20],[-70,60],[70,60],[0,20]];for(const[dx,dy]of tb){const tx=F.x+dx,ty=F.y+dy;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(tx+3,ty+4,30,17,0,0,TAU);ctx.fill();
+   ctx.fillStyle='#6b3e1e';ctx.beginPath();ctx.ellipse(tx,ty,30,17,0,0,TAU);ctx.fill();ctx.fillStyle='#0b6e4f';ctx.beginPath();ctx.ellipse(tx,ty,25,13,0,0,TAU);ctx.fill()}
+  ctx.strokeStyle='#c9a227';ctx.lineWidth=4;ctx.strokeRect(F.x-F.w/2,F.y-F.h/2,F.w,F.h);
+  const cg={x:F.x-96,y:F.y-108};ctx.strokeStyle='#9a9ca3';ctx.lineWidth=2;ctx.strokeRect(cg.x-22,cg.y-18,44,36);ctx.beginPath();for(let k=-18;k<=18;k+=6){ctx.moveTo(cg.x+k,cg.y-18);ctx.lineTo(cg.x+k,cg.y+18)}ctx.stroke()}
+ /* roulette wheels on the high-roller rug */
+ for(const[dx,dy]of[[-85,-330],[85,-330]]){const tx=F.x+dx,ty=F.y+dy;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(tx-40,ty-22,86,50);ctx.fillStyle='#0b6e4f';ctx.fillRect(tx-44,ty-26,88,50);ctx.strokeStyle='#6b3e1e';ctx.lineWidth=4;ctx.strokeRect(tx-44,ty-26,88,50);
+  ctx.fillStyle='#3a2416';ctx.beginPath();ctx.arc(tx-20,ty-1,17,0,TAU);ctx.fill();ctx.fillStyle='#b8262f';ctx.beginPath();ctx.arc(tx-20,ty-1,13,0,TAU);ctx.fill();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(tx-20,ty-1,3,0,TAU);ctx.fill();
+  ctx.save();ctx.translate(tx-20,ty-1);ctx.rotate(GT*1.6+dx);ctx.fillStyle='#f4f1ea';ctx.beginPath();ctx.arc(9,0,2,0,TAU);ctx.fill();ctx.restore();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.strokeRect(tx+2,ty-18,36,34)}
+ /* stools at the bar, the VIP rope */
+ ctx.fillStyle='#c9a227';for(let k=0;k<5;k++)circ(F.x-280+k*24,F.y-494,6);
+ ctx.strokeStyle='#c9a227';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(F.x+170,F.y-440);ctx.lineTo(F.x+300,F.y-440);ctx.stroke();label('HIGH ROLLERS',F.x,F.y-452,13,'#ffd23f');
+ label('STAFF',x1-40,(R.staff[0]+R.staff[1])/2,10,'#cfd2d8')}
+{const _dr=drawRoads;drawRoads=function(){_dr.apply(this,arguments);if(state==='play'||state==='paused')try{casFloor()}catch(e){}}}
+/* walls and fittings, seen from above */
+{const _di=drawIndoor;drawIndoor=function(b){const d=b.deco;
+ if(d==='cwall'){ctx.fillStyle='#1a0f13';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#c9a227';if(b.w>b.h)ctx.fillRect(b.x,b.y+b.h/2-1.5,b.w,3);else ctx.fillRect(b.x+b.w/2-1.5,b.y,3,b.h);return}
+ if(d==='cslot'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(b.x+4,b.y+5,b.w,b.h);ctx.fillStyle='#2a2230';ctx.fillRect(b.x,b.y,b.w,b.h);const n=Math.floor(b.h/22);
+  for(let k=0;k<n;k++){const y=b.y+4+k*22,c=CAS_SLOT[(k+((b.x/7)|0))%5],on=Math.sin(GT*3+k*1.7+b.x)>-.3;ctx.fillStyle=on?c:'#3a3344';ctx.fillRect(b.x+4,y,b.w-8,14);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(b.x+6,y+2,4,10)}return}
+ if(d==='cbar'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(b.x+4,b.y+5,b.w,b.h);ctx.fillStyle='#5a3420';rrect(ctx,b.x,b.y,b.w,b.h,6);ctx.fill();ctx.fillStyle='#8a5a34';ctx.fillRect(b.x+4,b.y+b.h-8,b.w-8,4);
+  for(let k=0;k<8;k++){ctx.fillStyle=['#7cfc9a','#ffd23f','#b8262f','#4fd1ff'][k%4];ctx.fillRect(b.x+8+k*14,b.y+5,5,9)}label('BAR',b.x+b.w/2,b.y+b.h+12,11,'#ffd23f');return}
+ if(d==='cstage'){ctx.fillStyle='#2b1016';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#7a0f1f';for(let x=b.x;x<b.x+b.w;x+=16)ctx.fillRect(x,b.y,10,14);ctx.fillStyle='#c9a227';ctx.fillRect(b.x,b.y+b.h-4,b.w,4);casCrown(b.x+b.w/2,b.y+30,.28);return}
+ if(d==='ccash'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(b.x+4,b.y+5,b.w,b.h);ctx.fillStyle='#3a3f45';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle='#9a9ca3';ctx.lineWidth=1.5;ctx.beginPath();for(let x=b.x+6;x<b.x+b.w;x+=8){ctx.moveTo(x,b.y);ctx.lineTo(x,b.y+b.h)}ctx.stroke();label('CASHIER',b.x+b.w/2,b.y-12,11,'#cfd2d8');return}
+ return _di(b)}}
+function casCrown(x,y,k){ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.fillStyle='#ffd23f';ctx.strokeStyle='#5a3a08';ctx.lineWidth=6;ctx.beginPath();
+ ctx.moveTo(-90,40);ctx.lineTo(-100,-40);ctx.lineTo(-50,0);ctx.lineTo(0,-60);ctx.lineTo(50,0);ctx.lineTo(100,-40);ctx.lineTo(90,40);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillRect(-92,40,184,24);ctx.strokeRect(-92,40,184,24);ctx.fillStyle='#d7263d';for(const px of[-50,0,50]){ctx.beginPath();ctx.arc(px,52,8,0,TAU);ctx.fill()}
+ ctx.fillStyle='#fff';for(const[px,py]of[[-100,-40],[0,-60],[100,-40]]){ctx.beginPath();ctx.arc(px,py,9,0,TAU);ctx.fill()}ctx.restore()}
+/* the outside: tall red walls with gold pillars, a black roof with the crown, marquee bulbs, and a helipad for Fred */
+function casShell(b){const a=CAS.a;if(a<.02)return;ctx.save();ctx.globalAlpha=a;
+ const s=1+b.hf,cx=cam.x,cy=cam.y,rx=cx+(b.x-cx)*s,ry=cy+(b.y-cy)*s,rw=b.w*s,rh=b.h*s,night=dark>.18;
+ const A=[b.x,b.y,b.x+b.w,b.y,b.x+b.w,b.y+b.h,b.x,b.y+b.h],Q=[rx,ry,rx+rw,ry,rx+rw,ry+rh,rx,ry+rh],wc=['#4e0c17','#6c1220','#7a1424','#5e0f1c'];
+ for(let k=0;k<4;k++){const i=k*2,c=((k+1)%4)*2;if(k===0&&ry<=b.y)continue;if(k===2&&ry+rh>=b.y+b.h)continue;if(k===3&&rx<=b.x)continue;if(k===1&&rx+rw>=b.x+b.w)continue;
+  ctx.fillStyle=wc[k];ctx.beginPath();ctx.moveTo(A[i],A[i+1]);ctx.lineTo(A[c],A[c+1]);ctx.lineTo(Q[c],Q[c+1]);ctx.lineTo(Q[i],Q[i+1]);ctx.closePath();ctx.fill();
+  const len=hyp(A[c]-A[i],A[c+1]-A[i+1]),n=Math.max(2,Math.floor(len/54));ctx.strokeStyle='rgba(201,162,39,.75)';ctx.lineWidth=3;ctx.beginPath();
+  for(let u=0;u<=n;u++){const q=u/n;ctx.moveTo(lerp(A[i],A[c],q),lerp(A[i+1],A[c+1],q));ctx.lineTo(lerp(Q[i],Q[c],q),lerp(Q[i+1],Q[c+1],q))}ctx.stroke();
+  ctx.strokeStyle=night?`rgba(255,214,130,${Math.min(.95,dark*1.4)})`:'rgba(255,255,255,.12)';ctx.lineWidth=night?3:2;ctx.beginPath();
+  for(let f=1;f<=8;f++){const q=f/9;ctx.moveTo(lerp(A[i],Q[i],q),lerp(A[i+1],Q[i+1],q));ctx.lineTo(lerp(A[c],Q[c],q),lerp(A[c+1],Q[c+1],q))}ctx.stroke()}
+ ctx.fillStyle='#3a0d18';ctx.fillRect(rx,ry,rw,rh);const ix=rx+16*s,iy=ry+16*s,iw=rw-32*s,ih=rh-32*s;ctx.fillStyle='#521222';ctx.fillRect(ix,iy,iw,ih);
+ /* a gold lattice over the roof panel */
+ ctx.strokeStyle='rgba(201,162,39,.28)';ctx.lineWidth=1.5;ctx.beginPath();const g=46*s;for(let d=-ih;d<iw;d+=g){ctx.moveTo(ix+Math.max(0,d),iy+Math.max(0,-d));ctx.lineTo(ix+Math.min(iw,d+ih),iy+Math.min(ih,ih-(d+ih-Math.min(iw,d+ih))));
+  ctx.moveTo(ix+Math.min(iw,d+ih),iy+Math.max(0,d+ih-iw));ctx.lineTo(ix+Math.max(0,d),iy+Math.min(ih,d+ih))}ctx.stroke();
+ ctx.strokeStyle='#c9a227';ctx.lineWidth=5;ctx.strokeRect(rx+3,ry+3,rw-6,rh-6);ctx.lineWidth=2.5;ctx.strokeRect(ix,iy,iw,ih);
+ /* a glass dome over the gaming floor */
+ const dx=rx+rw/2,dy=ry+rh*.79,dr=Math.min(rw,rh)*.13;ctx.fillStyle='#1d1216';ctx.beginPath();ctx.arc(dx,dy,dr+6,0,TAU);ctx.fill();
+ ctx.fillStyle=night?'rgba(255,214,130,.8)':'#8fb4d6';ctx.beginPath();ctx.arc(dx,dy,dr,0,TAU);ctx.fill();ctx.strokeStyle='#c9a227';ctx.lineWidth=2;ctx.beginPath();
+ for(let k=0;k<8;k++){const a2=k/8*TAU;ctx.moveTo(dx,dy);ctx.lineTo(dx+Math.cos(a2)*dr,dy+Math.sin(a2)*dr)}ctx.arc(dx,dy,dr*.5,0,TAU);ctx.moveTo(dx+dr,dy);ctx.arc(dx,dy,dr,0,TAU);ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.ellipse(dx-dr*.35,dy-dr*.35,dr*.28,dr*.14,-.7,0,TAU);ctx.fill();
+ casCrown(rx+rw/2,ry+rh*.36,Math.min(1.3,rw/420));
+ label('THE CROWN CASINO',rx+rw/2,ry+rh*.6,Math.min(46,rw/11),'#ffd23f');
+ /* helipad */
+ const hx=rx+rw-62*s,hy=ry+62*s,hr=40*s;ctx.fillStyle='#3a3a40';ctx.beginPath();ctx.arc(hx,hy,hr,0,TAU);ctx.fill();ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.beginPath();ctx.arc(hx,hy,hr-5,0,TAU);ctx.stroke();
+ ctx.fillStyle='#f4f1ea';ctx.fillRect(hx-14*s,hy-16*s,6*s,32*s);ctx.fillRect(hx+8*s,hy-16*s,6*s,32*s);ctx.fillRect(hx-8*s,hy-3*s,16*s,6*s);
+ /* marquee bulbs round the roof edge, chasing */
+ const step=24,per=2*(rw+rh),nb=Math.floor(per/step),ph=Math.floor(GT*6)%3;
+ for(const on of[0,1]){ctx.fillStyle=on?(night?'#fff3b0':'#ffe58a'):'rgba(120,90,20,.8)';ctx.beginPath();
+  for(let k=0;k<nb;k++){if(((k%3)===ph)!==!!on)continue;let d=k*step,x,y;if(d<rw){x=rx+d;y=ry+6}else if((d-=rw)<rh){x=rx+rw-6;y=ry+d}else if((d-=rh)<rw){x=rx+rw-d;y=ry+rh-6}else{d-=rw;x=rx+6;y=ry+rh-d}ctx.moveTo(x+3,y);ctx.arc(x,y,3,0,TAU)}ctx.fill()}
+ ctx.restore()}
+{const _db=drawB;drawB=function(b){if(b.shell&&b.cas){casShell(b);return}return _db(b)}}
 
 </script>
 </body>
