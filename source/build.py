@@ -539,6 +539,8 @@ if os.path.exists('/home/user/eng/act7.js'):
     rep("</body>", "<script>\n" + open('/home/user/eng/act7.js', encoding='utf-8').read() + "\n</script>\n</body>")
     rep("<span>v0.7 · Act 6</span>", "<span>v0.8 · Act 7</span>")
 rep("'Counter: buy · Door: leave'", "'Counter: buy · Door or E: leave'")
+if os.path.exists('/home/user/eng/biome10.js'):
+    rep("</body>", "<script>\n" + open('/home/user/eng/biome10.js', encoding='utf-8').read() + "\n</script>\n</body>")
 html = html.replace('Bungee', 'Anton').replace('Rubik', 'Barlow')
 open(OUT, 'w', encoding='utf-8').write(html)
 print('ok', len(html))

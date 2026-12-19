@@ -12,6 +12,7 @@ These are the files it is built from. `build.py` starts from `engine.html` (the 
 - `intro.js`, `cutscenes.js`: intro and cutscenes
 - `devtools.js`: the dev menu
 - `playbot.js`: the playtest bot (dev menu, Playtest bot)
+- `biome10.js`: the final map look, added last: a red centre, ochre and savanna bands and green coasts that fade into each other, dunes, claypans, spinifex, dry creeks with gums, wheat paddocks, red ranges, and the overview map and minimap repainted to match
 
 `build.py` reads and writes fixed paths under `/home/user/eng`, so change those at the top of the file to build somewhere else.
 
