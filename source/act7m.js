@@ -90,7 +90,7 @@ MIS.push(
     txtf(){return'Hold the airstrip · Fred lands in '+Math.max(0,Math.ceil(M.timer||0))+'s · Vale '+Math.max(0,Math.round(this.vale?this.vale.hp:0))+'% · Hollis '+Math.max(0,Math.round(this.hol?this.hol.hp:0))+'%'},
     done(){M.a4inf=null}},
    {k:'fn',fight:1,enter(s){const prev=M.steps[M.si-1];s.vale=prev.vale;s.hol=prev.hol;s.list=prev.list||[];s.F=prev.F;
-     const q=nearestLand(s.F.x+R(-200,200),s.F.y-240,300);s.heli=mkCar('heli',q.x,q.y,0,null,'#ff5a36');s.heli.keep=true;s.heli.mis=true;s.heli.hp=s.heli.max=900;s.hp0=s.heli.hp;s.hits=0;s.hitT=-9;s.sp=4;
+     const q=nearestLand(s.F.x+R(-200,200),s.F.y-240,300);s.heli=mkCar('heli',q.x,q.y,0,null,'#ff5a36');s.heli.keep=true;s.heli.mis=true;s.heli.noEnter=1;s.heli.hp=s.heli.max=900;s.hp0=s.heli.hp;s.hits=0;s.hitT=-9;s.sp=4;
      for(const p of[s.vale,s.hol]){p.xu=a6follow;p.st='walk'}bigMsg('FRED IS DOWN!','Get Vale and Hollis to the helicopter','#ffc93c',2.4);sfx('whoosh')},
     tgt(){return this.heli?{x:this.heli.x,y:this.heli.y}:null},
     upd(s,dt){a3calm(900);heat=0;if(s.vale.hp<=0)return'Prof. Vale went down';if(s.hol.hp<=0)return'Hollis went down';const h=s.heli;
@@ -116,7 +116,7 @@ MIS.push(
     {done(){const q=nearestLand(y.x+60,y.y-40,220);const c=mkCar('sports',q.x,q.y,0,null,'#1d3557');c.keep=true;c.mis=true;(M.refs=M.refs||[]).push(c);M.a7fast=c}}),
    {k:'car',txt:'Get in the fast car behind the signal box',get at(){return M.a7fast?{x:M.a7fast.x,y:M.a7fast.y}:y}},
    {k:'fn',fight:1,enter(s){s.L=convoyRoute();s.len=a7len(s.L);s.v=TY.armored.max*.5*DIFF.race;s.trucks=[];const lead=s.len*.3;
-     for(let k=0;k<6;k++){const d=lead-k*150,q=a7along(s.L,d);const c=mkCar('armored',q.x,q.y,q.a,null,'#4a4e58');c.keep=true;c.mis=true;c.hp=c.max=300*DIFF.eHp;c.cv={d,stop:0,guards:[],clear:0};s.trucks.push(c)}
+     for(let k=0;k<6;k++){const d=lead-k*150,q=a7along(s.L,d);const c=mkCar('armored',q.x,q.y,q.a,null,'#4a4e58');c.keep=true;c.mis=true;c.noEnter=1;c.hp=c.max=300*DIFF.eHp;c.cv={d,stop:0,guards:[],clear:0};s.trucks.push(c)}
      M.refs=s.trucks.slice();M.a7conv=s.trucks;bigMsg('THE CONVOY','Stop all six trucks before Marrin Bay','#ffc93c',2.6);callSay([['Calloway',"(on the radio) They're on the Red Spine, heading west. Tyres first, then the guards.",'']],1)},
     tgt(){let b=null,bd=1e9;const tp=P.car||P;for(const c of this.trucks||[]){if(c.cv.clear)continue;const g=a7live(c.cv.guards);const t=g.length?g[0]:c;const d=hyp(t.x-tp.x,t.y-tp.y);if(d<bd){bd=d;b={x:t.x,y:t.y}}}return b},
     upd(s,dt){let cleared=0;
@@ -144,7 +144,7 @@ MIS.push(
     ['Dez',"Calloway says you have boats."],['Dolly',"I have boats, I have grudges and I have five minutes before Silas closes the harbour chain.",''],
     ['Dolly',"Take the jet boat. Sink his patrols, and I'll follow you in. Don't let them sink me. I'm too old to swim.",'smirk']]),
    {k:'car',ref:1,boat:1,txt:'Get in the jet boat',enter(){M.ref=spawnCarRef('jetboat',w,0,'#ff5a7a');M.ref.hp=M.ref.max=260;M.act.refName='the jet boat'}},
-   {k:'fn',fight:1,time:450,timeFail:'The harbour chain closed',enter(s){const q=nearestWater(w.x+60,w.y+60,600)||w;s.dolly=mkCar('mobboat',q.x,q.y,0,null,'#7a1530');s.dolly.keep=true;s.dolly.mis=true;s.dolly.hp=s.dolly.max=420;
+   {k:'fn',fight:1,time:450,timeFail:'The harbour chain closed',enter(s){const q=nearestWater(w.x+60,w.y+60,600)||w;s.dolly=mkCar('mobboat',q.x,q.y,0,null,'#7a1530');s.dolly.keep=true;s.dolly.mis=true;s.dolly.noEnter=1;s.dolly.hp=s.dolly.max=420;
      s.pb=[];s.sunk=0;s.made=0;s.sp=2;s.dcd=2;M.a7dolly=s.dolly;bigMsg('HARBOUR LIGHTS','Sink eight patrol boats before the chain closes','#ff5a7a',2.6)},
     tgt(){let b=null,bd=1e9;for(const c of this.pb||[]){if(c.dead||c.sunk||c.gone)continue;const d=hyp(c.x-P.x,c.y-P.y);if(d<bd){bd=d;b={x:c.x,y:c.y}}}return b||(this.dolly?{x:this.dolly.x,y:this.dolly.y}:null)},
     upd(s,dt){const D=s.dolly;if(D.dead||D.sunk||D.hp<=0)return"Dolly's boat sank";a7dollyFollow(D,dt);
@@ -152,7 +152,7 @@ MIS.push(
      for(const c of s.pb){if(c.gone)continue;if(c.dead||c.sunk||c.hp<=0){c.gone=1;s.sunk++;sfx('splash');toast('Patrol boat down! '+s.sunk+' of 8','#7cfc9a');continue}
       a3boatGun(c,dt,280);if(hyp(c.x-D.x,c.y-D.y)<260){c.dc=(c.dc===undefined?R(1,2):c.dc)-dt;if(c.dc<=0){c.dc=R(1.8,2.8)/DIFF.eAcc;D.hp-=9*DIFF.dmg;const a=Math.atan2(D.y-c.y,D.x-c.x);for(let k=0;k<4;k++)part(lerp(c.x,D.x,k/4),lerp(c.y,D.y,k/4),0,0,.12,3,'#fff2a8','flash');sfx('shot',vol(c.x,c.y)*.6)}}}
      s.sp-=dt;if(s.made<8&&live.length<Math.round(3*Math.min(1.3,DIFF.eN))&&s.sp<=0){s.sp=live.length?R(5,8):R(1.5,2.5);const a=R(0,TAU),tp=P.car||P,q=nearestWater(tp.x+Math.cos(a)*R(650,900),tp.y+Math.sin(a)*R(650,900),500);
-      if(q&&!boatBlocked(q.x,q.y)){s.pb.push(a3boat('boat',q,a+PI,'#22407a',{hp:70*DIFF.eHp,max:70*DIFF.eHp,leash:240}));s.made++}}
+      if(q&&!boatBlocked(q.x,q.y)){s.pb.push(a3boat('boat',q,a+PI,'#22407a',{hp:70*DIFF.eHp,max:70*DIFF.eHp,leash:240,noEnter:1}));s.made++}}
      return s.sunk>=8},
     txtf(){const t=Math.max(0,Math.ceil(M.timer||0));return(P.car!==M.ref?'Get back in the jet boat':'Sink Silas\'s patrol boats')+' · '+(this.sunk||0)+' of 8 · chain closes in '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' · Dolly\'s boat '+Math.max(0,Math.round(this.dolly?this.dolly.hp/this.dolly.max*100:0))+'%'},
     done(){M.a7dolly=null;for(const c of this.pb||[])a3drop(c);if(this.dolly){this.dolly.keep=false;this.dolly.mis=false}}},
@@ -264,5 +264,5 @@ function a7allies(s,dt){if(!s.allies){if(!s.trucks.some(c=>c.cv.stop))return;s.a
   const q=a7along(s.L,Math.max(0,a.d)),px=-Math.sin(q.a),py=Math.cos(q.a);a.c.x=q.x+px*a.sd*26;a.c.y=q.y+py*a.sd*26;a.c.a=q.a;a.c.vx=Math.cos(q.a)*s.v;a.c.vy=Math.sin(q.a)*s.v;
   if(a.tg&&a.t>4.5&&Math.abs(a.tg.cv.d-a.d)<80){a.tg.hp=Math.min(a.tg.hp,a.tg.max*.5);a.tg=null;a.t=0;sfx('crash',vol(a.c.x,a.c.y));for(let k=0;k<10;k++)part(a.c.x,a.c.y,R(-100,100),R(-100,100),R(.2,.5),R(3,6),'#ffd166','spark')}}
  s.at-=dt;if(s.at>0||s.allies.length>=A7ALLY.length)return;const run=s.trucks.filter(c=>!c.cv.stop);if(!run.length)return;s.at=R(16,22);
- const[who,t,col,line,tag]=A7ALLY[s.allies.length],tg=run[run.length-1],q=a7along(s.L,tg.cv.d-300);const c=mkCar(t,q.x,q.y,q.a,null,col);c.keep=true;c.mis=true;c.hp=c.max=9999;c.ally=tag;
+ const[who,t,col,line,tag]=A7ALLY[s.allies.length],tg=run[run.length-1],q=a7along(s.L,tg.cv.d-300);const c=mkCar(t,q.x,q.y,q.a,null,col);c.keep=true;c.mis=true;c.hp=c.max=9999;c.ally=tag;c.noEnter=1;
  s.allies.push({c,tg,t:0,d:tg.cv.d-300,cd:R(14,20),sd:s.allies.length%2?1:-1});callSay([[who,line,'smirk']])}

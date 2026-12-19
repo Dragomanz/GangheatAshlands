@@ -131,3 +131,8 @@ function t7desks(){if(T7DESK)return;T7DESK=true;for(const r of R7.f)for(let q=0;
 /* in the tower, only the room you're in is shown: everything around it is black, so the other floors can't be seen */
 {const _da=eggsDrawAir;eggsDrawAir=function(){const out=_da.apply(this,arguments);try{if(state==='play'||state==='paused'||state==='ending'){const r=t7room(P.x,P.y);if(r){const m=12,B=4000;
  ctx.save();ctx.fillStyle='#000';ctx.beginPath();ctx.rect(r.x-B,r.y-B,r.w+2*B,r.h+2*B);ctx.rect(r.x-m,r.y-m,r.w+2*m,r.h+2*m);ctx.fill('evenodd');ctx.restore()}}}catch(e){}return out}}
+
+/* mission vehicles that aren't yours to drive: Fred's helicopter, the convoy, the crews' trucks, Dolly's boat, the patrol boats */
+{const _ee=enterExit;enterExit=function(){if(P.car)return _ee.apply(this,arguments);const bl=cars.filter(c=>c.noEnter&&!c.wreck);for(const c of bl)c.wreck=true;try{return _ee.apply(this,arguments)}finally{for(const c of bl)c.wreck=false}}}
+/* after failing the last mission, it waits for you at the tower door instead of restarting wherever you are */
+{const _f=failMission;failMission=function(){if(M.act&&M.act.n==='The Big Boss')M.act.auto=0;return _f.apply(this,arguments)}}
