@@ -11,6 +11,15 @@
 if(typeof tAt!=='function'||typeof ggTreeSprite!=='function'||typeof ggStampTree!=='function'){console.warn('canopy16: hooks missing');return}
 const CZ=512,RES=.5,MAXC=170,cache=new Map(),pool=[],S={on:true,made:0};window.CANOPY=S;
 const greens=['#2f6f35','#3a7d3a','#2b6230','#467f3c','#355f2c'],dry=['#6a8550','#7a8a55','#5f7a4a'];
+/* v1.6b: no crowns over a river. The river ribbon is painted over the ground's trees, so a crown left above one would stand
+   in the water. Every river piece (and each river head, with its growing width) goes in a 512 grid once. */
+let RG=null;function riverGrid(){if(RG)return RG;RG=new Map();const add=(ax,ay,bx,by,w)=>{const x0=Math.floor((Math.min(ax,bx)-w)/CZ),x1=Math.floor((Math.max(ax,bx)+w)/CZ),y0=Math.floor((Math.min(ay,by)-w)/CZ),y1=Math.floor((Math.max(ay,by)+w)/CZ);
+  for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){const k=i*100003+j;let l=RG.get(k);if(!l)RG.set(k,l=[]);l.push([ax,ay,bx,by,w])}};
+ try{if(typeof D11_RIV!=='undefined')for(const R of D11_RIV){const Rv=typeof RIVERS!=='undefined'?RIVERS[R.i]:null;if(Rv&&Rv.taper)continue;for(let k=1;k<R.pts.length;k++)add(R.pts[k-1][0],R.pts[k-1][1],R.pts[k][0],R.pts[k][1],R.w/2)}
+  for(const T of(window.GEO_TAPER||[])){const P=T.P;let s=0;for(let k=1;k<P.length;k++){s+=hyp(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);const w=T.w0+(T.w1-T.w0)*Math.pow(Math.min(1,s/T.Lt),1.25);add(P[k-1][0],P[k-1][1],P[k][0],P[k][1],w/2)}}}catch(e){}
+ return RG}
+function inRiver(x,y,r){const l=riverGrid().get(Math.floor(x/CZ)*100003+Math.floor(y/CZ));if(!l)return false;
+ for(const[ax,ay,bx,by,w]of l){const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/L)),ex=ax+dx*t-x,ey=ay+dy*t-y,d=w+r*.6+6;if(ex*ex+ey*ey<d*d)return true}return false}
 function crowns(i,j){const out=[],lone=[],x0=i*CZ,y0=j*CZ,m=60;
  /* v1.6: the crowns up here are exact copies of the bush canopy painted on the ground (same grid, same spots, same
     pictures, the same forest rule, including the extra woodland the biomes add), so every tree on the ground has its
@@ -19,7 +28,7 @@ function crowns(i,j){const out=[],lone=[],x0=i*CZ,y0=j*CZ,m=60;
  for(let gi=Math.floor((x0-m)/GS);gi<Math.ceil((x0+CZ+m)/GS);gi++)for(let gj=Math.floor((y0-m)/GS);gj<Math.ceil((y0+CZ+m)/GS);gj++){
   if(h2(gi,gj,11)<.2)continue;const x=gi*GS+h2(gi,gj,12)*GS,y=gj*GS+h2(gi,gj,13)*GS;if(x<x0-m||x>x0+CZ+m||y<y0-m||y>y0+CZ+m)continue;const t=tAt(x,y);
   if((useF?h2(gi,gj,16)>bioF(x,y):!(t&16))||(t&(2|64|128))||!(t&1)||(typeof trailAt==='function'&&trailAt(x,y)))continue;
-  const r=(9+h2(gi,gj,14)*9)*1.08;if(S.block&&S.block(x,y,r))continue;
+  const r=(9+h2(gi,gj,14)*9)*1.08;if(S.block&&S.block(x,y,r))continue;if(inRiver(x,y,r))continue;
   /* a crown may lean a little over a road, but a tree standing right at the road's edge stays on the ground */
   let ok=true;for(let q=0;q<6&&ok;q++){const an=q/6*TAU;if(tAt(x+Math.cos(an)*r*.5,y+Math.sin(an)*r*.5)&(64|16384|32768))ok=false}if(!ok)continue;
   const ci=Math.floor(h2(gi,gj,15)*5),hv=h2(Math.round(x),Math.round(y),9),kd=hv<.12?'pine':hv<.18?'cab':'',cl=hv<.12?'#1f5a33':hv<.18?'#6f9a3a':TC[ci];
@@ -28,7 +37,7 @@ function crowns(i,j){const out=[],lone=[],x0=i*CZ,y0=j*CZ,m=60;
     too. They get an exact copy up here (same spot, same picture), so you drive under them as well, not over them. */
  try{const TS=170,c0=Math.floor((x0-m)/TS),c1=Math.ceil((x0+CZ+m)/TS),d0=Math.floor((y0-m)/TS),d1=Math.ceil((y0+CZ+m)/TS);
   for(let i=c0;i<c1;i++)for(let j=d0;j<d1;j++){const r=h2(i,j,51);if(r>.2)continue;const n=r<.05?3+Math.floor(h2(i,j,52)*3):1;for(let k=0;k<n;k++){const x=i*TS+h2(i,j,53+k)*TS,y=j*TS+h2(i,j,63+k)*TS;if(x<x0-m||x>x0+CZ+m||y<y0-m||y>y0+CZ+m)continue;const t=tAt(x,y);if(!(t&1)||(t&(2|8|16|64|128|512|1024|8192|16384|32768))||(typeof trailAt==='function'&&trailAt(x,y)))continue;if((t&32)&&r>.06)continue;
-   if(S.block&&S.block(x,y,16))continue;const rr2=8+h2(i,j,73+k)*8,ci=(t&2048)?2:Math.floor(h2(i,j,83+k)*2);lone.push([x,y,rr2*1.1,0,ci===2&&h2(Math.round(x),Math.round(y),8)<.5?'cab':'',['#3c7a35','#4d8c3c','#5e7a35'][ci],(Math.round(x)+Math.round(y))&3])}}}catch(e){}
+   if(S.block&&S.block(x,y,16))continue;if(inRiver(x,y,12))continue;const rr2=8+h2(i,j,73+k)*8,ci=(t&2048)?2:Math.floor(h2(i,j,83+k)*2);lone.push([x,y,rr2*1.1,0,ci===2&&h2(Math.round(x),Math.round(y),8)<.5?'cab':'',['#3c7a35','#4d8c3c','#5e7a35'][ci],(Math.round(x)+Math.round(y))&3])}}}catch(e){}
  try{if(typeof BIO_CREEKS!=='undefined')for(const c of BIO_CREEKS){if(c.x1<x0-m||c.x0>x0+CZ+m||c.y1<y0-m||c.y0>y0+CZ+m)continue;
   for(let i=1;i<c.p.length;i++){const[ax,ay]=c.p[i-1],[bx,by]=c.p[i],L=Math.hypot(bx-ax,by-ay),nx=-(by-ay)/L,ny=(bx-ax)/L;for(let f=0;f<1;f+=.34){const q=i*3+Math.round(f*3);if(h2(c.s,q,483)>.72)continue;const sd=h2(c.s,q,484)<.5?-1:1,off=c.w/2+8+h2(c.s,q,485)*16,x=ax+(bx-ax)*f+nx*off*sd,y=ay+(by-ay)*f+ny*off*sd;if(x<x0-m||x>x0+CZ+m||y<y0-m||y>y0+CZ+m)continue;if(tAt(x,y)&(2|64))continue;
    if(S.block&&S.block(x,y,12))continue;lone.push([x,y,(7+h2(c.s,q,486)*6)*1.1,0,'',['#5d7c47','#6a8550','#56733f'][q%3],q&3])}}}}catch(e){}

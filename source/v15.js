@@ -68,8 +68,11 @@ if(typeof casTick==='function'){
  if(window.CANOPY){const _b=CANOPY.block;CANOPY.block=function(x,y,r){if(CAS.R&&casIn(x,y,(r||0)+30))return true;if(!CAS.R){try{const c=casinoPt();if(Math.abs(x-c.x)<420&&y>c.y-900&&y<c.y+300)return true}catch(e){}}return _b?_b(x,y,r):false}}}
 
 /* ---------- boats in the Iron Range spring ---------- */
-{const _dr=drawRoads;drawRoads=function(){_dr.apply(this,arguments);try{const S=window.GEO_SPRING;if(!S||!vis(S.x,S.y,S.r+80))return;
- for(const c of cars)if(TY[c.t]&&TY[c.t].boat&&hyp(c.x-S.x,c.y-S.y)<S.r+40&&vis(c.x,c.y,60))drawCar(c)}catch(e){oops('spring',e)}}}
+/* v1.6b: boats are drawn before the roads, so the raised hill ground and the unpainted-ground grain drawn with the roads
+   could cover a boat on any water next to a hill (not only the spring). Every boat is drawn again after the roads, except
+   one under a bridge, which the bridge should still cover. */
+{const _dr=drawRoads;drawRoads=function(){_dr.apply(this,arguments);try{
+ for(const c of cars)if(TY[c.t]&&TY[c.t].boat&&vis(c.x,c.y,60)&&!(tAt(c.x,c.y)&(64|16384|32768)))drawCar(c)}catch(e){oops('boats',e)}}}
 if(typeof regionName==='function'){const _rn=regionName;regionName=function(x,y){const S=window.GEO_SPRING;if(S&&hyp(x-S.x,y-S.y)<S.r+140)return'Iron Range Spring';const r=_rn(x,y);
  /* a long thin island's circle reached over the top of Brightwater: inside a town, the town's name wins */
  try{if(typeof ISLANDS!=='undefined'&&ISLANDS.some(I=>I.n===r)&&typeof cityAt==='function'){const C=cityAt(x,y,700);if(C)return C.n}}catch(e){}return r}}
