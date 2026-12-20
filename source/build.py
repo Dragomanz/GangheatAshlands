@@ -541,6 +541,15 @@ if os.path.exists('/home/user/eng/act7.js'):
 rep("'Counter: buy · Door: leave'", "'Counter: buy · Door or E: leave'")
 if os.path.exists('/home/user/eng/biome10.js'):
     rep("</body>", "<script>\n" + open('/home/user/eng/biome10.js', encoding='utf-8').read() + "\n</script>\n</body>")
+# the final map, version 1.4: each file below is appended in this order (see README.md)
+for extra in ['detail11.js', 'outback12.js', 'islands13.js', 'eggs14.js', 'fit14.js', 'climb15.js', 'buggy15.js', 'canopy16.js',
+              'rivers18.js', 'cellar19.js', 'npc21.js', 'downtown21.js', 'hunt22.js']:
+    if os.path.exists('/home/user/eng/' + extra):
+        rep("</body>", "<script>\n" + open('/home/user/eng/' + extra, encoding='utf-8').read() + "\n</script>\n</body>")
+if os.path.exists('/home/user/eng/geo12_patch.py'):
+    import importlib.util
+    _sp = importlib.util.spec_from_file_location('geo12', '/home/user/eng/geo12_patch.py'); _g = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_g)
+    html = _g.patch(html)
 html = html.replace('Bungee', 'Anton').replace('Rubik', 'Barlow')
 open(OUT, 'w', encoding='utf-8').write(html)
 print('ok', len(html))

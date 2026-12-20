@@ -13,6 +13,21 @@ These are the files it is built from. `build.py` starts from `engine.html` (the 
 - `devtools.js`: the dev menu
 - `playbot.js`: the playtest bot (dev menu, Playtest bot)
 - `biome10.js`: the final map look, added last: a red centre, ochre and savanna bands and green coasts that fade into each other, dunes, claypans, spinifex, dry creeks with gums, wheat paddocks, red ranges, and the overview map and minimap repainted to match
+- `detail11.js`: close-up map detail: wet sand and surf on the coast, limestone cliffs on the Bight, sandbars, reeds and billabongs on the rivers, homesteads and sheds by the highways, fences, dams, stock, rest stops, road shoulders, and a busier volcano. Also caches two slow drawing steps.
+- `geo12_patch.py` (with `geo12_roads.js`): more shape to the island: nine bays, four new islands, the Iron and Ochre ranges, and five outback roads (Gunbarrel Road, Tanami Track, Plenty Road, Gulf Road, Ochre Loop). It changes the engine text, and nothing it adds moves a town, shop or mission spot.
+- `outback12.js`: nine new easter eggs (the Big Banana, a crop circle, the Rusty Maid wreck, dinosaur footprints, a drop bear, the Dish, the Min Min light, a message in a bottle and Gaz's camp) and a small Outback ecosystem with roos, emus, camels, dingoes and eagles.
+- `geo12_patch.py` also brings in `geo12_bays.js`, `geo13_hwy.js` (state highways re-laid round the hills), `geo13_rivers.js` (rivers that wander round the ranges), `geo13_taper.js` (rivers start as a trickle and reach the sea through estuaries), `volc17.js` (a rebuilt Mount Caldor with a lava lake) and `rail20.js` (railways run in tunnels under the cities).
+- `islands13.js`: settlements on the islands, car ferries (including the Gannet Bay ferry town on Wrenhold), a city on Long Sand Island, and surfing: buy a board at a surf shop and ride the waves at four breaks.
+- `eggs14.js`: five more easter eggs.
+- `fit14.js`: buildings shaped to fit the blocks that curved roads cut through, and the gaps those roads leave, with street trees.
+- `climb15.js`: climbable peaks with slipping and cold, and stamina training at the gym.
+- `buggy15.js`: a bouncy all-terrain dune buggy.
+- `canopy16.js`: tree crowns drawn as their own layer above people, animals and cars (never above buildings or roads), see-through around you.
+- `rivers18.js`: springs, stones, white water, pebble bars, lily pads and snags on the rivers.
+- `cellar19.js`: a fairer Cellar mission (dogs pace shorter lines, a smell meter, you leave the car at the door).
+- `npc21.js`: every person uses Eddy's people sprites, story characters recoloured to their own clothes.
+- `downtown21.js`: a big downtown of towers in the middle of Port Solano.
+- `hunt22.js`: hunting: a hunting shop in each major city (rifles, rounds, game calls, buys hides), and hunting in the Outback (Q for the rifle, Z to call, Shift+Z to change call).
 
 `build.py` reads and writes fixed paths under `/home/user/eng`, so change those at the top of the file to build somewhere else.
 

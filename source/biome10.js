@@ -13,9 +13,9 @@ const bioMix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
 /* wet to dry: lush green, pasture, olive, golden grass, ochre, burnt orange, red sand, deep red */
 const BIO_RAMP=[[0,'#4f8c40'],[.16,'#679a46'],[.3,'#8e9f4f'],[.42,'#b3a15b'],[.54,'#c48d4c'],[.66,'#c57340'],[.8,'#b95a31'],[.92,'#a94a2a'],[1,'#9b4127']].map(([a,c])=>[a,bioHex(c)]);
 function bioRamp(a){const R=BIO_RAMP;if(a<=0)return R[0][1].slice();for(let i=1;i<R.length;i++)if(a<=R[i][0]){const t=(a-R[i-1][0])/(R[i][0]-R[i-1][0]);return bioMix(R[i-1][1],R[i][1],t*t*(3-2*t))}return R[R.length-1][1].slice()}
-function bioAt(arr,x,y){const fx=x/BIO_S-.5,fy=y/BIO_S-.5,i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j;
- const s=(a,b)=>arr[Math.max(0,Math.min(BIO_H-1,b))*BIO_W+Math.max(0,Math.min(BIO_W-1,a))];
- return (s(i,j)*(1-u)+s(i+1,j)*u)*(1-v)+(s(i,j+1)*(1-u)+s(i+1,j+1)*u)*v}
+function bioAt(arr,x,y){let fx=x/BIO_S-.5,fy=y/BIO_S-.5;if(fx<0)fx=0;else if(fx>BIO_W-1.001)fx=BIO_W-1.001;if(fy<0)fy=0;else if(fy>BIO_H-1.001)fy=BIO_H-1.001;
+ const i=fx|0,j=fy|0,u=fx-i,v=fy-j,o=j*BIO_W+i,a=arr[o],b=arr[o+1],c=arr[o+BIO_W],d=arr[o+BIO_W+1];
+ return (a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v}
 /* how dry the ground is (0 lush .. 1 red desert), and how thick the bush is (0..1) */
 function bioA(x,y){return BIO_OK?bioAt(BIO_A,x,y):.3}
 function bioF(x,y){return BIO_OK?bioAt(BIO_F,x,y):0}
@@ -143,9 +143,9 @@ function bioCreeks(g,x0,y0,w,h,det){for(const c of BIO_CREEKS){if(c.x1<x0||c.x0>
  for(const[x,y,r,q]of pts)ggStampTree(g,ggTreeSprite('',['#5d7c47','#6a8550','#56733f'][q%3],20,q&3,1),x,y,r*1.1,0)}}
 /* world-space light and shade, warm in the desert, so wide plains never repeat */
 const BIOMC=new Map();
-function* bioMacroPrep(x0,y0,w,h){const S=40,gx=Math.floor(x0/S)*S-S,gy=Math.floor(y0/S)*S-S,nw=Math.ceil((x0+w-gx)/S)+2,nh=Math.ceil((y0+h-gy)/S)+2,key=gx+','+gy+','+nw+','+nh;if(BIOMC.has(key))return;
+function* bioMacroPrep(x0,y0,w,h){const S=64,gx=Math.floor(x0/S)*S-S,gy=Math.floor(y0/S)*S-S,nw=Math.ceil((x0+w-gx)/S)+2,nh=Math.ceil((y0+h-gy)/S)+2,key=gx+','+gy+','+nw+','+nh;if(BIOMC.has(key))return;
  const B=ggImData(nw,nh);
- for(let j=0;j<nh;j++){for(let i=0;i<nw;i++){const x=gx+i*S,y=gy+j*S,lt=(fbm(x*.0016+9,y*.0016-4,32)-.5)*2,dry=bioA(x,y),o=(j*nw+i)*4,pt=(fbm(x*.0005,y*.0005,433)-.5)*2;
+ for(let j=0;j<nh;j++){for(let i=0;i<nw;i++){const x=gx+i*S,y=gy+j*S,lt=(vnoise(x*.0016+9,y*.0016-4,32)*.7+vnoise(x*.0034,y*.0034,34)*.3-.5)*2,dry=bioA(x,y),o=(j*nw+i)*4,pt=(vnoise(x*.0005,y*.0005,433)-.5)*2;
    if(lt>0){B.data[o]=255;B.data[o+1]=dry>.55?225:255;B.data[o+2]=dry>.55?185:220;B.data[o+3]=lt*42}else{B.data[o]=dry>.55?70:0;B.data[o+1]=dry>.55?18:20;B.data[o+2]=dry>.55?6:0;B.data[o+3]=-lt*(dry>.55?34:58)}
    if(dry<.5&&pt>.2){B.data[o]=40;B.data[o+1]=80;B.data[o+2]=30;B.data[o+3]=Math.max(B.data[o+3],(pt-.2)*70*(1-dry*2))}}
   if(j%6===5&&bjOver())yield}
@@ -158,7 +158,7 @@ function* bioDetailG(g,x0,y0,w,h){if(!BIO_OK){const P2=gpats(g);g.fillStyle=P2.g
  const P2=gpats(g),[lo,hi]=bioRange(x0,y0,w,h);
  if(lo<.62){if(hi<.3){g.fillStyle=P2.grass2;g.fill(LAND_P);g.fillStyle=P2.grass1;g.fill(LAND_P)}else bioMasked(g,x0,y0,w,h,BIO_GM,s=>{s.fillStyle=P2.grass2;s.fillRect(x0,y0,w,h);s.fillStyle=P2.grass1;s.fillRect(x0,y0,w,h)})}
  yield;if(hi>.42){if(lo>.78){g.fillStyle=bioRedPat(g);g.fill(LAND_P)}else bioMasked(g,x0,y0,w,h,BIO_RM,s=>{s.fillStyle=bioRedPat(s);s.fillRect(x0,y0,w,h)})}
- yield;yield* bioMacroPrep(x0,y0,w,h);{const S=40,gx=Math.floor(x0/S)*S-S,gy=Math.floor(y0/S)*S-S,nw=Math.ceil((x0+w-gx)/S)+2,nh=Math.ceil((y0+h-gy)/S)+2,E=BIOMC.get(gx+','+gy+','+nw+','+nh);if(E){g.imageSmoothingEnabled=true;ggBlitData(g,E.B,1,gx-S/2,gy-S/2,nw*S,nh*S)}}
+ yield;yield* bioMacroPrep(x0,y0,w,h);{const S=64,gx=Math.floor(x0/S)*S-S,gy=Math.floor(y0/S)*S-S,nw=Math.ceil((x0+w-gx)/S)+2,nh=Math.ceil((y0+h-gy)/S)+2,E=BIOMC.get(gx+','+gy+','+nw+','+nh);if(E){g.imageSmoothingEnabled=true;ggBlitData(g,E.B,1,gx-S/2,gy-S/2,nw*S,nh*S)}}
  yield;if(hi>.62){bioPans(g,x0,y0,w,h,true);bioDunes(g,x0,y0,w,h,true)}bioCreeks(g,x0,y0,w,h,true);
  yield;if(hi>.32)bioScrub(g,x0,y0,w,h)}
 /* small things on the ground: spinifex hummocks in the desert, saltbush on the plain, termite mounds in the tropical north */
