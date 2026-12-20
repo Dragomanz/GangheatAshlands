@@ -166,7 +166,7 @@ function obUpd(dt){if(state!=='play'||!P.alive||P.room||(typeof VEGG!=='undefine
   if(a.k==='roo'&&v>0){a.hop=Math.abs(Math.sin(a.ph))}else a.hop*=.8;
   if(v>0){const nx=a.x+Math.cos(a.a)*v*dt,ny=a.y+Math.sin(a.a)*v*dt;if(obOK(nx,ny)||(tAt(nx,ny)&2)){a.x=nx;a.y=ny}else{a.a+=PI*.7+R(-.4,.4);if(a.st==='walk')a.tgt=null}}
   /* a car hitting the wildlife */
-  if(car&&cs>120&&dP<S.r+18){if(a.k==='camel'){car.vx*=-.25;car.vy*=-.25;shake=Math.max(shake,9);sfx('punch',.8);a.st='run';a.t=2;a.a=Math.atan2(a.y-P.y,a.x-P.x);
+  if(car&&cs>120&&dP<S.r+18&&!(TY[car.t]&&TY[car.t].fly&&(car.alt||0)>.02)){if(a.k==='camel'){car.vx*=-.25;car.vy*=-.25;shake=Math.max(shake,9);sfx('punch',.8);a.st='run';a.t=2;a.a=Math.atan2(a.y-P.y,a.x-P.x);
     if(GT-OB.camelMsg>30){OB.camelMsg=GT;toast('You hit a camel. The camel is fine. Your car is not so sure.','#ffd9a0')}if(car.hp!==undefined)car.hp=Math.max(1,car.hp-8)}
    else{shake=Math.max(shake,4);sfx('punch',.5);for(let k=0;k<8;k++)part(a.x+R(-6,6),a.y+R(-6,6),R(-80,80),R(-80,80),R(.3,.6),R(2,3.5),'#7a5a3a','dust');obKill(a,'car');
     if(GT-OB.hitMsg>60){OB.hitMsg=GT;toast(a.k==='roo'?'Roo strike! Watch the road out here.':'You hit an emu. It looked very surprised.','#ffd9a0')}if(car.hp!==undefined)car.hp=Math.max(1,car.hp-3)}}}

@@ -22,7 +22,7 @@ function spawnUpd(dt){B.t-=dt;if(B.t>0)return;B.t=1.5;
 function bounce(c,dt){if(c.bz===undefined){c.bz=0;c.bv=0;c.bph=0}const sp=Math.abs(c.spd||0),rough=c.surf===0?.15:c.surf===5?.7:c.surf===3?.9:c.surf===2?1:c.surf===4?.8:.55;
  const hill=typeof ggSlopeVec==='function'?(()=>{const v=ggSlopeVec(c.x,c.y);return hyp(v[0],v[1])})():0;
  if(sp>40&&Math.random()<dt*(1.5+sp/90)*rough)c.bv+=R(45,110)*(sp/390)*(.6+rough)+Math.min(60,hill*300);
- c.bv+=(-70*c.bz-5*c.bv)*dt;c.bz=clamp(c.bz+c.bv*dt,0,26);if(c.bz>=26&&c.bv>0)c.bv=0;if(c.bz===0&&c.bv<0){if(c.bv<-90&&c===P.car){shake=Math.max(shake,2+Math.min(4,-c.bv/80));for(let i=0;i<4;i++)part(c.x+R(-10,10),c.y+R(-10,10),R(-40,40),R(-40,40),R(.3,.6),R(4,8),'#b8ab90','dust')}c.bv=-c.bv*.35}
+ c.bv+=(-84*c.bz-5*c.bv)*dt;c.bz=clamp(c.bz+c.bv*dt,0,26);if(c.bz>=26&&c.bv>0)c.bv=0;if(c.bz===0&&c.bv<0){if(c.bv<-90&&c===P.car){shake=Math.max(shake,2+Math.min(4,-c.bv/80));for(let i=0;i<4;i++)part(c.x+R(-10,10),c.y+R(-10,10),R(-40,40),R(-40,40),R(.3,.6),R(4,8),'#b8ab90','dust')}c.bv=-c.bv*.35}
  c.bph+=dt*sp*.05}
 const _cp=carPhys;carPhys=function(c,dt){const T=TY[c.t];if(!T||!T.buggy)return _cp.apply(this,arguments);
  bounce(c,dt);const st=c.steer;if(c.bz>6)c.steer*=Math.max(.35,1-c.bz/40);try{return _cp.apply(this,arguments)}finally{c.steer=st}};

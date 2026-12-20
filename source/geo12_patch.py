@@ -80,6 +80,34 @@ def patch(s):
         "for(const r of RAILP){if(r.x1<vx0-100||r.x0>vx1+100||r.y1<vy0-100||r.y0>vy1+100)continue;for(const q of plClip(r,r.R.p,120)){if(!q.R)q.R={p:q.pts};ggRail(q)}}railPortals();")
     # cellar19: you always go down the cellar stairs on foot (a car left the copying stuck)
     rep("if(!P.car){P.x=F.x+(i===2?-F.w/2+40:0);P.y=F.y+F.h/2-24;P.vx=P.vy=0}","if(P.car){P.car.driver=null;P.car.thr=0;P.car=null;toast('You leave the car at the door','#c9a0ff')}{P.x=F.x+(i===2?-F.w/2+40:0);P.y=F.y+F.h/2-24;P.vx=P.vy=0}")
+    # v1.4b: no city block is built until every script on the page has run. In a browser the page is long, so the
+    # title screen and the warm-up start building Port Solano while the later scripts (the downtown, the fitted gap
+    # buildings) are still loading, and the blocks they change were already built the old way.
+    rep("const LZC=1024,LAZY=new Map();let lazyLeft=0;","const LZC=1024,LAZY=new Map();let lazyLeft=0;window.GG_HOLD=1;try{document.addEventListener('DOMContentLoaded',()=>{window.GG_HOLD=0})}catch(e){}")
+    rep("function lazyRun(cx,cy,r,budget){if(!lazyLeft)return 0;","function lazyRun(cx,cy,r,budget){if(!lazyLeft||window.GG_HOLD)return 0;")
+    rep("for(const q of pts){let g=0;while(lazyRun(q.x,q.y,2600,4)&&g++<4000)yield}","while(window.GG_HOLD)yield;for(const q of pts){let g=0;while(lazyRun(q.x,q.y,2600,4)&&g++<4000)yield}")
+    # v1.5: car and train headlights are painted on their own layer with the buildings cut out (v15.js), so they stop at walls
+    rep("ctx.globalAlpha=.6*L;for(const c of cars){if(c.wreck||!c.driver","if(typeof lbStart==='function')lbStart();ctx.globalAlpha=.6*L;for(const c of cars){if(c.wreck||!c.driver")
+    rep("ctx.drawImage(BEAM,40,-80,260,160);ctx.restore()}}","ctx.drawImage(BEAM,40,-80,260,160);ctx.restore()}}if(typeof lbEnd==='function')lbEnd();")
+    # v1.5: trees are drawn under the buildings (ground, people and cars, then trees, then buildings)
+    rep("WMX.ok=false;\n for(const t of vb)if(t.k==='t'&&vis(t.x,t.y,60))drawTree(t);","WMX.ok=false;\n")
+    rep("if(typeof canopyDraw==='function')canopyDraw();const tall=RTALL;","for(const t of vb)if(t.k==='t'&&vis(t.x,t.y,60))drawTree(t);if(typeof canopyDraw==='function')canopyDraw();const tall=RTALL;")
+    # v1.5: a helicopter in the air flies over trains
+    rep("if(c.alt>.2||TY[c.t].boat","if((c.alt||0)>.02||c.air>0||TY[c.t].boat")
+    # v1.5: a bit more gravity: jumps come down sooner
+    rep("c.air=c.airMax=clamp(sp/360,.6,1.8)","c.air=c.airMax=clamp(sp/360,.6,1.8)*.85")
+    # v1.5: no gangs. Every turf is Silas's territory: red on the street, the minimap and the map
+    rep("z.owner==='mob'?'rgba(31,191,143,.12)':'rgba(255,201,60,.10)'","z.owner!=='you'?'rgba(215,38,61,.10)':'rgba(255,201,60,.10)'")
+    rep("z.owner==='mob'?'rgba(46,196,182,.5)':'rgba(255,201,60,.45)'","z.owner!=='you'?'rgba(215,38,61,.45)':'rgba(255,201,60,.45)'")
+    rep("z.owner==='mob'?'rgba(46,196,182,.8)':'rgba(255,201,60,.8)'","z.owner!=='you'?'rgba(215,38,61,.8)':'rgba(255,201,60,.8)'")
+    rep("['#2ec4b6','Varga turf'],['#ffc93c','Your turf'],","['#d7263d',\"Silas's territory\"],")
+    rep("['Turf',TURFS.filter(z=>z.owner==='you').length+' / '+TURFS.length],","")
+    rep("['Turf taken',TURFS.filter(z=>z.owner==='you').length+' / '+TURFS.length],","")
+    # v1.5: the old gang's tags and its hideout sign are Silas's now
+    rep("ctx.fillStyle='#1fbf8f';ctx.fillText('BP',d.x+6,d.y+4);ctx.fillStyle='#b8f2df';ctx.fillText('PAWA',","ctx.fillStyle='#d7263d';ctx.fillText('SV',d.x+6,d.y+4);ctx.fillStyle='#ffb3bd';ctx.fillText('SILAS',")
+    rep("else if(dc==='gang'){ctx.fillStyle='#14141a';ctx.fillRect(rx+6,ry+6,rw-12,rh-12);ctx.fillStyle='#1fbf8f';ctx.fillRect(rx,ry+rh*.44,rw,rh*.1);const pg=ctx.createLinearGradient(mx2-24,my2-30,mx2+24,my2+10);pg.addColorStop(0,'#1fb5a8');pg.addColorStop(.45,'#5ab0ff');pg.addColorStop(.75,'#9b5de5');pg.addColorStop(1,'#2ec4b6');",
+        "else if(dc==='gang'){ctx.fillStyle='#14141a';ctx.fillRect(rx+6,ry+6,rw-12,rh-12);ctx.fillStyle='#d7263d';ctx.fillRect(rx,ry+rh*.44,rw,rh*.1);const pg=ctx.createLinearGradient(mx2-24,my2-30,mx2+24,my2+10);pg.addColorStop(0,'#7a0f1f');pg.addColorStop(.45,'#d7263d');pg.addColorStop(.75,'#c9a227');pg.addColorStop(1,'#7a0f1f');")
+    rep("label('BLACK PAWA',mx2,my2+rh*.2,Math.min(17,rw/9),'#7cfcd0')","label('SILAS VARGA',mx2,my2+rh*.2,Math.min(17,rw/9),'#ffb3bd')")
     # volc17: Mount Caldor glows at night
     rep("if(heli&&play){ctx.globalAlpha=.55*L;","if(typeof volcNightGlow==='function')volcNightGlow(L);if(heli&&play){ctx.globalAlpha=.55*L;")
     return s

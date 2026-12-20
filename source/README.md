@@ -28,6 +28,9 @@ These are the files it is built from. `build.py` starts from `engine.html` (the 
 - `npc21.js`: every person uses Eddy's people sprites, story characters recoloured to their own clothes.
 - `downtown21.js`: a big downtown of towers in the middle of Port Solano.
 - `hunt22.js`: hunting: a hunting shop in each major city (rifles, rounds, game calls, buys hides), and hunting in the Outback (Q for the rifle, Z to call, Shift+Z to change call).
+- `v15.js`: version 1.5: headlights stop at walls, every building drawn on the map and minimap (blocks you haven't visited are built in the background), the Crown Casino roof only lifts on foot and no forest inside it, boats show in the Iron Range spring, and every turf is Silas's territory (no gang members hanging about, no turf wars). `geo12_patch.py` puts trees under buildings, stops trains hitting helicopters in the air, makes jumps come down sooner and turns the old gang signs into Silas's.
+- `dealer15.js`: Solano Motors, a car dealership in Port Solano: choose a paint colour, buy one of seven cars (the dune buggy too), and collect any car you've bought again from its garage for free.
+- `ready22.js`: added last. No city block is built until every script above has loaded, so they all apply.
 
 `build.py` reads and writes fixed paths under `/home/user/eng`, so change those at the top of the file to build somewhere else.
 
