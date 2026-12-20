@@ -11,12 +11,19 @@
 if(typeof tAt!=='function'||typeof ggTreeSprite!=='function'||typeof ggStampTree!=='function'){console.warn('canopy16: hooks missing');return}
 const CZ=512,RES=.5,MAXC=170,cache=new Map(),pool=[],S={on:true,made:0};window.CANOPY=S;
 const greens=['#2f6f35','#3a7d3a','#2b6230','#467f3c','#355f2c'],dry=['#6a8550','#7a8a55','#5f7a4a'];
-function crowns(i,j){const out=[],lone=[],step=44,x0=i*CZ,y0=j*CZ,m=60;
- /* the grid is the world's, not the square's, so crowns that hang over the edge of a square match the next one */
- for(let gyi=Math.floor((y0-m)/step);gyi<=Math.ceil((y0+CZ+m)/step);gyi++)for(let gxi=Math.floor((x0-m)/step);gxi<=Math.ceil((x0+CZ+m)/step);gxi++){
-  const a=h2(gxi,gyi,811),b=h2(gxi,gyi,812),x=gxi*step+a*step,y=gyi*step+b*step,t=tAt(x,y);if(!(t&16)||(t&(2|4|8|64|128|512|8192|16384|32768)))continue;
-  const r=13+h2(gxi,gyi,813)*10;if(S.block&&S.block(x,y,r))continue;let ok=true;for(let q=0;q<8&&ok;q++){const an=q/8*TAU,tt=tAt(x+Math.cos(an)*(r+16),y+Math.sin(an)*(r+16));if(tt&(2|4|8|64|16384|32768))ok=false}if(!ok)continue;
-  if(h2(gxi,gyi,814)<.18)continue;out.push([x,y,r,gxi*7919+gyi])}
+function crowns(i,j){const out=[],lone=[],x0=i*CZ,y0=j*CZ,m=60;
+ /* v1.6: the crowns up here are exact copies of the bush canopy painted on the ground (same grid, same spots, same
+    pictures, the same forest rule, including the extra woodland the biomes add), so every tree on the ground has its
+    crown above you and nothing is left behind on the ground layer. The grid is the world's, so squares match up. */
+ const GS=30,useF=typeof bioF==='function',TC=['#2f5f2c','#3a7135','#2a5427','#45803c','#255024'];
+ for(let gi=Math.floor((x0-m)/GS);gi<Math.ceil((x0+CZ+m)/GS);gi++)for(let gj=Math.floor((y0-m)/GS);gj<Math.ceil((y0+CZ+m)/GS);gj++){
+  if(h2(gi,gj,11)<.2)continue;const x=gi*GS+h2(gi,gj,12)*GS,y=gj*GS+h2(gi,gj,13)*GS;if(x<x0-m||x>x0+CZ+m||y<y0-m||y>y0+CZ+m)continue;const t=tAt(x,y);
+  if((useF?h2(gi,gj,16)>bioF(x,y):!(t&16))||(t&(2|64|128))||!(t&1)||(typeof trailAt==='function'&&trailAt(x,y)))continue;
+  const r=(9+h2(gi,gj,14)*9)*1.08;if(S.block&&S.block(x,y,r))continue;
+  /* a crown may lean a little over a road, but a tree standing right at the road's edge stays on the ground */
+  let ok=true;for(let q=0;q<6&&ok;q++){const an=q/6*TAU;if(tAt(x+Math.cos(an)*r*.5,y+Math.sin(an)*r*.5)&(64|16384|32768))ok=false}if(!ok)continue;
+  const ci=Math.floor(h2(gi,gj,15)*5),hv=h2(Math.round(x),Math.round(y),9),kd=hv<.12?'pine':hv<.18?'cab':'',cl=hv<.12?'#1f5a33':hv<.18?'#6f9a3a':TC[ci];
+  out.push([x,y,r,0,kd,cl,ci%4])}
  /* v1.3b: the lone trees and clumps across open country, and the gums along outback creeks, are painted on the ground
     too. They get an exact copy up here (same spot, same picture), so you drive under them as well, not over them. */
  try{const TS=170,c0=Math.floor((x0-m)/TS),c1=Math.ceil((x0+CZ+m)/TS),d0=Math.floor((y0-m)/TS),d1=Math.ceil((y0+CZ+m)/TS);
@@ -29,7 +36,9 @@ function crowns(i,j){const out=[],lone=[],step=44,x0=i*CZ,y0=j*CZ,m=60;
 /* Squares are painted a few dozen crowns at a time, spread over frames, so no single frame pays for a whole square.
    Squares the camera is heading into are started early, so they are usually finished before they come into view. */
 let budget=0;
-function chunk(i,j,make){const key=j*65536+i;let c=cache.get(key);if(c){cache.delete(key);cache.set(key,c);return c}if(!make)return null;
+/* v1.6: working out a square's crowns is the slow part, so only a few new squares are started per frame */
+let newLeft=3;
+function chunk(i,j,make){const key=j*65536+i;let c=cache.get(key);if(c){cache.delete(key);cache.set(key,c);return c}if(!make||newLeft<=0)return null;newLeft--;
  const L=crowns(i,j),lone=L.lone;c=L.length?{i,j,L,k:0,cv:null,n:L.length,done:false,lone}:{n:0,done:true,lone};cache.set(key,c);trim();return c}
 function work(c){if(c.done||budget<=0)return;if(!c.cv){const cv=pool.pop()||document.createElement('canvas'),N=Math.round(CZ*RES);if(cv.width!==N){cv.width=cv.height=N}const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,N,N);c.cv=cv}
  const g=c.cv.getContext('2d');g.setTransform(RES,0,0,RES,-c.i*CZ*RES,-c.j*CZ*RES);const L=c.L,end=Math.min(L.length,c.k+budget);
@@ -45,11 +54,11 @@ try{warm()}catch(e){}
 window.canopyDraw=function(){if(!S.on||(typeof P!=='undefined'&&P.room))return;try{
  const z=cam.z||1;if(z<.28)return;const hw=(typeof W!=='undefined'?W:1280)/2/z+80,hh=(typeof H!=='undefined'?H:720)/2/z+80,x0=cam.x-hw,y0=cam.y-hh,x1=cam.x+hw,y1=cam.y+hh;
  const i0=Math.floor(x0/CZ),i1=Math.floor(x1/CZ),j0=Math.floor(y0/CZ),j1=Math.floor(y1/CZ);if((i1-i0+1)*(j1-j0+1)>150)return;
- const list=[],todo=[],lones=[];let missing=0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=chunk(i,j,true);if(c.lone&&c.lone.length)lones.push(c.lone);if(!c.done){todo.push(c);missing++}else if(c.n)list.push([i,j,c])}
+ newLeft=3;const list=[],todo=[],lones=[];let missing=0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=chunk(i,j,true);if(!c){missing++;continue}if(c.lone&&c.lone.length)lones.push(c.lone);if(!c.done){todo.push(c);missing++}else if(c.n)list.push([i,j,c])}
  /* about 60 crowns a frame; more while squares in view are still unfinished, so a fresh view fills in quickly */
  budget=missing?100:50;for(const c of todo)work(c);
  if(budget>0){const mv=P.car||P,vx=mv.vx||0,vy=mv.vy||0,ax=cam.x+vx*1.1,ay=cam.y+vy*1.1,ai0=Math.floor((ax-hw)/CZ),ai1=Math.floor((ax+hw)/CZ),aj0=Math.floor((ay-hh)/CZ),aj1=Math.floor((ay+hh)/CZ);
-  for(let j=aj0;j<=aj1&&budget>0;j++)for(let i=ai0;i<=ai1&&budget>0;i++){const c=chunk(i,j,true);work(c)}}
+  for(let j=aj0;j<=aj1&&budget>0;j++)for(let i=ai0;i<=ai1&&budget>0;i++){const c=chunk(i,j,true);if(c)work(c)}}
  const t=P.car||P,px=t.x,py=t.y,R1=P.car?110:80,R2=R1+45;
  /* lone trees and creek gums: only a few per square, so they are stamped straight onto the screen each frame */
  if(lones.length){for(const A of lones)for(const e of A){const[x,y,r,,kd,cl,vv]=e;if(x<x0-40||x>x1+40||y<y0-40||y>y1+40)continue;const d=Math.hypot(x-px,y-py);if(d<R1)continue;if(d<R2)ctx.globalAlpha=.45;ggStampTree(ctx,ggTreeSprite(kd,cl,20,vv,1),x,y,r,0);if(d<R2)ctx.globalAlpha=1}}

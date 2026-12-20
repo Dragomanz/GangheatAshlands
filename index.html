@@ -5070,11 +5070,11 @@ function getChunk(i,j){const c=CHUNKS.get(i+','+j);if(c){c.used=GT;return c.cv}c
 function roadChunk(i,j){const c=RCH.get(i+','+j);if(c){c.used=GT;return c.cv}const J=bjNew('r',i,j);while(!bjStep(J));const d=RCH.get(i+','+j);return d?d.cv:null}
 function drawRoads(){const want=GFX.mode==='high'?1:GFX.lite?.5:GFX.mode==='fast'?.6:.75;if(want!==RCS){RCS=want}
  const i0=Math.floor(vx0/CH),i1=Math.floor(vx1/CH),j0=Math.floor(vy0/CH),j1=Math.floor(vy1/CH),need=[];
- for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){if(i<0||j<0||i*CH>=WW||j*CH>=WH)continue;const c=RCH.get(i+','+j);if(c){c.used=GT;ctx.drawImage(c.cv,i*CH,j*CH,CH,CH)}else{drawRoadsQuick(i*CH,j*CH,CH);const J=rjNew(i,j);if(J)need.push(J)}}
+ for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){if(i<0||j<0||i*CH>=WW||j*CH>=WH)continue;const c=RCH.get(i+','+j);if(c){c.used=GT;ctx.drawImage(c.cv,i*CH-.75,j*CH-.75,CH+1.5,CH+1.5)}else{drawRoadsQuick(i*CH,j*CH,CH);const J=rjNew(i,j);if(J)need.push(J)}}
  const rb=WARM.on?performance.now()+28:BAKE0+4.5;if(need.length){need.sort(bjNear);bjRun(need,rb,WARM.on?80:10)}
  if(WARM.on){for(let r=0;r<12&&performance.now()<rb;r++){const t=bjAhead(RCH,'r',i0,i1,j0,j1);if(!t)break;bjRun([rjNew(t[0],t[1],rb)],rb,80)}if(!need.length&&!bjAhead(RCH,'r',i0,i1,j0,j1))WARM.rok=1}
  /* spare time: paint the tiles just ahead, ground first, then roads */
- if(performance.now()<BAKE0+2.5&&state!=='title'){const t=bjAhead(CHUNKS,'t',i0,i1,j0,j1);if(t)bjRun([bjNew('t',t[0],t[1])],BAKE0+3,3);
+ if(typeof aheadBake==='function')aheadBake(i0,i1,j0,j1);else if(performance.now()<BAKE0+2.5&&state!=='title'){const t=bjAhead(CHUNKS,'t',i0,i1,j0,j1);if(t)bjRun([bjNew('t',t[0],t[1])],BAKE0+3,3);
   if(performance.now()<BAKE0+3){const r=bjAhead(RCH,'r',i0,i1,j0,j1);if(r)bjRun([rjNew(r[0],r[1],BAKE0+3.5)],BAKE0+3.5,3)}}
  drawRoadsLive()}
 const SHOPFLOOR={guns:['#4a4540','#3e3a35','planks'],food:['#e9e2d2','#c94b3f','check'],clothes:['#d8cfc4','#cbbfb2','planks'],barber:['#f1ede6','#1d1b22','check'],gym:['#2a2a2e','#333338','mats'],dairy:['#ece5d6','#ddd3c0','tiles'],bikes:['#5a5e66','#4e525a','tiles'],surplus:['#5b5546','#4f4a3d','planks']};
@@ -6546,10 +6546,10 @@ function ggRelief(){
   if(pass===0){const ch=CHUNKS.get(ci+','+cj),img=ch?ch.cv:mapCv,cs=ch?ch.cv.width/CH:MAPS,ss=cs,sx=ch?(x0-ci*CH)*cs:x0*MAPS,sy=ch?(y0-cj*CH)*cs:y0*MAPS;
    /* most cells are close enough to flat for one stretched square; steep ones twist, so they are drawn as two exact triangles */
    const twist=Math.abs(p00x+p11x-p10x-p01x)+Math.abs(p00y+p11y-p10y-p01y);
-   if(twist<2.5){ctx.setTransform(A*ax/G,A*ay/G,A*bx/G,A*by/G,A*ox+E,A*oy+F);ctx.drawImage(img,sx-m*ss,sy-m*ss,(G+2*m)*ss,(G+2*m)*ss,-m,-m,G+2*m,G+2*m)}
+   if(twist<2.5){ctx.setTransform(A*ax/G,A*ay/G,A*bx/G,A*by/G,A*ox+E,A*oy+F);if(typeof ggCellMargins==='function'){const M=ggCellMargins(q,m);ctx.drawImage(img,sx-M[0]*ss,sy-M[1]*ss,(G+M[0]+M[2])*ss,(G+M[1]+M[3])*ss,-M[0],-M[1],G+M[0]+M[2],G+M[1]+M[3])}else ctx.drawImage(img,sx-m*ss,sy-m*ss,(G+2*m)*ss,(G+2*m)*ss,-m,-m,G+2*m,G+2*m)}
    else ggTri(img,ss,sx,sy,G,1.5,A,E,F,p00x,p00y,p10x,p10y,p01x,p01y,p11x,p11y)}
   else{/* roads need the exact shape, so each road cell is always drawn as two triangles that meet their neighbours edge to edge */
-   const rc=RCH.get(ci+','+cj);if(!rc||!q.road)continue;const rs=rc.cv.width/CH;if(Math.abs(p00x+p11x-p10x-p01x)+Math.abs(p00y+p11y-p10y-p01y)<.6){ctx.setTransform(A*ax/G,A*ay/G,A*bx/G,A*by/G,A*ox+E,A*oy+F);ctx.drawImage(rc.cv,(x0-ci*CH)*rs,(y0-cj*CH)*rs,G*rs,G*rs,0,0,G,G);continue}ggTri(rc.cv,rs,(x0-ci*CH)*rs,(y0-cj*CH)*rs,G,.5,A,E,F,p00x,p00y,p10x,p10y,p01x,p01y,p11x,p11y)}}
+   const rc=RCH.get(ci+','+cj);if(!rc||!q.road)continue;const rs=rc.cv.width/CH;if(Math.abs(p00x+p11x-p10x-p01x)+Math.abs(p00y+p11y-p10y-p01y)<.6){ctx.setTransform(A*ax/G,A*ay/G,A*bx/G,A*by/G,A*ox+E,A*oy+F);ctx.drawImage(rc.cv,(x0-ci*CH-2.5)*rs,(y0-cj*CH-2.5)*rs,(G+5)*rs,(G+5)*rs,-2.5,-2.5,G+5,G+5);continue}ggTri(rc.cv,rs,(x0-ci*CH)*rs,(y0-cj*CH)*rs,G,2.5,A,E,F,p00x,p00y,p10x,p10y,p01x,p01y,p11x,p11y)}}
  ctx.setTransform(A,0,0,A,E,F)}
 /* hill shading, one pixel per elevation cell, painted into each terrain tile as it is baked
    (smooth light on slopes facing the north-west sun, shade on the far side) */
@@ -6560,7 +6560,7 @@ const GGHSH=document.createElement('canvas');GGHSH.width=ELW;GGHSH.height=ELH;
  g.putImageData(im,0,0)}
 {const _pt=paintTerrainG;paintTerrainG=function*(g,x0,y0,w,h,...r){yield*_pt.call(this,g,x0,y0,w,h,...r);if(!GGH.on)return;g.save();g.imageSmoothingEnabled=true;g.drawImage(GGHSH,x0/ELS,y0/ELS,w/ELS,h/ELS,x0,y0,w,h);g.restore()}}
 /* drawn after the flat roads, so raised ground and the roads on it cover their flat copies */
-{const _dr=drawRoads;drawRoads=function(){_dr();ggRelief()}}
+{const _dr=drawRoads;drawRoads=function(){_dr();ggRelief();if(typeof standinGrain==='function')standinGrain()}}
 
 /* ---------- lifting what stands on the ground ---------- */
 let GGZD=0;const GGZS=[];
@@ -11532,12 +11532,19 @@ console.log('buggy15: spots',B.spots.length);
 if(typeof tAt!=='function'||typeof ggTreeSprite!=='function'||typeof ggStampTree!=='function'){console.warn('canopy16: hooks missing');return}
 const CZ=512,RES=.5,MAXC=170,cache=new Map(),pool=[],S={on:true,made:0};window.CANOPY=S;
 const greens=['#2f6f35','#3a7d3a','#2b6230','#467f3c','#355f2c'],dry=['#6a8550','#7a8a55','#5f7a4a'];
-function crowns(i,j){const out=[],lone=[],step=44,x0=i*CZ,y0=j*CZ,m=60;
- /* the grid is the world's, not the square's, so crowns that hang over the edge of a square match the next one */
- for(let gyi=Math.floor((y0-m)/step);gyi<=Math.ceil((y0+CZ+m)/step);gyi++)for(let gxi=Math.floor((x0-m)/step);gxi<=Math.ceil((x0+CZ+m)/step);gxi++){
-  const a=h2(gxi,gyi,811),b=h2(gxi,gyi,812),x=gxi*step+a*step,y=gyi*step+b*step,t=tAt(x,y);if(!(t&16)||(t&(2|4|8|64|128|512|8192|16384|32768)))continue;
-  const r=13+h2(gxi,gyi,813)*10;if(S.block&&S.block(x,y,r))continue;let ok=true;for(let q=0;q<8&&ok;q++){const an=q/8*TAU,tt=tAt(x+Math.cos(an)*(r+16),y+Math.sin(an)*(r+16));if(tt&(2|4|8|64|16384|32768))ok=false}if(!ok)continue;
-  if(h2(gxi,gyi,814)<.18)continue;out.push([x,y,r,gxi*7919+gyi])}
+function crowns(i,j){const out=[],lone=[],x0=i*CZ,y0=j*CZ,m=60;
+ /* v1.6: the crowns up here are exact copies of the bush canopy painted on the ground (same grid, same spots, same
+    pictures, the same forest rule, including the extra woodland the biomes add), so every tree on the ground has its
+    crown above you and nothing is left behind on the ground layer. The grid is the world's, so squares match up. */
+ const GS=30,useF=typeof bioF==='function',TC=['#2f5f2c','#3a7135','#2a5427','#45803c','#255024'];
+ for(let gi=Math.floor((x0-m)/GS);gi<Math.ceil((x0+CZ+m)/GS);gi++)for(let gj=Math.floor((y0-m)/GS);gj<Math.ceil((y0+CZ+m)/GS);gj++){
+  if(h2(gi,gj,11)<.2)continue;const x=gi*GS+h2(gi,gj,12)*GS,y=gj*GS+h2(gi,gj,13)*GS;if(x<x0-m||x>x0+CZ+m||y<y0-m||y>y0+CZ+m)continue;const t=tAt(x,y);
+  if((useF?h2(gi,gj,16)>bioF(x,y):!(t&16))||(t&(2|64|128))||!(t&1)||(typeof trailAt==='function'&&trailAt(x,y)))continue;
+  const r=(9+h2(gi,gj,14)*9)*1.08;if(S.block&&S.block(x,y,r))continue;
+  /* a crown may lean a little over a road, but a tree standing right at the road's edge stays on the ground */
+  let ok=true;for(let q=0;q<6&&ok;q++){const an=q/6*TAU;if(tAt(x+Math.cos(an)*r*.5,y+Math.sin(an)*r*.5)&(64|16384|32768))ok=false}if(!ok)continue;
+  const ci=Math.floor(h2(gi,gj,15)*5),hv=h2(Math.round(x),Math.round(y),9),kd=hv<.12?'pine':hv<.18?'cab':'',cl=hv<.12?'#1f5a33':hv<.18?'#6f9a3a':TC[ci];
+  out.push([x,y,r,0,kd,cl,ci%4])}
  /* v1.3b: the lone trees and clumps across open country, and the gums along outback creeks, are painted on the ground
     too. They get an exact copy up here (same spot, same picture), so you drive under them as well, not over them. */
  try{const TS=170,c0=Math.floor((x0-m)/TS),c1=Math.ceil((x0+CZ+m)/TS),d0=Math.floor((y0-m)/TS),d1=Math.ceil((y0+CZ+m)/TS);
@@ -11550,7 +11557,9 @@ function crowns(i,j){const out=[],lone=[],step=44,x0=i*CZ,y0=j*CZ,m=60;
 /* Squares are painted a few dozen crowns at a time, spread over frames, so no single frame pays for a whole square.
    Squares the camera is heading into are started early, so they are usually finished before they come into view. */
 let budget=0;
-function chunk(i,j,make){const key=j*65536+i;let c=cache.get(key);if(c){cache.delete(key);cache.set(key,c);return c}if(!make)return null;
+/* v1.6: working out a square's crowns is the slow part, so only a few new squares are started per frame */
+let newLeft=3;
+function chunk(i,j,make){const key=j*65536+i;let c=cache.get(key);if(c){cache.delete(key);cache.set(key,c);return c}if(!make||newLeft<=0)return null;newLeft--;
  const L=crowns(i,j),lone=L.lone;c=L.length?{i,j,L,k:0,cv:null,n:L.length,done:false,lone}:{n:0,done:true,lone};cache.set(key,c);trim();return c}
 function work(c){if(c.done||budget<=0)return;if(!c.cv){const cv=pool.pop()||document.createElement('canvas'),N=Math.round(CZ*RES);if(cv.width!==N){cv.width=cv.height=N}const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,N,N);c.cv=cv}
  const g=c.cv.getContext('2d');g.setTransform(RES,0,0,RES,-c.i*CZ*RES,-c.j*CZ*RES);const L=c.L,end=Math.min(L.length,c.k+budget);
@@ -11566,11 +11575,11 @@ try{warm()}catch(e){}
 window.canopyDraw=function(){if(!S.on||(typeof P!=='undefined'&&P.room))return;try{
  const z=cam.z||1;if(z<.28)return;const hw=(typeof W!=='undefined'?W:1280)/2/z+80,hh=(typeof H!=='undefined'?H:720)/2/z+80,x0=cam.x-hw,y0=cam.y-hh,x1=cam.x+hw,y1=cam.y+hh;
  const i0=Math.floor(x0/CZ),i1=Math.floor(x1/CZ),j0=Math.floor(y0/CZ),j1=Math.floor(y1/CZ);if((i1-i0+1)*(j1-j0+1)>150)return;
- const list=[],todo=[],lones=[];let missing=0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=chunk(i,j,true);if(c.lone&&c.lone.length)lones.push(c.lone);if(!c.done){todo.push(c);missing++}else if(c.n)list.push([i,j,c])}
+ newLeft=3;const list=[],todo=[],lones=[];let missing=0;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=chunk(i,j,true);if(!c){missing++;continue}if(c.lone&&c.lone.length)lones.push(c.lone);if(!c.done){todo.push(c);missing++}else if(c.n)list.push([i,j,c])}
  /* about 60 crowns a frame; more while squares in view are still unfinished, so a fresh view fills in quickly */
  budget=missing?100:50;for(const c of todo)work(c);
  if(budget>0){const mv=P.car||P,vx=mv.vx||0,vy=mv.vy||0,ax=cam.x+vx*1.1,ay=cam.y+vy*1.1,ai0=Math.floor((ax-hw)/CZ),ai1=Math.floor((ax+hw)/CZ),aj0=Math.floor((ay-hh)/CZ),aj1=Math.floor((ay+hh)/CZ);
-  for(let j=aj0;j<=aj1&&budget>0;j++)for(let i=ai0;i<=ai1&&budget>0;i++){const c=chunk(i,j,true);work(c)}}
+  for(let j=aj0;j<=aj1&&budget>0;j++)for(let i=ai0;i<=ai1&&budget>0;i++){const c=chunk(i,j,true);if(c)work(c)}}
  const t=P.car||P,px=t.x,py=t.y,R1=P.car?110:80,R2=R1+45;
  /* lone trees and creek gums: only a few per square, so they are stamped straight onto the screen each frame */
  if(lones.length){for(const A of lones)for(const e of A){const[x,y,r,,kd,cl,vv]=e;if(x<x0-40||x>x1+40||y<y0-40||y>y1+40)continue;const d=Math.hypot(x-px,y-py);if(d<R1)continue;if(d<R2)ctx.globalAlpha=.45;ggStampTree(ctx,ggTreeSprite(kd,cl,20,vv,1),x,y,r,0);if(d<R2)ctx.globalAlpha=1}}
@@ -12060,6 +12069,50 @@ const _om=openMenu;openMenu=function(kind,z){if(kind!=='dealer')return _om.apply
 
 {const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{if(state==='play')showCars()}catch(e){}return r}}
 console.log('dealer15: Solano Motors at',Math.round(D.L.x),Math.round(D.L.y),'stock',STOCK.length);
+})();
+
+</script>
+<script>
+/* ===== perf16: version 1.6, smoother at speed =====
+   - the ground and road squares ahead of you are painted before you reach them. The old "spare time" step only ran
+     when the frame was still under 2.5 ms, which in play it almost never was, so at speed you drove onto squares that
+     weren't painted yet. Now each frame gives the squares ahead their own small slice (more when you're going fast),
+     and at high speed it looks two squares ahead, in the direction you're heading.
+   - a square that still isn't ready shows the overview map with a fine ground grain over it, so it reads as ground
+     rather than a blurry smear for the moment it takes to paint.
+   Hooks: geo12_patch.py calls aheadBake() from drawRoads() and standinGrain() after the raised ground. */
+(function(){
+if(typeof bjRun!=='function'||typeof CHUNKS==='undefined'||typeof RCH==='undefined'){console.warn('perf16: hooks missing');return}
+const PF={n:0,ms:0,grain:null};window.PERF16=PF;
+window.aheadBake=function(i0,i1,j0,j1){try{if(state==='title'||(typeof WARM!=='undefined'&&WARM.on))return;
+ const t0=performance.now();if(t0-BAKE0>11)return;
+ const sp=Math.hypot(BJV.x,BJV.y),fast=sp>5,until=t0+(fast?5.5:2),rings=sp>8?2:1;
+ const dx=sp>.5?BJV.x/sp:0,dy=sp>.5?BJV.y/sp:0,cx=(i0+i1)/2,cy=(j0+j1)/2,cand=[];
+ for(let j=j0-rings;j<=j1+rings;j++)for(let i=i0-rings;i<=i1+rings;i++){if(i>=i0&&i<=i1&&j>=j0&&j<=j1)continue;if(i<0||j<0||i*CH>=WW||j*CH>=WH)continue;
+  const ox=i-cx,oy=j-cy,fw=ox*dx+oy*dy;if(sp>.5&&fw<0)continue;const far=Math.max(Math.abs(i<i0?i0-i:i-i1),Math.abs(j<j0?j0-j:j-j1));if(far>1&&fw<=0)continue;
+  cand.push([fw*2-Math.hypot(ox,oy)*.5,i,j])}
+ cand.sort((a,b)=>b[0]-a[0]);let n=0;
+ for(let q=0;q<cand.length&&q<8;q++){const[,i,j]=cand[q],k=i+','+j;if(performance.now()>until-.6)break;
+  if(!CHUNKS.has(k)){bjRun([bjNew('t',i,j)],until,8);n++}
+  if(performance.now()>until-.6)break;
+  if(!RCH.has(k)){const J=rjNew(i,j,until);if(J){bjRun([J],until,8);n++}}}
+ PF.n+=n;PF.ms+=performance.now()-t0}catch(e){if(!PF.err){PF.err=1;console.warn('perf16 ahead',e)}}};
+/* a fine, colourless ground grain laid over a square that is still being painted */
+function grain(){if(PF.grain!==null)return PF.grain;try{const n=256,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d');
+ g.fillStyle='rgb(128,128,128)';g.fillRect(0,0,n,n);for(let i=0;i<5200;i++){const x=h2(i,1,991)*n,y=h2(i,2,991)*n,v=Math.round(128+(h2(i,3,991)-.5)*80),r=.5+h2(i,4,991)*1.1;g.fillStyle=`rgb(${v},${v},${v})`;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+ for(let i=0;i<900;i++){const x=h2(i,5,991)*n,y=h2(i,6,991)*n,a=h2(i,7,991)*TAU,l=3+h2(i,8,991)*7,v=h2(i,9,991)<.5?96:160;g.strokeStyle=`rgb(${v},${v},${v})`;g.lineWidth=.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+ PF.grain=ctx.createPattern(cv,'repeat')}catch(e){PF.grain=false}return PF.grain}
+/* after the ground, the raised ground and the roads are down: grain over every square on screen that isn't painted yet */
+window.standinGrain=function(){if(P.room)return;const i0=Math.floor(vx0/CH),i1=Math.floor(vx1/CH),j0=Math.floor(vy0/CH),j1=Math.floor(vy1/CH);let p=null;
+ for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){if(i<0||j<0||i*CH>=WW||j*CH>=WH||CHUNKS.has(i+','+j))continue;if(!p){p=grain();if(!p)return;ctx.save();ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.45;ctx.fillStyle=p}
+  const x=Math.max(i*CH,vx0-20),y=Math.max(j*CH,vy0-20),x1=Math.min(i*CH+CH,vx1+20),y1=Math.min(j*CH+CH,vy1+20);ctx.save();ctx.beginPath();ctx.rect(x,y,x1-x,y1-y);ctx.translate(i*CH,j*CH);ctx.fill();ctx.restore()}
+ if(p)ctx.restore()};
+/* which of a raised cell's four sides touch another raised cell: only those sides get the overlap that hides seams */
+const CM={L:null,n:-1,set:new Set(),out:[0,0,0,0]};
+window.ggCellMargins=function(q,m){const L=typeof GGHC!=='undefined'?GGHC:null;if(!L)return[m,m,m,m];
+ if(CM.L!==L||CM.n!==L.length||CM.f!==GT){CM.L=L;CM.n=L.length;CM.f=GT;CM.set.clear();for(const c of L)CM.set.add(c.i*100003+c.j)}
+ const S=CM.set,k=(i,j)=>S.has(i*100003+j),o=CM.out;o[0]=k(q.i-1,q.j)?m:.3;o[1]=k(q.i,q.j-1)?m:.3;o[2]=k(q.i+1,q.j)?m:.3;o[3]=k(q.i,q.j+1)?m:.3;return o};
+console.log('perf16: ready');
 })();
 
 </script>

@@ -108,6 +108,19 @@ def patch(s):
     rep("else if(dc==='gang'){ctx.fillStyle='#14141a';ctx.fillRect(rx+6,ry+6,rw-12,rh-12);ctx.fillStyle='#1fbf8f';ctx.fillRect(rx,ry+rh*.44,rw,rh*.1);const pg=ctx.createLinearGradient(mx2-24,my2-30,mx2+24,my2+10);pg.addColorStop(0,'#1fb5a8');pg.addColorStop(.45,'#5ab0ff');pg.addColorStop(.75,'#9b5de5');pg.addColorStop(1,'#2ec4b6');",
         "else if(dc==='gang'){ctx.fillStyle='#14141a';ctx.fillRect(rx+6,ry+6,rw-12,rh-12);ctx.fillStyle='#d7263d';ctx.fillRect(rx,ry+rh*.44,rw,rh*.1);const pg=ctx.createLinearGradient(mx2-24,my2-30,mx2+24,my2+10);pg.addColorStop(0,'#7a0f1f');pg.addColorStop(.45,'#d7263d');pg.addColorStop(.75,'#c9a227');pg.addColorStop(1,'#7a0f1f');")
     rep("label('BLACK PAWA',mx2,my2+rh*.2,Math.min(17,rw/9),'#7cfcd0')","label('SILAS VARGA',mx2,my2+rh*.2,Math.min(17,rw/9),'#ffb3bd')")
+    # v1.6: the squares ahead get their own slice of each frame (perf16.js), and an unpainted square shows ground grain
+    rep("if(performance.now()<BAKE0+2.5&&state!=='title'){const t=bjAhead(CHUNKS,'t',i0,i1,j0,j1);if(t)bjRun([bjNew('t',t[0],t[1])],BAKE0+3,3);\n  if(performance.now()<BAKE0+3){const r=bjAhead(RCH,'r',i0,i1,j0,j1);if(r)bjRun([rjNew(r[0],r[1],BAKE0+3.5)],BAKE0+3.5,3)}}",
+        "if(typeof aheadBake==='function')aheadBake(i0,i1,j0,j1);else if(performance.now()<BAKE0+2.5&&state!=='title'){const t=bjAhead(CHUNKS,'t',i0,i1,j0,j1);if(t)bjRun([bjNew('t',t[0],t[1])],BAKE0+3,3);\n  if(performance.now()<BAKE0+3){const r=bjAhead(RCH,'r',i0,i1,j0,j1);if(r)bjRun([rjNew(r[0],r[1],BAKE0+3.5)],BAKE0+3.5,3)}}")
+    rep("{const _dr=drawRoads;drawRoads=function(){_dr();ggRelief()}}","{const _dr=drawRoads;drawRoads=function(){_dr();ggRelief();if(typeof standinGrain==='function')standinGrain()}}")
+    # v1.6: road squares overlap by a hair, so no thin line of ground shows where two road squares meet
+    rep("if(c){c.used=GT;ctx.drawImage(c.cv,i*CH,j*CH,CH,CH)}else{drawRoadsQuick","if(c){c.used=GT;ctx.drawImage(c.cv,i*CH-.75,j*CH-.75,CH+1.5,CH+1.5)}else{drawRoadsQuick")
+    # v1.6: on hills, each raised road cell overlaps its neighbours by a unit, so no hairline of ground shows between them
+    rep("ctx.drawImage(rc.cv,(x0-ci*CH)*rs,(y0-cj*CH)*rs,G*rs,G*rs,0,0,G,G);continue}ggTri(rc.cv,rs,(x0-ci*CH)*rs,(y0-cj*CH)*rs,G,.5,",
+        "ctx.drawImage(rc.cv,(x0-ci*CH-2.5)*rs,(y0-cj*CH-2.5)*rs,(G+5)*rs,(G+5)*rs,-2.5,-2.5,G+5,G+5);continue}ggTri(rc.cv,rs,(x0-ci*CH)*rs,(y0-cj*CH)*rs,G,2.5,")
+    # v1.6: a raised ground cell only overlaps the cells beside it that are raised too, so its edge never spills
+    # over a flat road next to a hill (that left a thin line of grass across the road)
+    rep("if(twist<2.5){ctx.setTransform(A*ax/G,A*ay/G,A*bx/G,A*by/G,A*ox+E,A*oy+F);ctx.drawImage(img,sx-m*ss,sy-m*ss,(G+2*m)*ss,(G+2*m)*ss,-m,-m,G+2*m,G+2*m)}",
+        "if(twist<2.5){ctx.setTransform(A*ax/G,A*ay/G,A*bx/G,A*by/G,A*ox+E,A*oy+F);if(typeof ggCellMargins==='function'){const M=ggCellMargins(q,m);ctx.drawImage(img,sx-M[0]*ss,sy-M[1]*ss,(G+M[0]+M[2])*ss,(G+M[1]+M[3])*ss,-M[0],-M[1],G+M[0]+M[2],G+M[1]+M[3])}else ctx.drawImage(img,sx-m*ss,sy-m*ss,(G+2*m)*ss,(G+2*m)*ss,-m,-m,G+2*m,G+2*m)}")
     # volc17: Mount Caldor glows at night
     rep("if(heli&&play){ctx.globalAlpha=.55*L;","if(typeof volcNightGlow==='function')volcNightGlow(L);if(heli&&play){ctx.globalAlpha=.55*L;")
     return s
