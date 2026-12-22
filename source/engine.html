@@ -2055,7 +2055,7 @@ function stepEnter(){const s=M.steps[M.si];const keep=!s.time&&s.add?(M.timer||0
 function cleanup(){if(M.ref)M.ref.keep=false;if(M.refs)for(const c of M.refs){c.keep=false;c.mis=false}if(M.gangs)for(const p of M.gangs){p.keep=false;p.mis=false}if(M.npc)M.npc.rm=true;M.npc=null;if(M.tail){M.tail.keep=false}
  if(M.racers)for(const c of M.racers){c.keep=false;c.mis=false;if(c.ai)c.ai.mode='traffic'}if(M.mtrain){const k=TRAINS.indexOf(M.mtrain);if(k>=0)TRAINS.splice(k,1)}if(M.tony){M.tony.rm=true;M.tony=null}
  TALK.on=false;CUT.on=false;M.act=null;M.ref=null;M.refs=null;M.gangs=null;M.tail=null;M.timer=null;M.hostiles=0;M.hint=false;M.racers=null;M.mtrain=null;M.got=null;for(const c of cars)if(c.mis||c.hostile){c.hostile=false;c.mis=false}}
-function failMission(why,quiet){if(!M.act)return;const ps=M.act.ps||M.act.fred;cleanup();if(ps)fredGone();M.cool=true;if(!quiet){bigMsg('MISSION FAILED',why,'#ff5a36',3);sfx('fail')}else toast('Mission failed: '+why,'#ff8a7a');if(ps&&inPS(P.x,P.y))psBail()}
+function failMission(why,quiet){if(!M.act)return;const ps=M.act.ps||M.act.fred;if(M.gangs)for(const p of M.gangs)p.rm=true;cleanup();if(ps)fredGone();M.cool=true;if(!quiet){bigMsg('MISSION FAILED',why,'#ff5a36',3);sfx('fail')}else toast('Mission failed: '+why,'#ff8a7a');if(ps&&inPS(P.x,P.y))psBail()}
 /* failing in Australia flies you home */
 function psBail(){const A=airportOf('ivc');setTimeout(()=>{if(state!=='play')return;if(P.car){P.car.driver=null;P.car=null}P.x=A.door.x;P.y=A.door.y+40;cam.x=P.x;cam.y=P.y;toast('You caught the next flight home','#9fd0ff')},1600)}
 function passMission(){const m=M.act;P.cash+=m.pay;cleanup();M.idx++;sfx('pass');if(m.ps||m.auto||m.fred)fredGone();if(m.ps){P.found['Port Solano']=1;toast('Flights to Port Solano are now open at the airports','#9fd0ff')}if(M.idx>=MIS.length){startEnding();return}
@@ -2254,7 +2254,8 @@ function gpsTargets(){const boat=P.car&&TY[P.car.t].boat;let main=null,way=null;
  else if(P.way)main={x:P.way.x,y:P.way.y,kind:'way',name:P.way.name};
  else{const t=objTarget();if(t&&t.giver)main={x:t.x,y:t.y,kind:'contact'}}
  return{main,way,boat}}
-function gpsBuild(T,boat){const fly=P.car&&TY[P.car.t].fly;
+function gpsBuild(T,boat){const fly=P.car&&TY[P.car.t].fly,bs=T.kind==='mission'&&M.act&&M.steps[M.si],cp=bs&&bs.cps&&bs.cps[bs.i];
+ if(cp&&bs.bi>0&&!fly)return{pts:[[P.x,P.y],...cp.by.slice(bs.bi).map(q=>[q.x,q.y])],T,key:T.x+','+T.y};
  if(fly||inPS(P.x,P.y)!==inPS(T.x,T.y))return{pts:[[P.x,P.y],[T.x,T.y]],straight:1,T,key:T.x+','+T.y};
  if(boat){const key=Math.round(T.x)+','+Math.round(T.y);if(!WPJ||WPJ.key!==key)wpStart(P.x,P.y,T.x,T.y,key);wpStep(9000);if(WPJ&&WPJ.done&&WPJ.path)return{pts:[[P.x,P.y],...WPJ.path.slice(1)],boat:1,T,key};return{pts:[[P.x,P.y],[T.x,T.y]],straight:1,boat:1,T,key}}
  const a=P.car&&Math.abs(P.car.spd)>30?(P.car.spd>0?P.car.a:P.car.a+PI):undefined,r=routeTo(P.x,P.y,a,T.x,T.y);
@@ -4499,7 +4500,9 @@ function elev(x,y){let fx=x/ELS,fy=y/ELS;if(fx<0||fy<0||fx>=ELW-1||fy>=ELH-1)ret
 /* how high a point is lifted on screen, in the same units as a building's height */
 function gz(x,y){return GGH.on?elev(x,y)*ZK:0}
 /* rise per unit of ground along a direction (0.3 is a 30% grade) */
-function ggGrade(x,y,ux,uy){if(!GGH.on)return 0;const h=24;return(elev(x+ux*h,y+uy*h)-elev(x-ux*h,y-uy*h))/(2*h)}
+/* the Blackwater cell block has a level floor: the cliff outside must not slow you down in there */
+function a5level(x,y){const F=M.a5F;return!!(F&&F.kind==='prison'&&Math.abs(x-F.x)<F.w/2+16&&Math.abs(y-F.y)<F.h/2+16)}
+function ggGrade(x,y,ux,uy){if(!GGH.on||a5level(x,y))return 0;const h=24;return(elev(x+ux*h,y+uy*h)-elev(x-ux*h,y-uy*h))/(2*h)}
 function ggSlopeVec(x,y){if(!GGH.on)return[0,0];const h=24;return[(elev(x+h,y)-elev(x-h,y))/(2*h),(elev(x,y+h)-elev(x,y-h))/(2*h)]}
 
 /* ---------- drawing the raised ground ---------- */
@@ -5216,7 +5219,7 @@ Object.assign(CAST,{
  Sasha:{tag:'#4f86b5',skin:'#f1c8a4',eye:'#3f6b8a',brow:'#9a6a3a',hair:'#d9a95b',hs:'long',top:'jacket',col:'#ffffff',jacket:'#4f86b5',lip:'#c0505a',lash:1,fem:1,jaw:.86,ph:3.7},
  Fergus:{tag:'#b5532f',skin:'#f4cfb5',eye:'#3a6a3a',brow:'#b5532f',hair:'#c4552b',hs:'side',beard:'short',top:'tee',col:'#1f3d7a',jaw:1,ph:4.4}});
 const CALL={q:[],cur:null,t:0,cool:0,free:150,chatT:6,wanted:0};
-function callSay(lines,delay){if(!lines||!lines.length)return;CALL.q.push(...lines.map((l,i)=>({who:l[0],txt:l[1],ex:l[2]||'',wait:i===0?(delay||0):.35})))}
+function callSay(lines,delay){if(!lines||!lines.length)return;CALL.q.push(...lines.map((l,i)=>({who:l[0],txt:l[1].replace(/^\((on the phone|on the burner|on the radio|over the [a-z ]*speakers?)\)\s*/i,''),ex:l[2]||'',wait:i===0?(delay||0):.35})))}
 function callBusy(){return !!(CALL.cur||CALL.q.length)}
 function callUpd(dt){if(state!=='play')return;
  if(TALK.on||CUT.on||menu||mapOpen)return;

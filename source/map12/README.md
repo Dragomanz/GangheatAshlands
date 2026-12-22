@@ -19,9 +19,16 @@ It was made from the v1.6 + D-pad `index.html` in these steps, each a script app
    the Table Hills moved clear of the salt flat, more detail in Starfall Crater, landmark names hidden until visited.
 6. `notrails25.js`: the old hidden 4WD trails from Southern Legacy are taken out.
 7. `fix27.js` (with bot changes in `source/playbot.js`): Blackwater's blackout always starts on foot at Mack's tunnel
-   (no driving in the cell block), and in The Big Boss the marker points at Silas when he runs, with a warning, and he runs slower.
+   (no driving in the cell block), and in The Big Boss the marker points at Silas when he runs, with a warning.
+   (Its slower run for Silas was dropped in step 9, so Eddy's 4-second shout plays first.)
    The playtest bot now shoots patrol boats in Harbour Lights, rams Kessler in The Pit, leaves the van in Blackwater
    and chases Silas when he runs.
 8. `life12.js` (last): people at the big places, stops at the new roadhouses, the version on the pause card.
+9. Eddy's own build (Dec 22, from a Claude Code session on his Mac, made from step 6), merged in by hand with steps 7 and 8:
+   The Books detours only on open road, The Convoy starts closer with a tougher car, Tremors' last trip and lava,
+   the Turn Back car cleanup, distances shown in km, Silas shouts for 4 seconds before he runs, a level floor in
+   the Blackwater cell block, gangs cleared when a mission fails, stage directions taken out of phone lines,
+   full-strength title art on narrow screens, a shorter list of eased missions, and new playtest bot plans.
+   Its changes went into `act5m.js`, `act6m.js`, `act7m.js`, `engine.html`, `playbot.js` and `map12/end12c.js`.
 
 The scripts read their inputs from the paths at their top, so point those at your own copies to run them again.

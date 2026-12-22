@@ -199,7 +199,7 @@ MIS.push(
      s.list=[];const mid=[{x:lerp(l.x,h.x,.35),y:lerp(l.y,h.y,.35)-60},{x:lerp(l.x,h.x,.7),y:lerp(l.y,h.y,.7)+60}];
      for(const m of mid){const q=nearestLand(m.x,m.y,300);for(let k=0;k<Math.max(1,Math.round(2*DIFF.eN));k++){const r=nearestLand(q.x+R(-50,50),q.y+R(-50,50),120);s.list.push(xTrack(mkPed(r.x,r.y,{gang:true,st:'idle',keep:true,mis:true,hp:26*DIFF.eHp,...SILAS5,rng:300,xu:a3gunU})))}}
      M.hostiles=Math.max(1,Math.round(2*Math.min(1.2,DIFF.eN)));M.hostT=6;bigMsg('TURN HIM BACK',"Silas's men are hunting you. Get to the harbour",'#ffc93c',2.4)}},
-   {k:'fn',add:1,timeFail:"Tony's boat docked",enter(s){M.hostiles=0;s.p=0;s.f=flarePt();toast("Out of the ute. Fire the flare from the end of the wharf",'#ffc93c')},tgt(){return this.f},
+   {k:'fn',add:1,timeFail:"Tony's boat docked",enter(s){M.hostiles=0;for(const c of cars)if(c.hostile){c.hostile=false;c.mis=true;c.keep=false}s.p=0;s.f=flarePt();toast("Out of the ute. Fire the flare from the end of the wharf",'#ffc93c')},tgt(){return this.f},
     upd(s,dt){const still=!P.car&&hyp(P.vx||0,P.vy||0)<40;if(still&&hyp(P.x-s.f.x,P.y-s.f.y)<34){s.p+=dt;if(s.p>=1.5){M.a5flare={x:P.x,y:P.y,t:GT};sfx('star');bigMsg('FLARE!','Red over the harbour','#ff5a5a',2.4);return true}}else s.p=0;return false},
     txtf(){return P.car?'Get out and run to the end of the wharf':this.p>0?'Lighting the flare...':'Fire the flare from the end of the wharf · stand still'}},
    {k:'talk',lines:[['Dez',"Come on, Tony. Turn."],['Monty',"He's turning! Look at that wake.",'smirk'],['Tony',"(on the radio) I see your flare, Halloran. I owe you. Both of you.",''],

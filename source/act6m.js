@@ -29,13 +29,16 @@ function kgmPt(){return a6memo('kgm',()=>{const m=cityMid(KGM);a3ready(m,1400);r
 function hidePt(){return a6memo('hide',()=>{const m=cityMid(SFS);a3ready(m,1400);return a6node(m.x,m.y,900)})}
 function bookRoute(){return a6memo('broute',()=>roadRoute([kgmPt(),hidePt()]))}
 function a6clear(L){let ok=0,n=0;for(let i=1;i<L.length;i++){const A=L[i-1],B=L[i],l=hyp(B.x-A.x,B.y-A.y);for(let t=0;t<l;t+=40){const x=lerp(A.x,B.x,t/l),y=lerp(A.y,B.y,t/l);n++;if(onGround(x,y)&&!inWaterAt(x,y)&&!hitWorld(x,y,22))ok++}}return n?ok/n:0}
-function checkPts(){return a6memo('cps',()=>{const path=bookRoute(),out=[];for(const f of[.17,.33,.5,.66,.82]){const i=Math.floor(path.length*f),N=NODES[path[i]],A=NODES[path[Math.max(0,i-2)]],B=NODES[path[Math.min(path.length-1,i+2)]];
-  const a=Math.atan2(B.y-A.y,B.x-A.x),dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;a3ready(N,900);
-  const ok=(x,y)=>onGround(x,y)&&!inWaterAt(x,y)&&!hitWorld(x,y,30),nudge=q=>{if(ok(q.x,q.y))return q;for(let r=30;r<=180;r+=30)for(let k=0;k<12;k++){const aa=k/12*TAU,x=q.x+Math.cos(aa)*r,y=q.y+Math.sin(aa)*r;if(ok(x,y)&&hyp(x-N.x,y-N.y)>230)return{x,y}}return q};
-  let best=null;for(const sd of[1,-1])for(const off of[280,340,400,470,540])for(const lo of[380,460]){const by=[{x:N.x-dx*lo,y:N.y-dy*lo},{x:N.x-dx*280+px*sd*off,y:N.y-dy*280+py*sd*off},{x:N.x+px*sd*(off+40),y:N.y+py*sd*(off+40)},{x:N.x+dx*280+px*sd*off,y:N.y+dy*280+py*sd*off},{x:N.x+dx*lo,y:N.y+dy*lo}].map(nudge);
-   const sc=a6clear(by)-off/6000;if(!best||sc>best.sc)best={sc,by}}
-  out.push({x:N.x,y:N.y,a,by:best.by})}return out})}
-
+function checkPts(){return a6memo('cps',()=>{const R=bookRoute().map(i=>NODES[i]),len=a7len(R),out=[];
+  /* only on open road: never inside or right beside a town, and at least 880 units apart */
+  const town=(x,y,m)=>CITIES.some(C=>x>C.x0-m&&x<C.x0+C.w+m&&y>C.y0-m&&y<C.y0+C.h+m);
+  const ok=q=>onGround(q.x,q.y)&&!inWaterAt(q.x,q.y)&&!hitWorld(q.x,q.y,30)&&!town(q.x,q.y,60);
+  for(let d=600;d<len-600&&out.length<5;d+=40){const N=a7along(R,d);if(town(N.x,N.y,350)||(out.length&&d-out[out.length-1].d<880))continue;a3ready(N,900);
+   let best=null;for(const sd of[1,-1])for(const off of[280,340,400]){
+    const by=[[-400,0],[-230,off],[0,off+40],[230,off],[400,0]].map(([u,v])=>{const q=a7along(R,d+u);return{x:q.x-Math.sin(q.a)*sd*v,y:q.y+Math.cos(q.a)*sd*v}});
+    if(!by.every(ok))continue;const sc=a6clear(by);if(sc>=.97&&(!best||sc>best.sc))best={sc,by}}
+   if(best)out.push({x:N.x,y:N.y,a:N.a,by:best.by,d})}
+  return out})}
 /* ---------- Marrin Bay: Mining Row, the Iron Crown offices, the riverfront ---------- */
 function mrbPt(){return a6memo('mrb',()=>{const m={x:MRB.x0+1500,y:MRB.y0+900};a3ready(m,1400);return a6node(m.x,m.y,900)})}
 function officeF(){return a6floor('office2',{x:MRB.x0+600,y:MRB.y0+650},460,320,'office')}
@@ -201,8 +204,8 @@ MIS.push(
     upd(s,dt){const T=s.T,r=M.a6ride;if(!r)return'You fell off the train';if(T.d<=s.gold)return'The train reached Goldstone';
      const tail=T.d+T.n*80+12+44;if(r.d>tail)return'You fell off the back of the train';
      return r.d-T.d<70},
-    txtf(){const T=this.T;if(!T)return'';const km=Math.max(0,(T.d-(this.gold||0))/1000),left=(this.list||[]).filter(p=>p.st!=='down').length;
-     return'Run along the wagons to the engine · Goldstone in '+km.toFixed(1)+' km'+(left?' · '+left+" of Silas's men":'')+' · keep to the middle'},
+    txtf(){const T=this.T;if(!T)return'';const km=fmtDist(Math.max(0,T.d-(this.gold||0))*MPU,1),left=(this.list||[]).filter(p=>p.st!=='down').length;
+     return'Run along the wagons to the engine · Goldstone in '+km+(left?' · '+left+" of Silas's men":'')+' · keep to the middle'},
     done(){}},
    /* Eddy's note: the brake's been cut and the line ahead is torn up, so get off before she derails */
    {k:'fn',jump:1,enter(s){const T=M.mtrain;s.T=T;s.gold=goldD();T.v=Math.max(T.v,290);const room=(T.d-s.gold-150)/T.v;s.lim=Math.round(clamp(10*DIFF.time,4,Math.max(4,room)));s.dd=Math.max(s.gold+50,T.d-T.v*s.lim);s.el=0;s.edge=0;

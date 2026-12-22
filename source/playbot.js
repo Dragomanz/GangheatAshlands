@@ -194,9 +194,9 @@ const STRAT={
  'Last Ferry'(s,I){if(s.k!=='fn'||!s.spots)return;I.veh='foot';I.fight='none';I.custom=ferryBot},
  'The Keeper'(s,I){if(s.k!=='fn'||!s.L)return;I.veh='foot';I.custom=keeperBot},
  'Pump House'(s,I){if(s.k==='go'){I.veh='foot';return}if(s.k!=='fn')return;I.veh='foot';I.fight='none';if(s.R)I.custom=climbBot;else if(s.sw)I.custom=pumpBot},
- 'Blackwater'(s,I){if(s.k!=='fn')return;I.veh='foot';if(s.goal){I.fight='none';I.custom=blackBot}else if(s.monty){I.foes=(s.list||[]).filter(alive).filter(p=>D(p,P)<320);I.engage=320;I.strafe=false;const m=s.monty;
+ 'Blackwater'(s,I){if(s.k==='go'){I.veh='foot';return}if(s.k!=='fn')return;I.veh='foot';if(s.goal){I.fight='none';I.custom=blackBot}else if(s.monty){I.foes=(s.list||[]).filter(alive).filter(p=>D(p,P)<320);I.engage=320;I.strafe=false;const m=s.monty;
    if(D(m,P)>90){I.to={x:m.x,y:m.y};I.r=30;I.foes=I.foes.filter(p=>D(p,P)<200)}else{I.to=s.exit;I.r=8}I.stop=false}},
- 'Turn Back'(s,I){if(s.k==='go'){I.veh='ref';I.fight='none'}if(s.k==='fn'&&s.f){I.veh='foot';I.fight='none';I.to=s.f;I.r=10;I.stop=true;I.still=true}},
+ 'Turn Back'(s,I){if(s.k==='go'){I.veh='ref';I.fight='none'}if(s.k==='fn'&&s.f){I.veh='foot';I.fight='none';I.to=s.f;I.r=0;I.stop=true;I.still=true}},
  'Hold the Light'(s,I){if(s.k!=='fn'||!s.lamp)return;I.veh='foot';const L=s.lamp;const near=(s.list||[]).filter(alive).filter(p=>hyp(p.x-L.x,p.y-L.y)<520);
   I.foes=near;I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,L);const low=!(P.ammo[1]>6||P.ammo[2]>10);
   if(low&&(M.a5ct||0)<=0){I.foes=[];I.to=s.crate;I.r=10;I.stop=false}else if(!near.length){I.to={x:L.x,y:L.y+50};I.r=30}},
@@ -211,11 +211,15 @@ const STRAT={
  'Monsoon'(s,I){if(s.k==='fn'&&s.fred){I.veh='foot';const f=s.fred;I.foes=(s.list||[]).filter(alive).filter(p=>D(p,f)<460||D(p,P)<300);I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,f);if(!I.foes.length){I.to=s.pl;I.r=20;I.stop=true}}
   if(s.k==='fn'&&s.foes){I.custom=planeBot}},
  'Show the Books'(s,I){if(s.k==='fn'&&s.crew){I.veh='foot';I.custom=tableBot}},
- /* the patrol boats: shoot the one nearest Dolly's boat */
- 'Harbour Lights'(s,I){if(s.k!=='fn'||!s.pb)return;I.veh='ref';I.fight='car';const Dl=s.dolly,live=s.pb.filter(c=>!c.dead&&!c.sunk&&!c.gone&&c.hp>0);I.cfoes=live;
-  let b=null,bd=1e9;for(const c of live){const d=hyp(c.x-Dl.x,c.y-Dl.y);if(d<bd){bd=d;b=c}}if(b){I.follow={o:b,near:120,far:240};I.shootCar=b}else{I.to={x:Dl.x,y:Dl.y};I.r=150}},
- /* the penthouse: bodyguards first, then run Silas down when he makes for the roof stairs */
- 'The Big Boss'(s,I){if(s.k!=='fn'||!s.silas||!s.ready)return;const S=s.silas;if(s.run&&S.st!=='down'){I.veh='foot';I.foes=[S];I.engage=9e3;I.pick=()=>S;I.strafe=false;I.to={x:S.x,y:S.y};I.r=40}}};
+ 'Tremors'(s,I){if(s.k==='fn'&&s.L){PB.A.timer0=200;I.veh='ref';I.fight='none';I.r=40;I.stop=true}},
+ 'The Convoy'(s,I){if(s.k==='car'&&M.a7fast&&!M.a7fast.dead){I.wantCar=M.a7fast;return}if(s.k!=='fn'||!s.trucks)return;PB.A.timer0=200;
+  const open=s.trucks.filter(c=>!c.cv.clear),g=open.flatMap(c=>a7live(c.cv.guards)),ng=nearest(g),nt=nearest(open.filter(c=>!c.cv.stop)),e=s.L[s.L.length-1];I.veh='car';I.fight='guns';I.foes=g;I.engage=260;
+  if(ng&&(!nt||D(ng,P)<500)){I.to={x:ng.x,y:ng.y};I.r=110;I.stop=true}else if(nt&&D(nt,P)<450){I.follow={o:nt,near:70,far:220};I.shootCar=nt;I.cfoes=[nt]}else{I.to={x:e.x,y:e.y};I.r=60;I.stop=false}},
+ 'Harbour Lights'(s,I){if(s.k!=='fn'||!s.pb)return;const live=s.pb.filter(c=>!c.dead&&!c.sunk&&c.hp>0&&!c.gone),t=nearest(live);I.veh='ref';I.fight='car';I.cfoes=live;
+  if(t){I.follow={o:t,near:90,far:220};I.shootCar=t}else{I.to={x:s.dolly.x,y:s.dolly.y};I.r=150}},
+ 'The Big Boss'(s,I){if(s.k!=='fn'||!s.silas||!s.ready)return;I.veh='foot';I.fight='guns';I.engage=9e3;I.foes=a7live(s.list);if(s.run)I.custom=silasBot}};
+/* The Big Boss: once Silas makes for the stairs, forget the bodyguards and run at him, shooting */
+function silasBot(s,I){const A=PB.A,f=s.silas,d=D(f,P);if(A.foe!==f){A.foe=f;A.react=PB.S.react}P.w=bestGun()||0;navFoot(f,50,{sprint:true});aimAt(f);if(A.react<=0&&d<PB.S.range&&los(P.x,P.y,f.x,f.y))mDown=true}
 /* the Iron Crown safe: reach it out of the torches, then stop the needle in the green */
 function safeBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40),t=s.safe,d=D(t,P);
  if(d>18){if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,6,{watch,walk:d<40});return}
@@ -231,9 +235,9 @@ function rideBot(s,I){const A=PB.A,T=s.T,goal=a6trainPt(T.d+10,0);const foes=(s.
 function pitBot(s,I){const C=s.C,k=s.kc,c=P.car;if(!c||c!==M.ref){getIn(M.ref);return}
  const pk=(x,y,r)=>{const a=Math.atan2(y-C.y,x-C.x),rr=Math.max(r,hyp(x-C.x,y-C.y));return{x:C.x+Math.cos(a)*rr,y:C.y+Math.sin(a)*rr}};
  if(k.stopped){navCar({x:k.x,y:k.y},180,{stop:true});return}
- const t=pk(k.x+(k.vx||0)*.35,k.y+(k.vy||0)*.35,C.rr-40),here=hyp(c.x-C.x,c.y-C.y);let to=t;
- const a=Math.atan2(c.y-C.y,c.x-C.x);/* the cracks only give way inside the rim, so ride Kessler's own lane */
- if(here<C.rr-10)to=pk(c.x,c.y,C.rr+80);steerCar(c,to,{},1e9,0)}
+ const t=pk(k.x+(k.vx||0)*.35,k.y+(k.vy||0)*.35,C.rr+20),here=hyp(c.x-C.x,c.y-C.y);let to=t;
+ const a=Math.atan2(c.y-C.y,c.x-C.x);for(const g of s.segs){if(!g.st)continue;const da=Math.abs(ad(a+.35,g.a0+TAU/24));if(da<TAU/18){to=pk(t.x,t.y,C.rr);break}}
+ if(here<C.rr-35)to=pk(c.x,c.y,C.rr+40);steerCar(c,to,{},1e9,0)}
 /* the airboat race: full throttle buoy to buoy, cut the corner, swerve round crocs */
 function raceBot(s,I){const c=P.car;if(!c||c!==M.ref){getIn(M.ref);return}
  const b=s.L[Math.min(s.bi,s.L.length-1)],b2=s.L[Math.min(s.bi+1,s.L.length-1)],near=D(b,c)<170&&b2!==b;let to=near?{x:b.x*.4+b2.x*.6,y:b.y*.4+b2.y*.6}:{x:b.x,y:b.y};

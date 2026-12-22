@@ -55,7 +55,7 @@ MIS.push(
      M.a7lava={f:0,to:{x:c.x,y:c.y}};M.a6ash=1;s.crowd=[];a7crowd(s);bigMsg('TREMORS','Three busloads to Redwell','#ff8a5a',2.4)},
     tgt(){if(P.car!==M.ref&&M.ref)return{x:M.ref.x,y:M.ref.y,car:1};return this.load?this.drop:this.stop},
     upd(s,dt){const b=M.ref;if(!b||b.dead)return'The coach got wrecked';s.el+=dt;M.a7lava.f=clamp(s.el/s.tot,0,1);
-     if(M.a7lava.f>=1&&s.trip<3)return'The lava cut the road before the last trip';
+     if(M.a7lava.f>=1&&!(s.trip===2&&s.load))return'The lava cut the road before the last trip';
      for(const p of s.pools){if(hyp(b.x-p.x,b.y-p.y)<p.r+b.l*.3){b.hp-=7*DIFF.dmg*dt;if(Math.random()<dt*6)part(b.x+R(-14,14),b.y+R(-14,14),R(-30,30),R(-60,-20),.6,R(3,6),'#ffb02e','ember')}}
      if(Math.random()<.4)part(cam.x+R(-500,500),cam.y+R(-400,400),R(-20,20),R(30,60),R(1.5,2.5),R(2,4),'#8a8580','dust');
      const at=s.load?s.drop:s.stop,near=P.car===b&&hyp(b.x-at.x,b.y-at.y)<(s.load?110:80)&&Math.abs(b.spd||0)<45;
@@ -69,7 +69,7 @@ MIS.push(
        callSay([['Vale',s.trip===1?"(on the radio) The lava's on the road behind you. Keep to the edges.":"(on the radio) Last lot, Dez! It's nearly at the stop!",'worried']])}}
      return false},
     txtf(){const left=Math.max(0,Math.ceil(this.tot*(1-(M.a7lava?M.a7lava.f:0))));
-     return(P.car!==M.ref?'Get back in the coach':this.load?'Drive the people down to Redwell':'Pick up the next load at the Caldor Springs bus stop')+' · trip '+Math.min(3,(this.trip||0)+1)+' of 3 · lava at the stop in '+left+'s · coach '+Math.max(0,Math.round(M.ref?M.ref.hp/M.ref.max*100:0))+'%'},
+     return(P.car!==M.ref?'Get back in the coach':this.load?'Drive the people down to Redwell':'Pick up the next load at the Caldor Springs bus stop')+' · trip '+Math.min(3,(this.trip||0)+1)+' of 3'+(this.trip===2&&this.load?'':' · lava at the stop in '+left+'s')+' · coach '+Math.max(0,Math.round(M.ref?M.ref.hp/M.ref.max*100:0))+'%'},
     done(){for(const p of this.crowd||[])p.rm=true;M.a7lava=null;M.a7pools=null;M.a6ash=0}},
    {k:'talk',lines:[['Vale',"(on the radio) That's everyone. Every single one. Thank you.",''],['Dez',"Where are you?"],
     ['Vale',"(on the radio) Heading for the salt flats with Hollis. Fred says she can fly us out from the old strip, if the ash lets her.",'worried'],['Dez',"Then I'll meet you there."]]}]}},
@@ -113,9 +113,9 @@ MIS.push(
     ['Calloway',"The whole country has ash in its hair. Listen. I have Pratt's file and Silas's ledgers, and I can't touch him while he owns the courts.",'angry'],
     ['Calloway',"But he's running. Six armoured trucks with every dollar he owns, heading for a ship at Marrin Bay.",''],
     ['Calloway',"Stop that convoy with his money in it, and I can make it stick.",'smirk'],['Dez',"I'll need a fast car."],['Calloway',"Behind the signal box. Don't crash it. It's evidence.",'smirk']],
-    {done(){const q=nearestLand(y.x+60,y.y-40,220);const c=mkCar('sports',q.x,q.y,0,null,'#1d3557');c.keep=true;c.mis=true;(M.refs=M.refs||[]).push(c);M.a7fast=c}}),
+    {done(){const q=nearestLand(y.x+60,y.y-40,220);const c=mkCar('sports',q.x,q.y,0,null,'#1d3557');c.keep=true;c.mis=true;c.hp*=2.4;c.max=c.hp;c.armor=.22;(M.refs=M.refs||[]).push(c);M.a7fast=c}}),
    {k:'car',txt:'Get in the fast car behind the signal box',get at(){return M.a7fast?{x:M.a7fast.x,y:M.a7fast.y}:y}},
-   {k:'fn',fight:1,enter(s){s.L=convoyRoute();s.len=a7len(s.L);s.v=TY.armored.max*.5*DIFF.race;s.trucks=[];const lead=s.len*.3;
+   {k:'fn',fight:1,enter(s){s.L=convoyRoute();s.len=a7len(s.L);s.v=TY.armored.max*.5*DIFF.race;s.trucks=[];const lead=s.len*.15;
      for(let k=0;k<6;k++){const d=lead-k*150,q=a7along(s.L,d);const c=mkCar('armored',q.x,q.y,q.a,null,'#4a4e58');c.keep=true;c.mis=true;c.noEnter=1;c.hp=c.max=300*DIFF.eHp;c.cv={d,stop:0,guards:[],clear:0};s.trucks.push(c)}
      M.refs=s.trucks.slice();M.a7conv=s.trucks;bigMsg('THE CONVOY','Stop all six trucks before Marrin Bay','#ffc93c',2.6);callSay([['Calloway',"(on the radio) They're on the Red Spine, heading west. Tyres first, then the guards.",'']],1)},
     tgt(){let b=null,bd=1e9;const tp=P.car||P;for(const c of this.trucks||[]){if(c.cv.clear)continue;const g=a7live(c.cv.guards);const t=g.length?g[0]:c;const d=hyp(t.x-tp.x,t.y-tp.y);if(d<bd){bd=d;b={x:t.x,y:t.y}}}return b},
@@ -129,7 +129,7 @@ MIS.push(
       if(cv.clear)cleared++}
      a7allies(s,dt);return cleared>=6},
     txtf(){const t=this.trucks||[],n=t.filter(c=>c.cv.clear).length,run=t.filter(c=>!c.cv.stop);let lead=0;for(const c of run)lead=Math.max(lead,c.cv.d);
-     return'Stop the convoy · '+n+' of 6 trucks cleared'+(run.length?' · lead truck '+Math.max(0,(this.len-lead)/1000).toFixed(1)+' km from Marrin Bay · shoot the tyres':' · clear the guards')},
+     return'Stop the convoy · '+n+' of 6 trucks cleared'+(run.length?' · lead truck '+fmtDist(Math.max(0,this.len-lead)*MPU,1)+' from Marrin Bay · shoot the tyres':' · clear the guards')},
     done(){M.a7conv=null;M.a7ally=null;for(const c of this.trucks||[]){c.keep=false;c.mis=false}for(const a of this.allies||[]){a.c.rm=true;const i=cars.indexOf(a.c);if(i>=0)cars.splice(i,1)}}},
    {k:'talk',lines:[['Calloway',"(on the radio) Six trucks. Forty million dollars, give or take. Ledgers, money, and a ship's captain who's talking already.",'smile'],
     ['Calloway',"(on the radio) It sticks now, Halloran. All of it. But Silas has gone back to Port Solano. To Viper Tower.",''],
@@ -251,7 +251,8 @@ function a7pentSet(s){const r=R7.pent;M.a7pent=s;R7.pent.exit={x:r.x+r.w-40,y:r.
  s.silas=xTrack(mkPed(r.x+r.w*.7,r.y+120,{gang:true,boss:true,armed:true,st:'idle',keep:true,mis:true,hp:120*DIFF.eHp,max:120*DIFF.eHp,name:'SILAS',...SILAS5,rng:340,xu:a3gunU}));
  shake=Math.max(shake||0,12);sfx('crash',1);for(let k=0;k<40;k++)part(r.x+R(0,r.w),r.y+10,R(-80,80),R(40,220),R(.5,1.1),R(2,5),'#d8e6f0','spark');
  bigMsg('THE WINDOWS BLOW IN','Silas and his last six bodyguards','#d7263d',2.4)}
-function a7silasRun(p,dt){if(p.st==='down')return;const ex=R7.pent.exit;a3walk(p,ex,70,dt,0)}
+/* he shouts first and covers himself for four seconds, so there is time to get to him */
+function a7silasRun(p,dt){if(p.st==='down')return;p.bolt=(p.bolt===undefined?4:p.bolt)-dt;if(p.bolt>0){a3gunU(p,dt);return}const ex=R7.pent.exit;a3walk(p,ex,70,dt,0)}
 /* back to Dez once the tower is done */
 function t7asDez(){if(A5ME.n==='Monty'&&typeof MONTY!=='undefined'&&MONTY&&!MONTY.rm){a7fixLook();for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Dez';MONTY.kname='MONTY'}}
 

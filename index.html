@@ -220,7 +220,7 @@ kbd{background:#3a302a;border-radius:3px}
 .mm button.pri b{color:var(--sun)}
 .foot{font:600 12px Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ash)}
 .foot .loc::before{background:var(--coral);box-shadow:0 0 0 3px rgba(255,106,26,.3)}
-@media (max-width:820px){#title .art{width:100%;opacity:.6}#keyart{width:100%;height:100%}}
+@media (max-width:820px){#title .art{width:100%;opacity:1}#keyart{width:100%;height:100%}}
 
 /* touch buttons stay readable */
 .tb{letter-spacing:.04em;box-shadow:3px 3px 0 #000}
@@ -3005,7 +3005,7 @@ MIS.push(
      s.list=[];const mid=[{x:lerp(l.x,h.x,.35),y:lerp(l.y,h.y,.35)-60},{x:lerp(l.x,h.x,.7),y:lerp(l.y,h.y,.7)+60}];
      for(const m of mid){const q=nearestLand(m.x,m.y,300);for(let k=0;k<Math.max(1,Math.round(2*DIFF.eN));k++){const r=nearestLand(q.x+R(-50,50),q.y+R(-50,50),120);s.list.push(xTrack(mkPed(r.x,r.y,{gang:true,st:'idle',keep:true,mis:true,hp:26*DIFF.eHp,...SILAS5,rng:300,xu:a3gunU})))}}
      M.hostiles=Math.max(1,Math.round(2*Math.min(1.2,DIFF.eN)));M.hostT=6;bigMsg('TURN HIM BACK',"Silas's men are hunting you. Get to the harbour",'#ffc93c',2.4)}},
-   {k:'fn',add:1,timeFail:"Tony's boat docked",enter(s){M.hostiles=0;s.p=0;s.f=flarePt();toast("Out of the ute. Fire the flare from the end of the wharf",'#ffc93c')},tgt(){return this.f},
+   {k:'fn',add:1,timeFail:"Tony's boat docked",enter(s){M.hostiles=0;for(const c of cars)if(c.hostile){c.hostile=false;c.mis=true;c.keep=false}s.p=0;s.f=flarePt();toast("Out of the ute. Fire the flare from the end of the wharf",'#ffc93c')},tgt(){return this.f},
     upd(s,dt){const still=!P.car&&hyp(P.vx||0,P.vy||0)<40;if(still&&hyp(P.x-s.f.x,P.y-s.f.y)<34){s.p+=dt;if(s.p>=1.5){M.a5flare={x:P.x,y:P.y,t:GT};sfx('star');bigMsg('FLARE!','Red over the harbour','#ff5a5a',2.4);return true}}else s.p=0;return false},
     txtf(){return P.car?'Get out and run to the end of the wharf':this.p>0?'Lighting the flare...':'Fire the flare from the end of the wharf · stand still'}},
    {k:'talk',lines:[['Dez',"Come on, Tony. Turn."],['Monty',"He's turning! Look at that wake.",'smirk'],['Tony',"(on the radio) I see your flare, Halloran. I owe you. Both of you.",''],
@@ -3070,13 +3070,16 @@ function kgmPt(){return a6memo('kgm',()=>{const m=cityMid(KGM);a3ready(m,1400);r
 function hidePt(){return a6memo('hide',()=>{const m=cityMid(SFS);a3ready(m,1400);return a6node(m.x,m.y,900)})}
 function bookRoute(){return a6memo('broute',()=>roadRoute([kgmPt(),hidePt()]))}
 function a6clear(L){let ok=0,n=0;for(let i=1;i<L.length;i++){const A=L[i-1],B=L[i],l=hyp(B.x-A.x,B.y-A.y);for(let t=0;t<l;t+=40){const x=lerp(A.x,B.x,t/l),y=lerp(A.y,B.y,t/l);n++;if(onGround(x,y)&&!inWaterAt(x,y)&&!hitWorld(x,y,22))ok++}}return n?ok/n:0}
-function checkPts(){return a6memo('cps',()=>{const path=bookRoute(),out=[];for(const f of[.17,.33,.5,.66,.82]){const i=Math.floor(path.length*f),N=NODES[path[i]],A=NODES[path[Math.max(0,i-2)]],B=NODES[path[Math.min(path.length-1,i+2)]];
-  const a=Math.atan2(B.y-A.y,B.x-A.x),dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;a3ready(N,900);
-  const ok=(x,y)=>onGround(x,y)&&!inWaterAt(x,y)&&!hitWorld(x,y,30),nudge=q=>{if(ok(q.x,q.y))return q;for(let r=30;r<=180;r+=30)for(let k=0;k<12;k++){const aa=k/12*TAU,x=q.x+Math.cos(aa)*r,y=q.y+Math.sin(aa)*r;if(ok(x,y)&&hyp(x-N.x,y-N.y)>230)return{x,y}}return q};
-  let best=null;for(const sd of[1,-1])for(const off of[280,340,400,470,540])for(const lo of[380,460]){const by=[{x:N.x-dx*lo,y:N.y-dy*lo},{x:N.x-dx*280+px*sd*off,y:N.y-dy*280+py*sd*off},{x:N.x+px*sd*(off+40),y:N.y+py*sd*(off+40)},{x:N.x+dx*280+px*sd*off,y:N.y+dy*280+py*sd*off},{x:N.x+dx*lo,y:N.y+dy*lo}].map(nudge);
-   const sc=a6clear(by)-off/6000;if(!best||sc>best.sc)best={sc,by}}
-  out.push({x:N.x,y:N.y,a,by:best.by})}return out})}
-
+function checkPts(){return a6memo('cps',()=>{const R=bookRoute().map(i=>NODES[i]),len=a7len(R),out=[];
+  /* only on open road: never inside or right beside a town, and at least 880 units apart */
+  const town=(x,y,m)=>CITIES.some(C=>x>C.x0-m&&x<C.x0+C.w+m&&y>C.y0-m&&y<C.y0+C.h+m);
+  const ok=q=>onGround(q.x,q.y)&&!inWaterAt(q.x,q.y)&&!hitWorld(q.x,q.y,30)&&!town(q.x,q.y,60);
+  for(let d=600;d<len-600&&out.length<5;d+=40){const N=a7along(R,d);if(town(N.x,N.y,350)||(out.length&&d-out[out.length-1].d<880))continue;a3ready(N,900);
+   let best=null;for(const sd of[1,-1])for(const off of[280,340,400]){
+    const by=[[-400,0],[-230,off],[0,off+40],[230,off],[400,0]].map(([u,v])=>{const q=a7along(R,d+u);return{x:q.x-Math.sin(q.a)*sd*v,y:q.y+Math.cos(q.a)*sd*v}});
+    if(!by.every(ok))continue;const sc=a6clear(by);if(sc>=.97&&(!best||sc>best.sc))best={sc,by}}
+   if(best)out.push({x:N.x,y:N.y,a:N.a,by:best.by,d})}
+  return out})}
 /* ---------- Marrin Bay: Mining Row, the Iron Crown offices, the riverfront ---------- */
 function mrbPt(){return a6memo('mrb',()=>{const m={x:MRB.x0+1500,y:MRB.y0+900};a3ready(m,1400);return a6node(m.x,m.y,900)})}
 function officeF(){return a6floor('office2',{x:MRB.x0+600,y:MRB.y0+650},460,320,'office')}
@@ -3242,8 +3245,8 @@ MIS.push(
     upd(s,dt){const T=s.T,r=M.a6ride;if(!r)return'You fell off the train';if(T.d<=s.gold)return'The train reached Goldstone';
      const tail=T.d+T.n*80+12+44;if(r.d>tail)return'You fell off the back of the train';
      return r.d-T.d<70},
-    txtf(){const T=this.T;if(!T)return'';const km=Math.max(0,(T.d-(this.gold||0))/1000),left=(this.list||[]).filter(p=>p.st!=='down').length;
-     return'Run along the wagons to the engine · Goldstone in '+km.toFixed(1)+' km'+(left?' · '+left+" of Silas's men":'')+' · keep to the middle'},
+    txtf(){const T=this.T;if(!T)return'';const km=fmtDist(Math.max(0,T.d-(this.gold||0))*MPU,1),left=(this.list||[]).filter(p=>p.st!=='down').length;
+     return'Run along the wagons to the engine · Goldstone in '+km+(left?' · '+left+" of Silas's men":'')+' · keep to the middle'},
     done(){}},
    /* Eddy's note: the brake's been cut and the line ahead is torn up, so get off before she derails */
    {k:'fn',jump:1,enter(s){const T=M.mtrain;s.T=T;s.gold=goldD();T.v=Math.max(T.v,290);const room=(T.d-s.gold-150)/T.v;s.lim=Math.round(clamp(10*DIFF.time,4,Math.max(4,room)));s.dd=Math.max(s.gold+50,T.d-T.v*s.lim);s.el=0;s.edge=0;
@@ -3501,7 +3504,7 @@ MIS.push(
      M.a7lava={f:0,to:{x:c.x,y:c.y}};M.a6ash=1;s.crowd=[];a7crowd(s);bigMsg('TREMORS','Three busloads to Redwell','#ff8a5a',2.4)},
     tgt(){if(P.car!==M.ref&&M.ref)return{x:M.ref.x,y:M.ref.y,car:1};return this.load?this.drop:this.stop},
     upd(s,dt){const b=M.ref;if(!b||b.dead)return'The coach got wrecked';s.el+=dt;M.a7lava.f=clamp(s.el/s.tot,0,1);
-     if(M.a7lava.f>=1&&s.trip<3)return'The lava cut the road before the last trip';
+     if(M.a7lava.f>=1&&!(s.trip===2&&s.load))return'The lava cut the road before the last trip';
      for(const p of s.pools){if(hyp(b.x-p.x,b.y-p.y)<p.r+b.l*.3){b.hp-=7*DIFF.dmg*dt;if(Math.random()<dt*6)part(b.x+R(-14,14),b.y+R(-14,14),R(-30,30),R(-60,-20),.6,R(3,6),'#ffb02e','ember')}}
      if(Math.random()<.4)part(cam.x+R(-500,500),cam.y+R(-400,400),R(-20,20),R(30,60),R(1.5,2.5),R(2,4),'#8a8580','dust');
      const at=s.load?s.drop:s.stop,near=P.car===b&&hyp(b.x-at.x,b.y-at.y)<(s.load?110:80)&&Math.abs(b.spd||0)<45;
@@ -3515,7 +3518,7 @@ MIS.push(
        callSay([['Vale',s.trip===1?"(on the radio) The lava's on the road behind you. Keep to the edges.":"(on the radio) Last lot, Dez! It's nearly at the stop!",'worried']])}}
      return false},
     txtf(){const left=Math.max(0,Math.ceil(this.tot*(1-(M.a7lava?M.a7lava.f:0))));
-     return(P.car!==M.ref?'Get back in the coach':this.load?'Drive the people down to Redwell':'Pick up the next load at the Caldor Springs bus stop')+' · trip '+Math.min(3,(this.trip||0)+1)+' of 3 · lava at the stop in '+left+'s · coach '+Math.max(0,Math.round(M.ref?M.ref.hp/M.ref.max*100:0))+'%'},
+     return(P.car!==M.ref?'Get back in the coach':this.load?'Drive the people down to Redwell':'Pick up the next load at the Caldor Springs bus stop')+' · trip '+Math.min(3,(this.trip||0)+1)+' of 3'+(this.trip===2&&this.load?'':' · lava at the stop in '+left+'s')+' · coach '+Math.max(0,Math.round(M.ref?M.ref.hp/M.ref.max*100:0))+'%'},
     done(){for(const p of this.crowd||[])p.rm=true;M.a7lava=null;M.a7pools=null;M.a6ash=0}},
    {k:'talk',lines:[['Vale',"(on the radio) That's everyone. Every single one. Thank you.",''],['Dez',"Where are you?"],
     ['Vale',"(on the radio) Heading for the salt flats with Hollis. Fred says she can fly us out from the old strip, if the ash lets her.",'worried'],['Dez',"Then I'll meet you there."]]}]}},
@@ -3559,9 +3562,9 @@ MIS.push(
     ['Calloway',"The whole country has ash in its hair. Listen. I have Pratt's file and Silas's ledgers, and I can't touch him while he owns the courts.",'angry'],
     ['Calloway',"But he's running. Six armoured trucks with every dollar he owns, heading for a ship at Marrin Bay.",''],
     ['Calloway',"Stop that convoy with his money in it, and I can make it stick.",'smirk'],['Dez',"I'll need a fast car."],['Calloway',"Behind the signal box. Don't crash it. It's evidence.",'smirk']],
-    {done(){const q=nearestLand(y.x+60,y.y-40,220);const c=mkCar('sports',q.x,q.y,0,null,'#1d3557');c.keep=true;c.mis=true;(M.refs=M.refs||[]).push(c);M.a7fast=c}}),
+    {done(){const q=nearestLand(y.x+60,y.y-40,220);const c=mkCar('sports',q.x,q.y,0,null,'#1d3557');c.keep=true;c.mis=true;c.hp*=2.4;c.max=c.hp;c.armor=.22;(M.refs=M.refs||[]).push(c);M.a7fast=c}}),
    {k:'car',txt:'Get in the fast car behind the signal box',get at(){return M.a7fast?{x:M.a7fast.x,y:M.a7fast.y}:y}},
-   {k:'fn',fight:1,enter(s){s.L=convoyRoute();s.len=a7len(s.L);s.v=TY.armored.max*.5*DIFF.race;s.trucks=[];const lead=s.len*.3;
+   {k:'fn',fight:1,enter(s){s.L=convoyRoute();s.len=a7len(s.L);s.v=TY.armored.max*.5*DIFF.race;s.trucks=[];const lead=s.len*.15;
      for(let k=0;k<6;k++){const d=lead-k*150,q=a7along(s.L,d);const c=mkCar('armored',q.x,q.y,q.a,null,'#4a4e58');c.keep=true;c.mis=true;c.noEnter=1;c.hp=c.max=300*DIFF.eHp;c.cv={d,stop:0,guards:[],clear:0};s.trucks.push(c)}
      M.refs=s.trucks.slice();M.a7conv=s.trucks;bigMsg('THE CONVOY','Stop all six trucks before Marrin Bay','#ffc93c',2.6);callSay([['Calloway',"(on the radio) They're on the Red Spine, heading west. Tyres first, then the guards.",'']],1)},
     tgt(){let b=null,bd=1e9;const tp=P.car||P;for(const c of this.trucks||[]){if(c.cv.clear)continue;const g=a7live(c.cv.guards);const t=g.length?g[0]:c;const d=hyp(t.x-tp.x,t.y-tp.y);if(d<bd){bd=d;b={x:t.x,y:t.y}}}return b},
@@ -3575,7 +3578,7 @@ MIS.push(
       if(cv.clear)cleared++}
      a7allies(s,dt);return cleared>=6},
     txtf(){const t=this.trucks||[],n=t.filter(c=>c.cv.clear).length,run=t.filter(c=>!c.cv.stop);let lead=0;for(const c of run)lead=Math.max(lead,c.cv.d);
-     return'Stop the convoy · '+n+' of 6 trucks cleared'+(run.length?' · lead truck '+Math.max(0,(this.len-lead)/1000).toFixed(1)+' km from Marrin Bay · shoot the tyres':' · clear the guards')},
+     return'Stop the convoy · '+n+' of 6 trucks cleared'+(run.length?' · lead truck '+fmtDist(Math.max(0,this.len-lead)*MPU,1)+' from Marrin Bay · shoot the tyres':' · clear the guards')},
     done(){M.a7conv=null;M.a7ally=null;for(const c of this.trucks||[]){c.keep=false;c.mis=false}for(const a of this.allies||[]){a.c.rm=true;const i=cars.indexOf(a.c);if(i>=0)cars.splice(i,1)}}},
    {k:'talk',lines:[['Calloway',"(on the radio) Six trucks. Forty million dollars, give or take. Ledgers, money, and a ship's captain who's talking already.",'smile'],
     ['Calloway',"(on the radio) It sticks now, Halloran. All of it. But Silas has gone back to Port Solano. To Viper Tower.",''],
@@ -3697,7 +3700,8 @@ function a7pentSet(s){const r=R7.pent;M.a7pent=s;R7.pent.exit={x:r.x+r.w-40,y:r.
  s.silas=xTrack(mkPed(r.x+r.w*.7,r.y+120,{gang:true,boss:true,armed:true,st:'idle',keep:true,mis:true,hp:120*DIFF.eHp,max:120*DIFF.eHp,name:'SILAS',...SILAS5,rng:340,xu:a3gunU}));
  shake=Math.max(shake||0,12);sfx('crash',1);for(let k=0;k<40;k++)part(r.x+R(0,r.w),r.y+10,R(-80,80),R(40,220),R(.5,1.1),R(2,5),'#d8e6f0','spark');
  bigMsg('THE WINDOWS BLOW IN','Silas and his last six bodyguards','#d7263d',2.4)}
-function a7silasRun(p,dt){if(p.st==='down')return;const ex=R7.pent.exit;a3walk(p,ex,70,dt,0)}
+/* he shouts first and covers himself for four seconds, so there is time to get to him */
+function a7silasRun(p,dt){if(p.st==='down')return;p.bolt=(p.bolt===undefined?4:p.bolt)-dt;if(p.bolt>0){a3gunU(p,dt);return}const ex=R7.pent.exit;a3walk(p,ex,70,dt,0)}
 /* back to Dez once the tower is done */
 function t7asDez(){if(A5ME.n==='Monty'&&typeof MONTY!=='undefined'&&MONTY&&!MONTY.rm){a7fixLook();for(const k of['shirt','hair','hs','skin']){const v=P[k];P[k]=MONTY[k];MONTY[k]=v}A5ME.n='Dez';MONTY.kname='MONTY'}}
 
@@ -3734,7 +3738,7 @@ function stepEnter(){const s=M.steps[M.si];const keep=!s.time&&s.add?(M.timer||0
 function cleanup(){if(M.ref)M.ref.keep=false;if(M.refs)for(const c of M.refs){c.keep=false;c.mis=false}if(M.gangs)for(const p of M.gangs){p.keep=false;p.mis=false}if(M.npc)M.npc.rm=true;M.npc=null;if(M.tail){M.tail.keep=false}
  if(M.racers)for(const c of M.racers){c.keep=false;c.mis=false;if(c.ai)c.ai.mode='traffic'}if(M.mtrain){const k=TRAINS.indexOf(M.mtrain);if(k>=0)TRAINS.splice(k,1)}if(M.tony){M.tony.rm=true;M.tony=null}
  TALK.on=false;CUT.on=false;M.act=null;M.ref=null;M.refs=null;M.gangs=null;M.tail=null;M.timer=null;M.hostiles=0;M.hint=false;M.racers=null;M.mtrain=null;M.got=null;for(const c of cars)if(c.mis||c.hostile){c.hostile=false;c.mis=false}}
-function failMission(why,quiet){if(!M.act)return;const ps=M.act.ps||M.act.fred;cleanup();if(ps)fredGone();M.cool=true;if(!quiet){bigMsg('MISSION FAILED',why,'#ff5a36',3);sfx('fail')}else toast('Mission failed: '+why,'#ff8a7a');if(ps&&inPS(P.x,P.y))psBail()}
+function failMission(why,quiet){if(!M.act)return;const ps=M.act.ps||M.act.fred;if(M.gangs)for(const p of M.gangs)p.rm=true;cleanup();if(ps)fredGone();M.cool=true;if(!quiet){bigMsg('MISSION FAILED',why,'#ff5a36',3);sfx('fail')}else toast('Mission failed: '+why,'#ff8a7a');if(ps&&inPS(P.x,P.y))psBail()}
 /* failing in Australia flies you home */
 function psBail(){const A=airportOf('ivc');setTimeout(()=>{if(state!=='play')return;if(P.car){P.car.driver=null;P.car=null}P.x=A.door.x;P.y=A.door.y+40;cam.x=P.x;cam.y=P.y;toast('You caught the next flight home','#9fd0ff')},1600)}
 function passMission(){const m=M.act;P.cash+=m.pay;cleanup();M.idx++;sfx('pass');if(m.ps||m.auto||m.fred)fredGone();if(m.ps){P.found['Port Solano']=1;toast('Flights to Port Solano are now open at the airports','#9fd0ff')}if(M.idx>=MIS.length||M.idx===ACT_BREAK||M.idx===ACT_BREAK2||(typeof ACT_BREAK3!=='undefined'&&M.idx===ACT_BREAK3)||(typeof ACT_BREAK4!=='undefined'&&M.idx===ACT_BREAK4)||(typeof ACT_BREAK5!=='undefined'&&M.idx===ACT_BREAK5)){startEnding();return}
@@ -3934,7 +3938,8 @@ function gpsTargets(){const boat=P.car&&TY[P.car.t].boat;let main=null,way=null;
  else if(P.way)main={x:P.way.x,y:P.way.y,kind:'way',name:P.way.name};
  else{const t=objTarget();if(t&&t.giver)main={x:t.x,y:t.y,kind:'contact'}}
  return{main,way,boat}}
-function gpsBuild(T,boat){const fly=P.car&&TY[P.car.t].fly;
+function gpsBuild(T,boat){const fly=P.car&&TY[P.car.t].fly,bs=T.kind==='mission'&&M.act&&M.steps[M.si],cp=bs&&bs.cps&&bs.cps[bs.i];
+ if(cp&&bs.bi>0&&!fly)return{pts:[[P.x,P.y],...cp.by.slice(bs.bi).map(q=>[q.x,q.y])],T,key:T.x+','+T.y};
  if(fly||inPS(P.x,P.y)!==inPS(T.x,T.y))return{pts:[[P.x,P.y],[T.x,T.y]],straight:1,T,key:T.x+','+T.y};
  if(boat){const key=Math.round(T.x)+','+Math.round(T.y);if(!WPJ||WPJ.key!==key)wpStart(P.x,P.y,T.x,T.y,key);wpStep(9000);if(WPJ&&WPJ.done&&WPJ.path)return{pts:[[P.x,P.y],...WPJ.path.slice(1)],boat:1,T,key};return{pts:[[P.x,P.y],[T.x,T.y]],straight:1,boat:1,T,key}}
  const a=P.car&&Math.abs(P.car.spd)>30?(P.car.spd>0?P.car.a:P.car.a+PI):undefined,r=routeTo(P.x,P.y,a,T.x,T.y);
@@ -6556,7 +6561,9 @@ function elev(x,y){let fx=x/ELS,fy=y/ELS;if(fx<0||fy<0||fx>=ELW-1||fy>=ELH-1)ret
 /* how high a point is lifted on screen, in the same units as a building's height */
 function gz(x,y){return GGH.on?elev(x,y)*ZK:0}
 /* rise per unit of ground along a direction (0.3 is a 30% grade) */
-function ggGrade(x,y,ux,uy){if(!GGH.on)return 0;const h=24;return(elev(x+ux*h,y+uy*h)-elev(x-ux*h,y-uy*h))/(2*h)}
+/* the Blackwater cell block has a level floor: the cliff outside must not slow you down in there */
+function a5level(x,y){const F=M.a5F;return!!(F&&F.kind==='prison'&&Math.abs(x-F.x)<F.w/2+16&&Math.abs(y-F.y)<F.h/2+16)}
+function ggGrade(x,y,ux,uy){if(!GGH.on||a5level(x,y))return 0;const h=24;return(elev(x+ux*h,y+uy*h)-elev(x-ux*h,y-uy*h))/(2*h)}
 function ggSlopeVec(x,y){if(!GGH.on)return[0,0];const h=24;return[(elev(x+h,y)-elev(x-h,y))/(2*h),(elev(x,y+h)-elev(x,y-h))/(2*h)]}
 
 /* ---------- drawing the raised ground ---------- */
@@ -7273,7 +7280,7 @@ Object.assign(CAST,{
  Sasha:{tag:'#4f86b5',skin:'#f1c8a4',eye:'#3f6b8a',brow:'#9a6a3a',hair:'#d9a95b',hs:'long',top:'jacket',col:'#ffffff',jacket:'#4f86b5',lip:'#c0505a',lash:1,fem:1,jaw:.86,ph:3.7},
  Fergus:{tag:'#b5532f',skin:'#f4cfb5',eye:'#3a6a3a',brow:'#b5532f',hair:'#c4552b',hs:'side',beard:'short',top:'tee',col:'#1f3d7a',jaw:1,ph:4.4}});
 const CALL={q:[],cur:null,t:0,cool:0,free:150,chatT:6,wanted:0};
-function callSay(lines,delay){if(!lines||!lines.length)return;CALL.q.push(...lines.map((l,i)=>({who:l[0],txt:l[1],ex:l[2]||'',wait:i===0?(delay||0):.35})))}
+function callSay(lines,delay){if(!lines||!lines.length)return;CALL.q.push(...lines.map((l,i)=>({who:l[0],txt:l[1].replace(/^\((on the phone|on the burner|on the radio|over the [a-z ]*speakers?)\)\s*/i,''),ex:l[2]||'',wait:i===0?(delay||0):.35})))}
 function callBusy(){return !!(CALL.cur||CALL.q.length)}
 function callUpd(dt){if(state!=='play')return;
  if(TALK.on||CUT.on||menu||mapOpen)return;
@@ -9405,9 +9412,9 @@ const STRAT={
  'Last Ferry'(s,I){if(s.k!=='fn'||!s.spots)return;I.veh='foot';I.fight='none';I.custom=ferryBot},
  'The Keeper'(s,I){if(s.k!=='fn'||!s.L)return;I.veh='foot';I.custom=keeperBot},
  'Pump House'(s,I){if(s.k==='go'){I.veh='foot';return}if(s.k!=='fn')return;I.veh='foot';I.fight='none';if(s.R)I.custom=climbBot;else if(s.sw)I.custom=pumpBot},
- 'Blackwater'(s,I){if(s.k!=='fn')return;I.veh='foot';if(s.goal){I.fight='none';I.custom=blackBot}else if(s.monty){I.foes=(s.list||[]).filter(alive).filter(p=>D(p,P)<320);I.engage=320;I.strafe=false;const m=s.monty;
+ 'Blackwater'(s,I){if(s.k==='go'){I.veh='foot';return}if(s.k!=='fn')return;I.veh='foot';if(s.goal){I.fight='none';I.custom=blackBot}else if(s.monty){I.foes=(s.list||[]).filter(alive).filter(p=>D(p,P)<320);I.engage=320;I.strafe=false;const m=s.monty;
    if(D(m,P)>90){I.to={x:m.x,y:m.y};I.r=30;I.foes=I.foes.filter(p=>D(p,P)<200)}else{I.to=s.exit;I.r=8}I.stop=false}},
- 'Turn Back'(s,I){if(s.k==='go'){I.veh='ref';I.fight='none'}if(s.k==='fn'&&s.f){I.veh='foot';I.fight='none';I.to=s.f;I.r=10;I.stop=true;I.still=true}},
+ 'Turn Back'(s,I){if(s.k==='go'){I.veh='ref';I.fight='none'}if(s.k==='fn'&&s.f){I.veh='foot';I.fight='none';I.to=s.f;I.r=0;I.stop=true;I.still=true}},
  'Hold the Light'(s,I){if(s.k!=='fn'||!s.lamp)return;I.veh='foot';const L=s.lamp;const near=(s.list||[]).filter(alive).filter(p=>hyp(p.x-L.x,p.y-L.y)<520);
   I.foes=near;I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,L);const low=!(P.ammo[1]>6||P.ammo[2]>10);
   if(low&&(M.a5ct||0)<=0){I.foes=[];I.to=s.crate;I.r=10;I.stop=false}else if(!near.length){I.to={x:L.x,y:L.y+50};I.r=30}},
@@ -9422,11 +9429,15 @@ const STRAT={
  'Monsoon'(s,I){if(s.k==='fn'&&s.fred){I.veh='foot';const f=s.fred;I.foes=(s.list||[]).filter(alive).filter(p=>D(p,f)<460||D(p,P)<300);I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,f);if(!I.foes.length){I.to=s.pl;I.r=20;I.stop=true}}
   if(s.k==='fn'&&s.foes){I.custom=planeBot}},
  'Show the Books'(s,I){if(s.k==='fn'&&s.crew){I.veh='foot';I.custom=tableBot}},
- /* the patrol boats: shoot the one nearest Dolly's boat */
- 'Harbour Lights'(s,I){if(s.k!=='fn'||!s.pb)return;I.veh='ref';I.fight='car';const Dl=s.dolly,live=s.pb.filter(c=>!c.dead&&!c.sunk&&!c.gone&&c.hp>0);I.cfoes=live;
-  let b=null,bd=1e9;for(const c of live){const d=hyp(c.x-Dl.x,c.y-Dl.y);if(d<bd){bd=d;b=c}}if(b){I.follow={o:b,near:120,far:240};I.shootCar=b}else{I.to={x:Dl.x,y:Dl.y};I.r=150}},
- /* the penthouse: bodyguards first, then run Silas down when he makes for the roof stairs */
- 'The Big Boss'(s,I){if(s.k!=='fn'||!s.silas||!s.ready)return;const S=s.silas;if(s.run&&S.st!=='down'){I.veh='foot';I.foes=[S];I.engage=9e3;I.pick=()=>S;I.strafe=false;I.to={x:S.x,y:S.y};I.r=40}}};
+ 'Tremors'(s,I){if(s.k==='fn'&&s.L){PB.A.timer0=200;I.veh='ref';I.fight='none';I.r=40;I.stop=true}},
+ 'The Convoy'(s,I){if(s.k==='car'&&M.a7fast&&!M.a7fast.dead){I.wantCar=M.a7fast;return}if(s.k!=='fn'||!s.trucks)return;PB.A.timer0=200;
+  const open=s.trucks.filter(c=>!c.cv.clear),g=open.flatMap(c=>a7live(c.cv.guards)),ng=nearest(g),nt=nearest(open.filter(c=>!c.cv.stop)),e=s.L[s.L.length-1];I.veh='car';I.fight='guns';I.foes=g;I.engage=260;
+  if(ng&&(!nt||D(ng,P)<500)){I.to={x:ng.x,y:ng.y};I.r=110;I.stop=true}else if(nt&&D(nt,P)<450){I.follow={o:nt,near:70,far:220};I.shootCar=nt;I.cfoes=[nt]}else{I.to={x:e.x,y:e.y};I.r=60;I.stop=false}},
+ 'Harbour Lights'(s,I){if(s.k!=='fn'||!s.pb)return;const live=s.pb.filter(c=>!c.dead&&!c.sunk&&c.hp>0&&!c.gone),t=nearest(live);I.veh='ref';I.fight='car';I.cfoes=live;
+  if(t){I.follow={o:t,near:90,far:220};I.shootCar=t}else{I.to={x:s.dolly.x,y:s.dolly.y};I.r=150}},
+ 'The Big Boss'(s,I){if(s.k!=='fn'||!s.silas||!s.ready)return;I.veh='foot';I.fight='guns';I.engage=9e3;I.foes=a7live(s.list);if(s.run)I.custom=silasBot}};
+/* The Big Boss: once Silas makes for the stairs, forget the bodyguards and run at him, shooting */
+function silasBot(s,I){const A=PB.A,f=s.silas,d=D(f,P);if(A.foe!==f){A.foe=f;A.react=PB.S.react}P.w=bestGun()||0;navFoot(f,50,{sprint:true});aimAt(f);if(A.react<=0&&d<PB.S.range&&los(P.x,P.y,f.x,f.y))mDown=true}
 /* the Iron Crown safe: reach it out of the torches, then stop the needle in the green */
 function safeBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40),t=s.safe,d=D(t,P);
  if(d>18){if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,6,{watch,walk:d<40});return}
@@ -9442,9 +9453,9 @@ function rideBot(s,I){const A=PB.A,T=s.T,goal=a6trainPt(T.d+10,0);const foes=(s.
 function pitBot(s,I){const C=s.C,k=s.kc,c=P.car;if(!c||c!==M.ref){getIn(M.ref);return}
  const pk=(x,y,r)=>{const a=Math.atan2(y-C.y,x-C.x),rr=Math.max(r,hyp(x-C.x,y-C.y));return{x:C.x+Math.cos(a)*rr,y:C.y+Math.sin(a)*rr}};
  if(k.stopped){navCar({x:k.x,y:k.y},180,{stop:true});return}
- const t=pk(k.x+(k.vx||0)*.35,k.y+(k.vy||0)*.35,C.rr-40),here=hyp(c.x-C.x,c.y-C.y);let to=t;
- const a=Math.atan2(c.y-C.y,c.x-C.x);/* the cracks only give way inside the rim, so ride Kessler's own lane */
- if(here<C.rr-10)to=pk(c.x,c.y,C.rr+80);steerCar(c,to,{},1e9,0)}
+ const t=pk(k.x+(k.vx||0)*.35,k.y+(k.vy||0)*.35,C.rr+20),here=hyp(c.x-C.x,c.y-C.y);let to=t;
+ const a=Math.atan2(c.y-C.y,c.x-C.x);for(const g of s.segs){if(!g.st)continue;const da=Math.abs(ad(a+.35,g.a0+TAU/24));if(da<TAU/18){to=pk(t.x,t.y,C.rr);break}}
+ if(here<C.rr-35)to=pk(c.x,c.y,C.rr+40);steerCar(c,to,{},1e9,0)}
 /* the airboat race: full throttle buoy to buoy, cut the corner, swerve round crocs */
 function raceBot(s,I){const c=P.car;if(!c||c!==M.ref){getIn(M.ref);return}
  const b=s.L[Math.min(s.bi,s.L.length-1)],b2=s.L[Math.min(s.bi+1,s.L.length-1)],near=D(b,c)<170&&b2!==b;let to=near?{x:b.x*.4+b2.x*.6,y:b.y*.4+b2.y*.6}:{x:b.x,y:b.y};
@@ -12405,7 +12416,7 @@ if(L.length){
  if(ST.length&&typeof pmapDraw==='function'){const _p2=pmapDraw;pmapDraw=function(mp){try{ctx.fillStyle='#e8d3a0';for(const q of ST){if(typeof fogSeen==='function'&&!fogSeen(q.x,q.y))continue;const[a,b]=mp(q.x,q.y);ctx.beginPath();ctx.arc(a,b,1.6,0,TAU);ctx.fill()}}catch(e){}_p2(mp)}}
  const _ca=coldAt;coldAt=function(x,y){for(const m of L)if(m.k!=='spire'&&Math.abs(x-m.x)<m.R+400&&hyp(x-m.x,y-m.y)<m.R+400)return 0;return _ca(x,y)};
 }
-const EASE=new Set(['Static','Tram Lines','Blackwater','Iron Crown','The Pit','The Convoy','Harbour Lights','The Big Boss','Road Train','Wiretap','The Books']);
+const EASE=new Set(['Static','Blackwater','Iron Crown','The Pit','The Convoy','The Big Boss','Road Train','Wiretap']);
 const K={time:1.3,eN:.75,eHp:.8,eAcc:.8,crime:.8,lose:.85,cops:.8,dmg:.7,race:.92};
 const miss=[...EASE].filter(n=>!MIS.some(m=>m.n===n));if(miss.length)console.warn('ease12c: no mission named',miss.join(', '));
 const base=()=>DIFFS[DIFFK]||DIFFS.normal;
@@ -12915,16 +12926,15 @@ if(bw){const o=bw.steps;bw.steps=function(){const L=o.apply(this,arguments);
   s.enter=function(st){if(P.car){outOfCar();F27.bwOut=(F27.bwOut||0)+1;try{toast('You leave the car outside and go in on foot','#c9a0ff')}catch(e){}}return oe.apply(this,arguments)};
   s.upd=function(st,dt){if(P.car){outOfCar();try{toast('No driving in the cell block','#c9a0ff')}catch(e){}}return ou.apply(this,arguments)}}
  return L}}
-/* The Big Boss: when Silas runs, the marker points at him, he gets a warning shout first, and he runs slower so you can catch him */
+/* The Big Boss: when Silas runs, the marker points at him and a warning shows. His 4-second shout and his run come from a7silasRun */
 if(bb){const o=bb.steps;bb.steps=function(){const L=o.apply(this,arguments);
  const s=L.find(q=>q.k==='fn'&&q.hold&&q.fight);if(!s)return L;
  const ot=s.tgt,ou=s.upd;
  s.tgt=function(){const S=this.silas;if(this.run&&S&&S.st!=='down')return{x:S.x,y:S.y};return ot.apply(this,arguments)};
  s.upd=function(st,dt){const was=st.run,r=ou.apply(this,arguments);
-  const S=st.silas;if(st.run&&!was&&S){S.xu=bbRun;F27.bbRun=(F27.bbRun||0)+1;try{bigMsg('SILAS IS RUNNING','Stop him before the roof stairs','#ff8a7a',2.2)}catch(e){}}
+  const S=st.silas;if(st.run&&!was&&S){F27.bbRun=(F27.bbRun||0)+1;try{bigMsg('SILAS IS RUNNING','Stop him before the roof stairs','#ff8a7a',2.2)}catch(e){}}
   return r};
  return L}}
-function bbRun(p,dt){if(p.st==='down')return;const ex=R7.pent.exit;a3walk(p,ex,40,dt,0)}
 console.log('fix27: ready',!!bw,!!bb);
 })();
 </script>

@@ -14,7 +14,7 @@ if(L.length){
  if(ST.length&&typeof pmapDraw==='function'){const _p2=pmapDraw;pmapDraw=function(mp){try{ctx.fillStyle='#e8d3a0';for(const q of ST){const[a,b]=mp(q.x,q.y);ctx.beginPath();ctx.arc(a,b,1.6,0,TAU);ctx.fill()}}catch(e){}_p2(mp)}}
  const _ca=coldAt;coldAt=function(x,y){for(const m of L)if(m.k!=='spire'&&Math.abs(x-m.x)<m.R+400&&hyp(x-m.x,y-m.y)<m.R+400)return 0;return _ca(x,y)};
 }
-const EASE=new Set(['Static','Tram Lines','Blackwater','Iron Crown','The Pit','The Convoy','Harbour Lights','The Big Boss','Road Train','Wiretap','The Books']);
+const EASE=new Set(['Static','Blackwater','Iron Crown','The Pit','The Convoy','The Big Boss','Road Train','Wiretap']);
 const K={time:1.3,eN:.75,eHp:.8,eAcc:.8,crime:.8,lose:.85,cops:.8,dmg:.7,race:.92};
 const miss=[...EASE].filter(n=>!MIS.some(m=>m.n===n));if(miss.length)console.warn('ease12c: no mission named',miss.join(', '));
 const base=()=>DIFFS[DIFFK]||DIFFS.normal;
