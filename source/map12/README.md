@@ -18,6 +18,10 @@ It was made from the v1.6 + D-pad `index.html` in these steps, each a script app
    keep off the landmarks, no cold on the red centre hills, towers split by a thin gap drawn as one building,
    the Table Hills moved clear of the salt flat, more detail in Starfall Crater, landmark names hidden until visited.
 6. `notrails25.js`: the old hidden 4WD trails from Southern Legacy are taken out.
-7. `life12.js` (last): people at the big places, stops at the new roadhouses, the version on the pause card.
+7. `fix27.js` (with bot changes in `source/playbot.js`): Blackwater's blackout always starts on foot at Mack's tunnel
+   (no driving in the cell block), and in The Big Boss the marker points at Silas when he runs, with a warning, and he runs slower.
+   The playtest bot now shoots patrol boats in Harbour Lights, rams Kessler in The Pit, leaves the van in Blackwater
+   and chases Silas when he runs.
+8. `life12.js` (last): people at the big places, stops at the new roadhouses, the version on the pause card.
 
 The scripts read their inputs from the paths at their top, so point those at your own copies to run them again.

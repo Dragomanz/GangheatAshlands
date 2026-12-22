@@ -210,7 +210,12 @@ const STRAT={
  'Croc Country'(s,I){if(s.k==='fn'&&s.L){I.veh='ref';I.fight='none';I.custom=raceBot}},
  'Monsoon'(s,I){if(s.k==='fn'&&s.fred){I.veh='foot';const f=s.fred;I.foes=(s.list||[]).filter(alive).filter(p=>D(p,f)<460||D(p,P)<300);I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,f);if(!I.foes.length){I.to=s.pl;I.r=20;I.stop=true}}
   if(s.k==='fn'&&s.foes){I.custom=planeBot}},
- 'Show the Books'(s,I){if(s.k==='fn'&&s.crew){I.veh='foot';I.custom=tableBot}}};
+ 'Show the Books'(s,I){if(s.k==='fn'&&s.crew){I.veh='foot';I.custom=tableBot}},
+ /* the patrol boats: shoot the one nearest Dolly's boat */
+ 'Harbour Lights'(s,I){if(s.k!=='fn'||!s.pb)return;I.veh='ref';I.fight='car';const Dl=s.dolly,live=s.pb.filter(c=>!c.dead&&!c.sunk&&!c.gone&&c.hp>0);I.cfoes=live;
+  let b=null,bd=1e9;for(const c of live){const d=hyp(c.x-Dl.x,c.y-Dl.y);if(d<bd){bd=d;b=c}}if(b){I.follow={o:b,near:120,far:240};I.shootCar=b}else{I.to={x:Dl.x,y:Dl.y};I.r=150}},
+ /* the penthouse: bodyguards first, then run Silas down when he makes for the roof stairs */
+ 'The Big Boss'(s,I){if(s.k!=='fn'||!s.silas||!s.ready)return;const S=s.silas;if(s.run&&S.st!=='down'){I.veh='foot';I.foes=[S];I.engage=9e3;I.pick=()=>S;I.strafe=false;I.to={x:S.x,y:S.y};I.r=40}}};
 /* the Iron Crown safe: reach it out of the torches, then stop the needle in the green */
 function safeBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40),t=s.safe,d=D(t,P);
  if(d>18){if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,6,{watch,walk:d<40});return}
@@ -226,8 +231,8 @@ function rideBot(s,I){const A=PB.A,T=s.T,goal=a6trainPt(T.d+10,0);const foes=(s.
 function pitBot(s,I){const C=s.C,k=s.kc,c=P.car;if(!c||c!==M.ref){getIn(M.ref);return}
  const pk=(x,y,r)=>{const a=Math.atan2(y-C.y,x-C.x),rr=Math.max(r,hyp(x-C.x,y-C.y));return{x:C.x+Math.cos(a)*rr,y:C.y+Math.sin(a)*rr}};
  if(k.stopped){navCar({x:k.x,y:k.y},180,{stop:true});return}
- const t=pk(k.x+(k.vx||0)*.35,k.y+(k.vy||0)*.35,C.rr+20),here=hyp(c.x-C.x,c.y-C.y);let to=t;
- const a=Math.atan2(c.y-C.y,c.x-C.x);for(const g of s.segs){if(!g.st)continue;const da=Math.abs(ad(a+.35,g.a0+TAU/24));if(da<TAU/18){to=pk(t.x,t.y,C.rr+90);break}}
+ const t=pk(k.x+(k.vx||0)*.35,k.y+(k.vy||0)*.35,C.rr-40),here=hyp(c.x-C.x,c.y-C.y);let to=t;
+ const a=Math.atan2(c.y-C.y,c.x-C.x);/* the cracks only give way inside the rim, so ride Kessler's own lane */
  if(here<C.rr-10)to=pk(c.x,c.y,C.rr+80);steerCar(c,to,{},1e9,0)}
 /* the airboat race: full throttle buoy to buoy, cut the corner, swerve round crocs */
 function raceBot(s,I){const c=P.car;if(!c||c!==M.ref){getIn(M.ref);return}
@@ -273,7 +278,7 @@ function climbBot(s,I){const R=s.R,B=s.B,A=PB.A;if(A.clS!==s){A.clS=s;A.clT=0}
 function pumpBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40);let t=null,bd=1e9;for(let i=0;i<3;i++){if(s.on[i])continue;const d=D(s.sw[i],P);if(d<bd){bd=d;t=s.sw[i]}}if(!t)return;
  const d=D(t,P);if(d<14){if(coneCost(P.x,P.y,watch,.2)>0&&s.p<1.4)hide(watch);return}if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,5,{watch,walk:d<40})}
 /* the cell block in the dark */
-function blackBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40),t=s.goal,d=D(t,P);if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,8,{watch,walk:d<40})}
+function blackBot(s,I){if(P.car){wantFoot();return}const watch=guardWatch(M.a5guards,115,.42,40),t=s.goal,d=D(t,P);if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,8,{watch,walk:d<40})}
 /* the cellars: keep out of the torches and well away from the dogs, copy, then take the stairs */
 function cellarBot(s,I){const watch=guardWatch(M.a4guards,115,.42,40).concat((M.a4dogs||[]).filter(d=>!d.rm).map(d=>({x:d.x+(d.vx||0)*.6,y:d.y+(d.vy||0)*.6,a:0,r:82,half:PI,pad:14,near:0,m:0})));
  const t=s.copied?s.stairs:s.ledger,d=D(t,P);if(!s.copied&&d<14){if(coneCost(P.x,P.y,watch,.2)>0)hide(watch);return}

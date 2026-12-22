@@ -9421,7 +9421,12 @@ const STRAT={
  'Croc Country'(s,I){if(s.k==='fn'&&s.L){I.veh='ref';I.fight='none';I.custom=raceBot}},
  'Monsoon'(s,I){if(s.k==='fn'&&s.fred){I.veh='foot';const f=s.fred;I.foes=(s.list||[]).filter(alive).filter(p=>D(p,f)<460||D(p,P)<300);I.engage=9e3;I.strafe=false;I.pick=l=>nearest(l,f);if(!I.foes.length){I.to=s.pl;I.r=20;I.stop=true}}
   if(s.k==='fn'&&s.foes){I.custom=planeBot}},
- 'Show the Books'(s,I){if(s.k==='fn'&&s.crew){I.veh='foot';I.custom=tableBot}}};
+ 'Show the Books'(s,I){if(s.k==='fn'&&s.crew){I.veh='foot';I.custom=tableBot}},
+ /* the patrol boats: shoot the one nearest Dolly's boat */
+ 'Harbour Lights'(s,I){if(s.k!=='fn'||!s.pb)return;I.veh='ref';I.fight='car';const Dl=s.dolly,live=s.pb.filter(c=>!c.dead&&!c.sunk&&!c.gone&&c.hp>0);I.cfoes=live;
+  let b=null,bd=1e9;for(const c of live){const d=hyp(c.x-Dl.x,c.y-Dl.y);if(d<bd){bd=d;b=c}}if(b){I.follow={o:b,near:120,far:240};I.shootCar=b}else{I.to={x:Dl.x,y:Dl.y};I.r=150}},
+ /* the penthouse: bodyguards first, then run Silas down when he makes for the roof stairs */
+ 'The Big Boss'(s,I){if(s.k!=='fn'||!s.silas||!s.ready)return;const S=s.silas;if(s.run&&S.st!=='down'){I.veh='foot';I.foes=[S];I.engage=9e3;I.pick=()=>S;I.strafe=false;I.to={x:S.x,y:S.y};I.r=40}}};
 /* the Iron Crown safe: reach it out of the torches, then stop the needle in the green */
 function safeBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40),t=s.safe,d=D(t,P);
  if(d>18){if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,6,{watch,walk:d<40});return}
@@ -9437,8 +9442,8 @@ function rideBot(s,I){const A=PB.A,T=s.T,goal=a6trainPt(T.d+10,0);const foes=(s.
 function pitBot(s,I){const C=s.C,k=s.kc,c=P.car;if(!c||c!==M.ref){getIn(M.ref);return}
  const pk=(x,y,r)=>{const a=Math.atan2(y-C.y,x-C.x),rr=Math.max(r,hyp(x-C.x,y-C.y));return{x:C.x+Math.cos(a)*rr,y:C.y+Math.sin(a)*rr}};
  if(k.stopped){navCar({x:k.x,y:k.y},180,{stop:true});return}
- const t=pk(k.x+(k.vx||0)*.35,k.y+(k.vy||0)*.35,C.rr+20),here=hyp(c.x-C.x,c.y-C.y);let to=t;
- const a=Math.atan2(c.y-C.y,c.x-C.x);for(const g of s.segs){if(!g.st)continue;const da=Math.abs(ad(a+.35,g.a0+TAU/24));if(da<TAU/18){to=pk(t.x,t.y,C.rr+90);break}}
+ const t=pk(k.x+(k.vx||0)*.35,k.y+(k.vy||0)*.35,C.rr-40),here=hyp(c.x-C.x,c.y-C.y);let to=t;
+ const a=Math.atan2(c.y-C.y,c.x-C.x);/* the cracks only give way inside the rim, so ride Kessler's own lane */
  if(here<C.rr-10)to=pk(c.x,c.y,C.rr+80);steerCar(c,to,{},1e9,0)}
 /* the airboat race: full throttle buoy to buoy, cut the corner, swerve round crocs */
 function raceBot(s,I){const c=P.car;if(!c||c!==M.ref){getIn(M.ref);return}
@@ -9484,7 +9489,7 @@ function climbBot(s,I){const R=s.R,B=s.B,A=PB.A;if(A.clS!==s){A.clS=s;A.clT=0}
 function pumpBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40);let t=null,bd=1e9;for(let i=0;i<3;i++){if(s.on[i])continue;const d=D(s.sw[i],P);if(d<bd){bd=d;t=s.sw[i]}}if(!t)return;
  const d=D(t,P);if(d<14){if(coneCost(P.x,P.y,watch,.2)>0&&s.p<1.4)hide(watch);return}if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,5,{watch,walk:d<40})}
 /* the cell block in the dark */
-function blackBot(s,I){const watch=guardWatch(M.a5guards,115,.42,40),t=s.goal,d=D(t,P);if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,8,{watch,walk:d<40})}
+function blackBot(s,I){if(P.car){wantFoot();return}const watch=guardWatch(M.a5guards,115,.42,40),t=s.goal,d=D(t,P);if(coneCost(t.x,t.y,watch,d/110+.5)>0&&d<150&&coneCost(P.x,P.y,watch,.3)===0)return;navFoot(t,8,{watch,walk:d<40})}
 /* the cellars: keep out of the torches and well away from the dogs, copy, then take the stairs */
 function cellarBot(s,I){const watch=guardWatch(M.a4guards,115,.42,40).concat((M.a4dogs||[]).filter(d=>!d.rm).map(d=>({x:d.x+(d.vx||0)*.6,y:d.y+(d.vy||0)*.6,a:0,r:82,half:PI,pad:14,near:0,m:0})));
  const t=s.copied?s.stairs:s.ledger,d=D(t,P);if(!s.copied&&d<14){if(coneCost(P.x,P.y,watch,.2)>0)hide(watch);return}
@@ -12895,6 +12900,32 @@ try{if(typeof CHUNKS!=='undefined')CHUNKS.clear()}catch(e){}
 try{if(window.CANOPY&&typeof CANOPY.reset==='function')CANOPY.reset()}catch(e){}
 try{for(const p of document.querySelectorAll('p.tip'))if(p.textContent.includes('Hidden dirt trails'))p.textContent=p.textContent.replace('Hidden dirt trails lead to opals.','Opals are hidden out in the bush.')}catch(e){}
 console.log('notrails25: removed',n,'trails');
+})();
+</script>
+<script>
+/* ================= fix27: Blackwater blackout is on foot; The Big Boss gives a fair chance to stop Silas ================= */
+(function(){
+const F27=window.FIX27={on:1};
+function outOfCar(){const c=P.car;if(!c)return;c.driver=null;c.thr=0;c.steer=0;c.hand=true;c.nos=false;c.vx=0;c.vy=0;c.spd=0;P.car=null;try{sfx('door')}catch(e){}}
+const bw=MIS.find(m=>m.n==='Blackwater'),bb=MIS.find(m=>m.n==='The Big Boss');
+/* Blackwater: the blackout sneak starts on foot at Mack's tunnel, even if you drove there, and there is no driving in the cell block */
+if(bw){const o=bw.steps;bw.steps=function(){const L=o.apply(this,arguments);
+ for(const s of L){if(s.k!=='fn'||!s.hold||s.fight||!s.enter||!s.upd)continue;
+  const oe=s.enter,ou=s.upd;
+  s.enter=function(st){if(P.car){outOfCar();F27.bwOut=(F27.bwOut||0)+1;try{toast('You leave the car outside and go in on foot','#c9a0ff')}catch(e){}}return oe.apply(this,arguments)};
+  s.upd=function(st,dt){if(P.car){outOfCar();try{toast('No driving in the cell block','#c9a0ff')}catch(e){}}return ou.apply(this,arguments)}}
+ return L}}
+/* The Big Boss: when Silas runs, the marker points at him, he gets a warning shout first, and he runs slower so you can catch him */
+if(bb){const o=bb.steps;bb.steps=function(){const L=o.apply(this,arguments);
+ const s=L.find(q=>q.k==='fn'&&q.hold&&q.fight);if(!s)return L;
+ const ot=s.tgt,ou=s.upd;
+ s.tgt=function(){const S=this.silas;if(this.run&&S&&S.st!=='down')return{x:S.x,y:S.y};return ot.apply(this,arguments)};
+ s.upd=function(st,dt){const was=st.run,r=ou.apply(this,arguments);
+  const S=st.silas;if(st.run&&!was&&S){S.xu=bbRun;F27.bbRun=(F27.bbRun||0)+1;try{bigMsg('SILAS IS RUNNING','Stop him before the roof stairs','#ff8a7a',2.2)}catch(e){}}
+  return r};
+ return L}}
+function bbRun(p,dt){if(p.st==='down')return;const ex=R7.pent.exit;a3walk(p,ex,40,dt,0)}
+console.log('fix27: ready',!!bw,!!bb);
 })();
 </script>
 <script>
