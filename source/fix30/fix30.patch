@@ -1,0 +1,139 @@
+243c243
+<   <div class="foot"><span>v2.2 Alpha · Act 7</span><span class="desk"><kbd>↑</kbd> <kbd>↓</kbd> choose &nbsp; <kbd>Enter</kbd> select</span><span class="loc" id="tLoc">Port Solano</span></div>
+---
+>   <div class="foot"><span>v2.3 Beta · Act 7</span><span class="desk"><kbd>↑</kbd> <kbd>↓</kbd> choose &nbsp; <kbd>Enter</kbd> select</span><span class="loc" id="tLoc">Port Solano</span></div>
+315c315
+<     <div class="ver">Gangheat: Ashlands v2.2 Alpha · Act 7</div>
+---
+>     <div class="ver">Gangheat: Ashlands v2.3 Beta · Act 7</div>
+1539a1540
+>  if(Math.abs(a.x-b.x)<.2&&Math.abs(a.y-b.y)<.2){b.x-=Math.sin(b.a);b.y+=Math.cos(b.a)}
+4070c4071
+<  const want=mi.m>.08&&P.stun<=0,walkK=keys.KeyC||tapW||(joy.on&&mi.m<.55),sprK=(keys.ShiftLeft||keys.ShiftRight)&&!walkK&&want;
+---
+>  const want=mi.m>.08&&P.stun<=0,walkK=keys.KeyC||tapW||(joy.on&&mi.m<.55),sprK=(keys.ShiftLeft||keys.ShiftRight||touchNos)&&!walkK&&want;
+7987c7988
+<   const b=addItem($('#mList'),'Sell this '+T.n+(why?' ('+why+')':'')+': +$'+val,null,!why,()=>{const d=z&&z.x!==undefined?{x:z.x+z.w/2,y:z.y+z.h+30}:{x:c.x,y:c.y+50};c.driver=null;P.car=null;const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);
+---
+>   const b=addItem($('#mList'),'Sell this '+T.n+(why?' ('+why+')':'')+': +$'+val,null,!why,()=>{const d=z&&z.x!==undefined?{x:z.x+z.w/2,y:z.y+z.h+30}:{x:c.x,y:c.y+50};c.driver=null;P.car=null;const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);if(window.DEALER15&&DEALER15.sold)DEALER15.sold(c);
+8362,8363c8363,8365
+< addEventListener('keydown',e=>{if(e.code!=='KeyT'||e.repeat||state!=='play'||M.idx<16)return;if(TRICK.cd>GT){toast("Tilly: Give me "+Math.ceil(TRICK.cd-GT)+" seconds, my laptop's hot",'#c9a0ff');return}
+<  if(heat<1){toast("Tilly: Nobody's looking for you right now",'#c9a0ff');return}heat=Math.max(0,heat-1);TRICK.cd=GT+120;sfx('pick');toast('Tilly scrambled the police radios. One star gone','#c9a0ff')});
+---
+> addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat)tillyTrick()});
+> function tillyTrick(){if(state!=='play'||M.idx<16)return;if(TRICK.cd>GT){toast("Tilly: Give me "+Math.ceil(TRICK.cd-GT)+" seconds, my laptop's hot",'#c9a0ff');return}
+>  if(heat<1){toast("Tilly: Nobody's looking for you right now",'#c9a0ff');return}heat=Math.max(0,heat-1);TRICK.cd=GT+120;sfx('pick');toast('Tilly scrambled the police radios. One star gone','#c9a0ff')}/* radio trick */
+8503c8505
+<  else if(!want&&MONTY){MONTY.rm=true;MONTY=null}
+---
+>  else if(!want&&MONTY){if(typeof t7asDez==='function')t7asDez();MONTY.rm=true;MONTY=null}
+11581c11583
+< window.STAM={lv:()=>ST.lv,max:MAX,cost:()=>60+ST.lv*20,
+---
+> window.STAM={reset(){ST.lv=0},lv:()=>ST.lv,max:MAX,cost:()=>60+ST.lv*20,
+12051c12053,12055
+<  else if(e.code==='KeyZ'&&e.shiftKey&&HT.calls.length){const i=HT.calls.indexOf(HT.call);HT.call=HT.calls[(i+1)%HT.calls.length];saveH();toast('Carrying the '+CALLS.find(c=>c.id===HT.call).n,'#ffd9a0')}});
+---
+>  else if(e.code==='KeyZ'&&e.shiftKey)nextCall()});
+> function nextCall(){if(!HT.calls.length)return;const i=HT.calls.indexOf(HT.call);HT.call=HT.calls[(i+1)%HT.calls.length];saveH();toast('Carrying the '+CALLS.find(c=>c.id===HT.call).n,'#ffd9a0')}
+> HT.next=nextCall;
+12200c12204,12207
+< try{const sv=JSON.parse(localStorage.getItem(KEY)||'{}');if(Array.isArray(sv.own))D.own=sv.own.filter(o=>o&&TY[o.t]);if(sv.paint>=0)D.paint=sv.paint%PAINT.length}catch(e){}
+---
+> const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+> /* sold at a pit stop: it is not yours to collect any more */
+> D.sold=c=>{if(!c||!c.gid)return;const i=D.own.findIndex(o=>o.id===c.gid);if(i>=0){D.own.splice(i,1);saveD()}};
+> try{const sv=JSON.parse(localStorage.getItem(KEY)||'{}');if(Array.isArray(sv.own)){D.own=sv.own.filter(o=>o&&TY[o.t]);for(const o of D.own)if(!o.id)o.id=newId()}if(sv.paint>=0)D.paint=sv.paint%PAINT.length}catch(e){}
+12240c12247
+<  if(far>1700||D.shown.length)return;const d=FDIR[L.front],a=Math.atan2(d.y,d.x);
+---
+>  if(D.shown.length&&!cars.includes(D.shown[0]))D.shown=[];if(far>1700||D.shown.length)return;const d=FDIR[L.front],a=Math.atan2(d.y,d.x);
+12248c12255,12257
+< function deliver(t,col,msg){const k=kerb();const c=mkCar(t,k.x,k.y,k.a,null,col);if(!c)return null;c.mine=true;c.keep=true;c.bought=1;closeMenu();toast(msg,'#7cfc9a');sfx('door');return c}
+---
+> /* the first clear bit of kerb, so two cars never end up inside each other */
+> function kerbFree(){const k=kerb(),cx=Math.cos(k.a),cy=Math.sin(k.a);for(const d of[0,75,-75,150,-150]){const x=k.x+cx*d,y=k.y+cy*d;if(!onGround(x,y)||hitWorld(x,y,18)||cars.some(c=>!c.rm&&hyp(c.x-x,c.y-y)<58))continue;return{x,y,a:k.a}}return k}
+> function deliver(o,msg){const k=kerbFree();const c=mkCar(o.t,k.x,k.y,k.a,null,o.col);if(!c)return null;c.mine=true;c.keep=true;c.bought=1;c.gid=o.id;closeMenu();toast(msg,'#7cfc9a');sfx('door');return c}
+12254c12263
+<  for(const s of STOCK)addItem(box,nameOf(s.t)+': '+s.info,s.price,P.cash>=s.price,()=>{buy(s.price,'');D.own.push({t:s.t,col:pn[1]});saveD();save();deliver(s.t,pn[1],'Your '+pn[0].toLowerCase()+' '+nameOf(s.t)+' is at the kerb. Keys are in it')});
+---
+>  for(const s of STOCK)addItem(box,nameOf(s.t)+': '+s.info,s.price,P.cash>=s.price,()=>{buy(s.price,'');const o={t:s.t,col:pn[1],id:newId()};D.own.push(o);saveD();save();deliver(o,'Your '+pn[0].toLowerCase()+' '+nameOf(s.t)+' is at the kerb. Keys are in it')});
+12256,12258c12265,12267
+<  const live=new Set(cars.filter(c=>c.bought&&!c.wreck&&!c.dead&&!c.rm).map(c=>c.t+'|'+c.col));
+<  D.own.forEach((o,i)=>{const out=live.has(o.t+'|'+o.col),pname=(PAINT.find(p=>p[1]===o.col)||['Custom'])[0];
+<   addItem(box,'Your garage: '+pname+' '+nameOf(o.t)+(out?' (already out on the road)':' (collect it)'),null,!out,()=>deliver(o.t,o.col,'Your '+nameOf(o.t)+' is at the kerb'))});
+---
+>  const live=new Set(cars.filter(c=>c.bought&&!c.wreck&&!c.dead&&!c.rm).map(c=>c.gid));
+>  D.own.forEach((o,i)=>{const out=live.has(o.id),pname=(PAINT.find(p=>p[1]===o.col)||['Custom'])[0];
+>   addItem(box,'Your garage: '+pname+' '+nameOf(o.t)+(out?' (already out on the road)':' (collect it)'),null,!out,()=>deliver(o,'Your '+nameOf(o.t)+' is at the kerb'))});
+13171c13180
+<    if(ins&&P.w>0&&P.flash>0){J.alarm('They heard the shot');return}
+---
+>    if(ins&&P.flash>0){J.alarm('They heard the shot');return}
+13246c13255
+<   J.stir=clamp(J.stir+(act&&press?dt*.088*(.5+press)*(DIFF.eN||1):-dt*.17)+(loud?dt*.22:0)+(P.w>0&&P.flash>0&&D(P,m)<700?dt*4:0),0,1);
+---
+>   J.stir=clamp(J.stir+(act&&press?dt*.088*(.5+press)*(DIFF.eN||1):-dt*.17)+(loud?dt*.22:0)+(P.flash>0&&D(P,m)<700?dt*4:0),0,1);
+13714c13723,13726
+< function add(x,y,ax,ay,gap){/* beside the road, with the road right in front of it, and not on top of another one */
+---
+> const KEEP=ZONES.filter(z=>!z.hidden&&z.t!=='exit'&&z.t!=='shopc').map(z=>[z.x-8,z.y-8,z.x+z.w+8,z.y+z.h+8]);
+> try{for(const m of MIS){const g=giverPt(m);if(g&&isFinite(g.x))KEEP.push([g.x-45,g.y-45,g.x+45,g.y+45])}}catch(e){console.warn('lamps29 givers',e)}
+> const kept=(x,y)=>KEEP.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3]);
+> function add(x,y,ax,ay,gap){if(kept(x,y))return false;/* beside the road, with the road right in front of it, and not on top of another one */
+13814a13827,13881
+> <!-- fix30 -->
+> <script>
+> /* ================= fix30: v2.3, eleven fixes =================
+>    Here: quitting mid-mission leaves nothing behind, Dez keeps their own look in the save, New Game starts from nothing, and the
+>    phone buttons (RUN, CALL, RADIO, and DOG clear of the D-pad). The other fixes are small edits made by fix30.py in the files they belong to. */
+> (function(){
+> 'use strict';
+> if(typeof startGame!=='function'||typeof cleanup!=='function'||typeof save!=='function'){console.warn('fix30: hooks missing');return}
+> const F=window.FIX30={err:{}},oops=(k,e)=>{if(!F.err[k]){F.err[k]=1;console.warn('fix30 '+k,e)}},botOn=()=>typeof PB!=='undefined'&&PB.on;
+> const LOOK=['shirt','hair','hs','skin'];
+> 
+> /* ---------- the save always holds Dez's own look, whoever you are playing as ---------- */
+> let dez=null;
+> {const _s=save;save=function(){if(A5ME.n!=='Monty'){dez={};for(const k of LOOK)dez[k]=P[k];return _s.apply(this,arguments)}
+>  const src=MONTY&&!MONTY.rm?MONTY:dez;if(!src)return _s.apply(this,arguments);const was={};for(const k of LOOK){was[k]=P[k];if(src[k]!=null)P[k]=src[k]}
+>  try{return _s.apply(this,arguments)}finally{for(const k of LOOK)P[k]=was[k]}}}
+> 
+> /* ---------- New Game: the things kept under their own keys start again too ---------- */
+> /* memory is cleared at once; the stored copies only when the new game first saves, the same moment the old save is replaced */
+> let wipe=false;
+> const KEYS=['gangheat_ashlands_hunt','gangheat_ashlands_surf','gangheat_ashlands_surfbest','gangheat_ashlands_stam','gangheat_ashlands_cars','gh_ash_a7end'];
+> function clearMem(){const H=window.HUNT22,D=window.DEALER15,S=window.I13&&I13.SURF;if(H)Object.assign(H,{own:[],eq:null,ammo:0,calls:[],call:null,bag:{},lure:[],down:[],callT:-99});
+>  if(D){D.own=[];D.paint=0}if(S){S.own=[];S.eq=null}if(window.STAM&&STAM.reset)STAM.reset();P.a7end=null;P.a7turbo=null;P.fergus=null}
+> function clearKeys(){for(const k of KEYS)try{localStorage.removeItem(k)}catch(e){}}
+> {const _s=save;save=function(){if(wipe&&!botOn()){wipe=false;clearKeys()}return _s.apply(this,arguments)}}
+> {const b=$('#oWipe'),f=b&&b.onclick;if(f)b.onclick=function(e){const sure=!!b.dataset.sure,r=f.apply(this,arguments);if(sure){clearKeys();clearMem();try{localStorage.removeItem(SAVE_KEY+'_x');localStorage.removeItem('gangheat_ashlands_side')}catch(_){}if(window.SJOBS)SJOBS.sv={}}return r}}
+> 
+> /* ---------- leaving a game cleans up after the mission you were on ---------- */
+> function leave(){try{if(P.room&&typeof roomClear==='function')roomClear();if(A5ME.n==='Monty'){A6ME.on=0;t7asDez();A5ME.n='Dez'}cleanup()}catch(e){oops('leave',e)}
+>  A6ME.on=0;M.noLights=0;M.dust=0;M.dustK=0;M.dark=0;M.noMap=0;M.hintTxt='';M.choiceOpts=null;M.wharf=null;BUNG.on=false;P.hunt=false;P.lean=0;P.skin=undefined;if(window.I13)I13.surf=null;A7F.ph='';A7F.fn=null;
+>  const c=document.getElementById('choice');if(c)c.hidden=true;if(MONTY){MONTY.rm=true;MONTY=null}setDiff(DIFFK)}
+> {const _g=startGame;startGame=function(cont){leave();if(!cont&&!botOn()){clearMem();wipe=true}return _g.apply(this,arguments)}}
+> 
+> /* ---------- phones: RUN, CALL and RADIO ---------- */
+> const T=document.getElementById('touch');
+> if(T){const st=document.createElement('style');
+>  st.textContent=`#tbC,#tbR{background:#4d6b2f}#tbR{background:#5b3f8c;right:calc(max(18px,env(safe-area-inset-right)) + 40px);bottom:calc(max(26px,env(safe-area-inset-bottom)) + 228px)}
+> #tbC{right:calc(max(18px,env(safe-area-inset-right)) + 176px);bottom:calc(max(26px,env(safe-area-inset-bottom)) + 34px)}#tbC[hidden],#tbR[hidden]{display:none}
+> @media (max-width:480px){#tbD{right:calc(max(18px,env(safe-area-inset-right)) + 108px);bottom:calc(max(26px,env(safe-area-inset-bottom)) + 192px)}
+> #tbC{right:calc(max(18px,env(safe-area-inset-right)) + 102px);bottom:calc(max(26px,env(safe-area-inset-bottom)) - 20px)}}`;document.head.appendChild(st);
+>  const mk=(id,t,l)=>{const b=document.createElement('button');b.className='tb sm';b.id=id;b.textContent=t;b.setAttribute('aria-label',l);b.hidden=true;b.addEventListener('contextmenu',e=>e.preventDefault());T.appendChild(b);return b};
+>  const C=mk('tbC','CALL','Animal call. Hold to change call'),R=mk('tbR','RADIO',"Tilly's radio trick"),N=document.getElementById('tbN');F.C=C;F.R=R;F.N=N;
+>  const free=()=>state==='play'&&!paused&&!menu&&!mapOpen&&!TALK.on&&!CUT.on&&P.alive;
+>  /* a tap blows the call, holding it for half a second changes to the next one */
+>  let hold=0;const stop=()=>{clearTimeout(hold);hold=0};
+>  C.addEventListener('pointerdown',e=>{e.preventDefault();stop();hold=setTimeout(()=>{hold=0;if(free())HUNT22.next()},500)});
+>  C.addEventListener('pointerup',()=>{if(!hold)return;stop();if(free())HUNT22.blow()});C.addEventListener('pointercancel',stop);
+>  R.addEventListener('pointerdown',e=>{e.preventDefault();if(free())tillyTrick()});
+>  let t=0;const _u=update;update=function(dt){const r=_u.apply(this,arguments);if(TOUCH&&(t-=dt)<=0){t=.2;const play=state==='play'&&P.alive;
+>   C.hidden=!(play&&!P.car&&!P.room&&window.HUNT22&&HUNT22.calls.length);R.hidden=!(play&&M.idx>=16&&stars()>0);
+>   const w=P.car?'NOS':'RUN';if(N&&N.textContent!==w){N.textContent=w;touchNos=false}}return r}}
+> console.log('fix30: ready');
+> })();
+> </script>
+> <!-- /fix30 -->

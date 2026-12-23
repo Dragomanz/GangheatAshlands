@@ -1,0 +1,65 @@
+/* ================= icons31: a picture for every kind of place =================
+   Each shop and service has its own drawing on the minimap and the big map. They used to be letters, and every walk-in shop
+   shared the coach stop's. Each one is painted once and copied. On the big map the important ones win when there is no room. */
+(function(){
+'use strict';
+const I=window.ICON31={};const W1='#fff',K='#14161e';
+/* name: [badge colour, how important, shape, drawing on a 24 x 24 grid] shape 0 round-cornered, 1 circle, 2 shield */
+const G={
+ guns:['#3a3b40',8,0,g=>{g.beginPath();g.moveTo(3,7.5);g.lineTo(20.5,7.5);g.lineTo(20.5,11.5);g.lineTo(13,11.5);g.lineTo(12.2,14);g.lineTo(9,14);g.lineTo(7.8,19);g.lineTo(3.6,19);g.lineTo(5.6,11.5);g.lineTo(3,11.5);g.closePath();g.fill();g.clearRect(9.3,11.9,2.4,1.2);g.fillRect(17.5,5.8,1.6,2)}],
+ bank:['#1d9a62',9,0,g=>{g.beginPath();g.moveTo(12,3);g.lineTo(21,8);g.lineTo(3,8);g.fill();for(const x of[4.6,9,13,17.4])g.fillRect(x,9.4,2.2,7);g.fillRect(3.4,17.4,17.2,1.6);g.fillRect(2.4,19.6,19.2,1.8)}],
+ tower:['#0f7a4c',10,0,g=>{g.fillRect(4,9,16,12);g.fillRect(7,4.5,10,5);g.fillRect(11,2,2,3);g.fillStyle='#0f7a4c';g.font='900 11px Barlow, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('$',12,15.4)}],
+ dealer:['#2b7de0',8,0,g=>{g.beginPath();g.moveTo(5.5,11);g.lineTo(7.4,6);g.lineTo(16.6,6);g.lineTo(18.5,11);g.lineTo(21,12.4);g.lineTo(21,17.4);g.lineTo(3,17.4);g.lineTo(3,12.4);g.closePath();g.fill();g.fillRect(4,17,3.4,3);g.fillRect(16.6,17,3.4,3);g.fillStyle='#2b7de0';g.beginPath();g.moveTo(7.6,10.8);g.lineTo(8.7,7.6);g.lineTo(15.3,7.6);g.lineTo(16.4,10.8);g.fill();g.beginPath();g.arc(6.4,14.2,1.5,0,TAU);g.arc(17.6,14.2,1.5,0,TAU);g.fill()}],
+ pitstop:['#e0662b',6,0,g=>{g.save();g.translate(12,12);g.rotate(-PI/4);g.fillRect(-1.9,-4,3.8,14);g.beginPath();g.arc(0,-6,4.8,0,TAU);g.fill();g.beginPath();g.arc(0,9.4,2.6,0,TAU);g.fill();g.fillStyle='#e0662b';g.fillRect(-1.7,-12,3.4,6.2);g.beginPath();g.arc(0,9.4,1,0,TAU);g.fill();g.restore()}],
+ respray:['#12a5a0',7,0,g=>{g.fillRect(6,10,9,11);g.beginPath();g.moveTo(6,10);g.lineTo(8,6.8);g.lineTo(13,6.8);g.lineTo(15,10);g.fill();g.fillRect(8.8,3.4,3.4,2.8);for(const[x,y]of[[15.4,4.4],[18.2,2.8],[18.2,5.6],[21,1.6],[21,4.4],[21,7.2]]){g.beginPath();g.arc(x,y,.95,0,TAU);g.fill()}g.fillStyle='#12a5a0';g.fillRect(6,13,9,3.2)}],
+ food:['#ef7d1a',4,0,g=>{g.beginPath();g.moveTo(3.5,11);g.bezierCurveTo(3.5,3.4,20.5,3.4,20.5,11);g.fill();g.fillRect(3,12.2,18,2.2);g.beginPath();g.roundRect(3.5,15.6,17,4.4,[1,1,3,3]);g.fill()}],
+ clothes:['#d9488b',4,0,g=>{g.beginPath();g.moveTo(8.4,4);g.quadraticCurveTo(12,7.4,15.6,4);g.lineTo(21.6,7.6);g.lineTo(19.4,12);g.lineTo(17.2,10.9);g.lineTo(17.2,20.4);g.lineTo(6.8,20.4);g.lineTo(6.8,10.9);g.lineTo(4.6,12);g.lineTo(2.4,7.6);g.closePath();g.fill()}],
+ barber:['#7b5be0',3,0,g=>{g.lineWidth=2.1;g.beginPath();g.moveTo(5,4);g.lineTo(15.6,16);g.moveTo(19,4);g.lineTo(8.4,16);g.stroke();g.lineWidth=1.9;g.beginPath();g.arc(6.6,18,2.7,0,TAU);g.stroke();g.beginPath();g.arc(17.4,18,2.7,0,TAU);g.stroke()}],
+ gym:['#4a5568',3,0,g=>{g.fillRect(6,10.8,12,2.4);g.fillRect(4.4,6.4,3.4,11.2);g.fillRect(16.2,6.4,3.4,11.2);g.fillRect(2,8.6,1.8,6.8);g.fillRect(20.2,8.6,1.8,6.8)}],
+ dairy:['#c79a1e',2,0,g=>{g.beginPath();g.moveTo(8.6,3);g.lineTo(15.4,3);g.lineTo(15.4,6);g.lineTo(18,10);g.lineTo(18,21);g.lineTo(6,21);g.lineTo(6,10);g.lineTo(8.6,6);g.closePath();g.fill();g.fillStyle='#c79a1e';g.fillRect(6,12,12,5)}],
+ bikes:['#b3302a',5,0,g=>{g.lineWidth=1.9;for(const x of[5.8,18.2]){g.beginPath();g.arc(x,15.6,3.7,0,TAU);g.stroke()}g.beginPath();g.moveTo(5.8,15.6);g.lineTo(10,10.4);g.lineTo(15.2,10.4);g.lineTo(18.2,15.6);g.moveTo(15.2,10.4);g.lineTo(13.9,6.4);g.lineTo(17,6.4);g.stroke();g.beginPath();g.ellipse(9.6,9.4,3.8,1.6,0,0,TAU);g.fill();g.fillRect(9.4,11,5.4,4)}],
+ surplus:['#5f7434',5,0,g=>{g.beginPath();g.moveTo(3,14);g.bezierCurveTo(3,3,21,3,21,14);g.closePath();g.fill();g.fillRect(2,14.6,20,2.2);g.lineWidth=1.4;g.beginPath();g.moveTo(6,17);g.quadraticCurveTo(12,23,18,17);g.stroke()}],
+ hunt:['#8a5a24',7,0,g=>{g.lineWidth=1.7;g.beginPath();g.arc(12,12,6.6,0,TAU);g.moveTo(12,2.4);g.lineTo(12,9);g.moveTo(12,15);g.lineTo(12,21.6);g.moveTo(2.4,12);g.lineTo(9,12);g.moveTo(15,12);g.lineTo(21.6,12);g.stroke();g.beginPath();g.arc(12,12,1.5,0,TAU);g.fill()}],
+ heli:['#c23b6a',7,1,g=>{g.fillRect(3.4,5.4,17.2,1.6);g.fillRect(11.2,6,1.6,3);g.beginPath();g.ellipse(10.6,12.4,5.6,4.2,0,0,TAU);g.fill();g.fillRect(14.6,11,7,1.8);g.fillRect(20.2,8.4,1.6,5.4);g.fillRect(6,18,10,1.4);g.fillStyle='#c23b6a';g.beginPath();g.ellipse(8.4,11.8,2.2,1.8,0,0,TAU);g.fill()}],
+ coach:['#3a8fc9',5,0,g=>{g.beginPath();g.roundRect(3.6,4.6,16.8,13.2,2.2);g.fill();g.fillStyle='#3a8fc9';for(const x of[5.4,10.2,15])g.fillRect(x,6.6,3.6,4.4);g.fillRect(5.4,13.4,2.2,1.6);g.fillRect(16.4,13.4,2.2,1.6);g.fillStyle=W1;for(const x of[7.4,16.6]){g.beginPath();g.arc(x,18.4,2.2,0,TAU);g.fill()}}],
+ prop:['#4caf50',6,0,g=>{g.beginPath();g.moveTo(12,3);g.lineTo(22,12);g.lineTo(19,12);g.lineTo(19,20.6);g.lineTo(5,20.6);g.lineTo(5,12);g.lineTo(2,12);g.closePath();g.fill();g.fillStyle='#4caf50';g.fillRect(10,14,4,6.8)}],
+ station:['#8e2f22',9,1,g=>{g.beginPath();g.roundRect(6,4,12,12.4,[3,3,2,2]);g.fill();g.lineWidth=1.6;g.beginPath();g.moveTo(8.4,16.6);g.lineTo(5.6,20.6);g.moveTo(15.6,16.6);g.lineTo(18.4,20.6);g.moveTo(7,18.9);g.lineTo(17,18.9);g.stroke();g.fillStyle='#8e2f22';g.fillRect(8,6.6,8,4.2);g.beginPath();g.arc(8.9,13.6,1.1,0,TAU);g.arc(15.1,13.6,1.1,0,TAU);g.fill()}],
+ airport:['#2f5fb8',9,1,g=>{g.save();g.translate(12,12);g.rotate(PI/4);g.beginPath();g.moveTo(0,-9.6);g.quadraticCurveTo(1.7,-8,1.6,-3.2);g.lineTo(9,2);g.lineTo(9,4);g.lineTo(1.5,1.8);g.lineTo(1.2,6.4);g.lineTo(3.4,8.2);g.lineTo(3.4,9.6);g.lineTo(0,8.6);g.lineTo(-3.4,9.6);g.lineTo(-3.4,8.2);g.lineTo(-1.2,6.4);g.lineTo(-1.5,1.8);g.lineTo(-9,4);g.lineTo(-9,2);g.lineTo(-1.6,-3.2);g.quadraticCurveTo(-1.7,-8,0,-9.6);g.fill();g.restore()}],
+ lift:['#6d5a9c',4,0,g=>{g.beginPath();g.moveTo(8,4);g.lineTo(12,10);g.lineTo(4,10);g.fill();g.beginPath();g.moveTo(16,20);g.lineTo(12,14);g.lineTo(20,14);g.fill();g.fillRect(7,10,2,9);g.fillRect(15,5,2,9)}],
+ rhfood:['#b5651d',5,0,g=>{g.beginPath();g.moveTo(3,13);g.bezierCurveTo(4,5.6,20,5.6,21,13);g.closePath();g.fill();g.beginPath();g.moveTo(4,14.4);g.lineTo(20,14.4);g.lineTo(17.6,19.4);g.lineTo(6.4,19.4);g.fill();g.strokeStyle='#b5651d';g.lineWidth=1.3;g.beginPath();for(const x of[8.6,12,15.4]){g.moveTo(x,8.8);g.lineTo(x,11.4)}g.stroke()}],
+ rhbus:['#d18a16',6,0,g=>{g.fillRect(1.6,7.4,12,8.6);g.beginPath();g.moveTo(14.6,8.8);g.lineTo(19,8.8);g.lineTo(22.4,12.4);g.lineTo(22.4,16);g.lineTo(14.6,16);g.fill();for(const x of[5,9,18.4]){g.beginPath();g.arc(x,17.4,2.1,0,TAU);g.fill()}g.fillStyle='#d18a16';g.fillRect(16,10.2,2.8,2.4)}],
+ pbreak:['#5b4bb0',8,1,g=>{for(const x of[5.6,9.4,13.2,17])g.fillRect(x,4,1.9,16);g.fillRect(4.4,6.4,15.6,1.8);g.fillRect(4.4,15.8,15.6,1.8)}],
+ muster:['#5b4bb0',8,1,g=>{g.beginPath();g.ellipse(12,12.4,4.6,6.4,0,0,TAU);g.fill();g.beginPath();g.ellipse(5.2,9.4,3.2,1.7,.3,0,TAU);g.ellipse(18.8,9.4,3.2,1.7,-.3,0,TAU);g.fill();g.lineWidth=1.7;g.beginPath();g.moveTo(8.6,7);g.quadraticCurveTo(5.6,6,6,2.8);g.moveTo(15.4,7);g.quadraticCurveTo(18.4,6,18,2.8);g.stroke();g.fillStyle='#5b4bb0';for(const[x,y,r]of[[10,11,.9],[14,11,.9],[10.6,16.4,.8],[13.4,16.4,.8]]){g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}}],
+ store:['#b02a5c',10,0,g=>{g.beginPath();g.moveTo(4.6,8.6);g.lineTo(19.4,8.6);g.lineTo(20.8,21);g.lineTo(3.2,21);g.closePath();g.fill();g.lineWidth=1.8;g.beginPath();g.arc(12,8.4,4.2,PI,TAU);g.stroke()}],
+ hotel:['#2f4f8f',10,0,g=>{g.fillRect(2.4,5.6,2,14);g.fillRect(2.4,14,19.4,3);g.fillRect(19.8,12,2,7.6);g.beginPath();g.arc(7.6,11,2.3,0,TAU);g.fill();g.beginPath();g.roundRect(10.6,9,10.4,4.2,[2,2,0,0]);g.fill()}],
+ hospital:['#e23b3b',8,1,g=>{g.fillRect(9.4,4.4,5.2,15.2);g.fillRect(4.4,9.4,15.2,5.2)}],
+ police:['#25459c',7,2,g=>{g.beginPath();for(let i=0;i<10;i++){const a=i/10*TAU-PI/2,r=i%2?3.1:7.4;g.lineTo(12+Math.cos(a)*r,11.4+Math.sin(a)*r)}g.closePath();g.fill()}],
+ bungy:['#c2418a',5,0,g=>{g.fillRect(3,4,18,2.4);g.lineWidth=1.5;g.beginPath();g.moveTo(12,6);g.quadraticCurveTo(15,9,12,12);g.stroke();g.beginPath();g.arc(12,19.4,1.9,0,TAU);g.fill();g.fillRect(11,12,2,5.6)}],
+ job:['#7a5be0',6,1,g=>{g.fillRect(10.6,4.4,2.8,10);g.beginPath();g.arc(12,18.2,1.9,0,TAU);g.fill()}]};
+const S=3,SPR=new Map();
+function spr(k,owned){const key=k+(owned?'+':'');let c=SPR.get(key);if(c)return c;const[col,,sh,f]=G[k];c=document.createElement('canvas');c.width=c.height=30*S;const g=c.getContext('2d');g.scale(S,S);g.lineCap='round';g.lineJoin='round';
+ const shape=e=>{g.beginPath();if(sh===1)g.arc(15,15,13-e,0,TAU);else if(sh===2){g.moveTo(15,1.6+e);g.lineTo(27-e,5+e*.6);g.quadraticCurveTo(28-e,20,15,28.6-e);g.quadraticCurveTo(2+e,20,3+e,5+e*.6);g.closePath()}else g.roundRect(2+e,2+e,26-e*2,26-e*2,7-e)};
+ g.fillStyle='rgba(0,0,0,.35)';g.save();g.translate(0,1.2);shape(-.6);g.fill();g.restore();shape(0);g.fillStyle=K;g.fill();shape(1.3);g.fillStyle=W1;g.fill();shape(2.5);const q=g.createLinearGradient(0,2,0,28);q.addColorStop(0,I.sh(col,.16));q.addColorStop(1,I.sh(col,-.12));g.fillStyle=q;g.fill();
+ /* the drawing goes on its own sheet first, so a hole in it shows the badge */const t=document.createElement('canvas');t.width=t.height=24*S;const h=t.getContext('2d');h.scale(S,S);h.lineCap='round';h.lineJoin='round';h.fillStyle=W1;h.strokeStyle=W1;f(h);g.drawImage(t,6.4,6.4-(sh===2?.6:0),17.2,17.2);
+ if(owned){g.fillStyle='#ffc93c';g.strokeStyle=K;g.lineWidth=1;g.beginPath();g.arc(24,6,5,0,TAU);g.fill();g.stroke();g.strokeStyle=K;g.lineWidth=1.8;g.beginPath();g.moveTo(21.6,6);g.lineTo(23.4,8);g.lineTo(26.4,4);g.stroke()}
+ SPR.set(key,c);return c}
+I.sh=(c,a)=>typeof shade==='function'?shade(c,a):c;I.G=G;
+/* which picture a place gets */
+const kind=q=>{const k=q.t==='enter'||q.t==='shopc'?q.shop:q.t;return G[k]?k:q.side28?'job':G[q.t]?q.t:null};I.kind=kind;
+const own=q=>!!(q.prop&&q.prop.own);
+I.draw=(k,x,y,s,o)=>{if(!G[k])return false;const im=ctx.imageSmoothingQuality;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(spr(k,o),x-s/2,y-s/2,s,s);ctx.imageSmoothingQuality=im;return true};
+/* hospitals and police stations are not places you walk into, but you want to find them */
+let EX=null;const extra=()=>EX||(EX=CITIES.flatMap(C=>['hospital','police'].map(k=>C.sp&&C.sp[k]&&C.sp[k].door?{t:k,x:C.sp[k].door.x,y:C.sp[k].door.y,w:0,h:0,C}:null)).filter(Boolean));
+const list=()=>ZONES.concat(extra());const pos=q=>q.S&&q.S.b?[q.S.b.cx,q.S.b.cy]:[q.x+(q.w||0)/2,q.y+(q.h||0)/2];
+const skip=q=>q.hidden||q.S&&q.S.b&&!q.front||q.t==='exit';
+/* sort by importance and leave out what would sit on top of something more important */
+function put(mp,sz,min,inb,see){const all=[];for(const q of list()){if(skip(q))continue;const k=kind(q);if(!k||G[k][1]<min)continue;const[x,y]=pos(q),[a,b]=mp(x,y);if(!inb(a,b)||!see(x,y))continue;all.push([G[k][1]+(own(q)?3:0),k,a,b,own(q)])}
+ all.sort((p,q)=>q[0]-p[0]);const kept=[];for(const p of all){if(kept.some(q=>Math.abs(q[2]-p[2])<sz*.8&&Math.abs(q[3]-p[3])<sz*.8))continue;kept.push(p)}for(let i=kept.length-1;i>=0;i--){const p=kept[i];I.draw(p[1],p[2],p[3],sz,p[4])}return kept.length}
+I.mini=(mp,x,y,S)=>{put(mp,TOUCH?19:18,0,(a,b)=>a>x-4&&b>y-4&&a<x+S+4&&b<y+S+4,(u,v)=>fogSeen(u,v))};
+I.big=mp=>{const z=MZ.z,small=W<700,sz=(z<1.5?15:z<2.2?18:z<3.4?22:26)*(small?.92:1),min=z<1.3?7:z<1.9?5:0;I.n=put(mp,sz,min,(a,b)=>a>-20&&b>-20&&a<W+20&&b<H+20,(u,v)=>!mapHid(u,v)&&fogSeen(u,v))};
+/* the key under the map */
+I.leg=[['guns','Guns'],['bank','Bank'],['dealer','Cars'],['bikes','Bikes'],['pitstop','Pit stop'],['respray','Respray'],['food','Food'],['dairy','Deli'],['clothes','Clothes'],['barber','Barber'],['gym','Gym'],['hunt','Hunting'],['surplus','Surplus'],['store','Emporium'],['hotel','Hotel'],['prop','House'],['station','Station'],['airport','Airport'],['coach','Coach'],['rhbus','Road train'],['heli','Helipad'],['hospital','Hospital'],['police','Police'],['job','Side job']].map(([k,t])=>['@'+k,t]);
+/* the towers say what they are at street level too, so nobody has to see the roof */
+if(window.SKYLOTS31&&typeof eggsDrawAir==='function'){const _a=eggsDrawAir;eggsDrawAir=function(){_a.apply(this,arguments);if(P.room)return;for(const q of SKYLOTS31){const d=q.z.door,f=FDIR[q.L.front];if(!vis(d.x,d.y,160))continue;const x0=d.x-f.x*34,y0=d.y-f.y*34,x=cam.x+(x0-cam.x)*1.075,y=cam.y+(y0-cam.y)*1.075,t=q.z.n.toUpperCase();ctx.save();ctx.translate(x,y);ctx.rotate(f.x?-PI/2:0);ctx.font='11px Anton, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(t).width+30;ctx.fillStyle='#d9b25a';rrect(ctx,-w/2-2,-10,w+4,20,5);ctx.fill();ctx.fillStyle='#14161e';rrect(ctx,-w/2,-8,w,16,4);ctx.fill();ctx.fillStyle='#ffe2a0';ctx.fillText(t,8,.6);I.draw(kind(q.z),-w/2+10,0,15);ctx.restore()}}}
+console.log('icons31: '+Object.keys(G).length+' pictures');
+})();
