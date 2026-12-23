@@ -10,7 +10,7 @@ const YD=ST.yards,DAM=ST.dams[3];
 /* the pen is the long bottom section of the painted yards, with a gate in its south rail and two wing fences to funnel them in */
 const PEN={x:YD.x,y:YD.y+YD.h*.58,w:YD.w,h:YD.h*.42},GX=PEN.x+PEN.w/2,GY=PEN.y+PEN.h,GW=66;
 const WING=[[GX-GW,GY,GX-GW-170,GY+190],[GX+GW,GY,GX+GW+170,GY+190]];
-const HEAD=12,TIME=160,PER=70,ALL=300,WHISTLE=950,COL=['#6a3f28','#6a3f28','#2a2420','#cbb490'];
+const HEAD=12,TIME=160,PER=150,ALL=800,WHISTLE=950,COL=['#6a3f28','#6a3f28','#2a2420','#cbb490'];
 const D=(a,b)=>hyp(a.x-b.x,a.y-b.y);
 function moo(x,y,v){const d=hyp(x-P.x,y-P.y);if(d<900)sfx('moa',(v||.6)*(1-d/900))}
 

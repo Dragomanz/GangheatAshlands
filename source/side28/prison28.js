@@ -15,7 +15,7 @@ const KEYS=at(1400,1176),CELL=at(695,684),GATE=at(1400,1660),BEV=at(800,1960),UT
 const LIGHTS=[{t:[2000,1600],p:[[980,1500],[1880,1500]],v:100},{t:[0,1600],p:[[260,1400],[1000,1210],[1040,860],[300,900]],v:106},
  {t:[1000,0],p:[[230,735],[1260,735]],v:96},{t:[2000,800],p:[[1850,1070],[1160,1090]],v:88}];
 const BEATS=[[[1080,1160],[1080,1520]],[[1760,1160],[1760,1520]],[[540,790],[1230,790]],[[190,760],[190,1400]],[[1210,980],[1660,1000]]];
-const PAY1=3000,PAY=1200,GHOST=500,LR=88,GRACE=5;/* seconds to get out of sight again before it counts as another sighting */
+const PAY1=4000,PAY=2200,GHOST=800,LR=88,GRACE=5;/* seconds to get out of sight again before it counts as another sighting */
 if(typeof CAST!=='undefined'){CAST.Bev={...CAST.Nan,tag:'#c9b8ff',hair:'#b5502a',col:'#6d597a',glasses:0};CAST.Snags={...CAST.Kel,tag:'#ff9f5a',col:'#ff7a1f'}}
 const hard=()=>clamp(DIFF.eN||1,.75,1.35);
 
